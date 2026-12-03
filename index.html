@@ -597,7 +597,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 #set .swh-se::after{content:"";position:absolute;right:7px;bottom:7px;width:9px;height:9px;border-right:3px solid var(--ac);border-bottom:3px solid var(--ac);border-radius:0 0 3px 0;opacity:.75}
 .swdock{margin:0 0 0 auto!important;padding:3px 9px!important;font-size:12px!important}
 .swdrag,.swdrag *{-webkit-user-select:none!important;user-select:none!important}.swdrag #set .sp{animation:none!important;transition:none!important}
-</style></head><body><header id="hdr"><h1>⛳ TABLE TOP GOLF</h1><div id="top" class="row" style="justify-content:flex-end"></div></header><div id="app"></div><div id="cel"></div><div id="set"></div>
+</style></head><body><header id="hdr"><h1>⛳ Table Top Golf</h1><div id="top" class="row" style="justify-content:flex-end"></div></header><div id="app"></div><div id="cel"></div><div id="set"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
@@ -1274,7 +1274,7 @@ function suPrevHTML(){return '<div class="hpv" aria-live="polite"><div class="hp
 function suDraw(){const w=document.querySelector('#app .hpv');if(!w)return;const c=suCur(),co=COURSES[c];if(SUPV.c!==c){SUPV.c=c;SUPV.h=0}ttlSet(co);const n=co.H.length,h=((SUPV.h%n)+n)%n,hh=co.H[h],im=w.querySelector('.hpvi');
  if(im.dataset.k!==c+':'+h){im.dataset.k=c+':'+h;im.classList.remove('in');void im.offsetWidth;im.src=artSrc(c,h);im.classList.add('in')}
  w.querySelector('.hpvc').innerHTML='<b>'+co.n+'</b><span>Hole '+(h+1)+' of '+n+' · Par '+hh[0]+' · '+hh[1]+' yds</span><span class="hpvd">'+co.H.map((_,i)=>'<i class="'+(i==h?'on':'')+'"></i>').join('')+'</span>'}
-function ttlSet(co){const h1=document.querySelector('#hdr h1')||document.querySelector('h1');if(h1&&co){const t='⛳ '+co.n.toUpperCase();if(h1.textContent!==t)h1.textContent=t;h1.title='Table Top Golf'}}
+function ttlSet(co){const h1=document.querySelector('#hdr h1')||document.querySelector('h1');if(h1&&co){const t='⛳ '+co.n;/* written as the course name is spelled; Developer > Title > Case can change it */if(h1.textContent!==t)h1.textContent=t;h1.title='Table Top Golf'}}
 function suStep(d){SUPV.h+=d;SUPV.t=Date.now();suDraw()}
 setInterval(()=>{try{if(S.ph!='setup'||!document.querySelector('#app .hpv')||document.hidden)return;{const v=szv('pvs'),ms=(v==null?3.5:v)*1000;if(!ms||Date.now()-SUPV.t<ms)return}SUPV.t=Date.now();SUPV.h++;suDraw()}catch(e){}},500);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.crb'))setTimeout(()=>{SUPV.t=Date.now();suDraw()},0)});
@@ -2174,7 +2174,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (w)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='3 Dec 2026 (x)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
