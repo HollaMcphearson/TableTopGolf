@@ -1837,9 +1837,9 @@ function szSecs(){const row=k=>{const z=SZ[k],v=szv(k),st=z.step||1;return '<div
   +'<details class="dvsec"'+(DOPEN.pv?' open':'')+' ontoggle="DOPEN.pv=this.open"><summary>Tee-up hole preview</summary><p class="dvd">The big hole picture on the tee-up screen. To style its frame, arrows or caption, pick <b>Tee-up panel</b> in the box chooser above.</p>'+['pvw','pvs'].map(row).join('')+'</details>'
   +'<details class="dvsec"'+(DOPEN.gro?' open':'')+' ontoggle="DOPEN.gro=this.open"><summary>Course map grid</summary><p class="dvd">How strong each part of the grid is. <b>On-course</b> lines sit over the hole picture, <b>off-course</b> lines are in the space around it, and the <b>numbers</b> run along the edges. 0% hides it, 100% is solid. The numbers’ font and color are under <b>Course grid numbers</b>.</p>'+['gro','grof','grn'].map(row).join('')+'</details>'}
 /* where text settings are stored: a text group, or the text of the selected panel / pop-up / part */
-function txObj(make){if(DMODE=='box'&&boxOwn(BROLE)=='map')return DEV.grid||(make?(DEV.grid={}):{});if(DMODE=='box'){const B=DEV.box||(make?(DEV.box={}):{}),r=B[BROLE]||(make?(B[BROLE]={}):{});return r.tx||(make?(r.tx={}):{})}return DEV[DROLE]||(make?(DEV[DROLE]={}):{})}
-function txPrune(){if(DMODE=='box'&&boxOwn(BROLE)=='map'){if(DEV.grid&&!Object.keys(DEV.grid).length)delete DEV.grid;return}if(DMODE=='box'){const B=DEV.box;if(!B)return;const r=B[BROLE];if(r&&r.tx&&!Object.keys(r.tx).length)delete r.tx;if(r&&!Object.keys(r).length)delete B[BROLE];if(!Object.keys(B).length)delete DEV.box}else if(DEV[DROLE]&&!Object.keys(DEV[DROLE]).length)delete DEV[DROLE]}
-const txMap=()=>DMODE=='box'&&boxOwn(BROLE)=='map',txSels=()=>txMap()?[]:DMODE=='box'?BOXR[BROLE].sel:DEVR[DROLE].sel,txCanvas=()=>txMap()||(DMODE!='box'&&!!DEVR[DROLE].canvas);
+function txObj(make){if(DMODE=='box'&&(BROLE=='map'||BROLE=='map_cv'))return DEV.grid||(make?(DEV.grid={}):{});if(DMODE=='box'){const B=DEV.box||(make?(DEV.box={}):{}),r=B[BROLE]||(make?(B[BROLE]={}):{});return r.tx||(make?(r.tx={}):{})}return DEV[DROLE]||(make?(DEV[DROLE]={}):{})}
+function txPrune(){if(DMODE=='box'&&(BROLE=='map'||BROLE=='map_cv')){if(DEV.grid&&!Object.keys(DEV.grid).length)delete DEV.grid;return}if(DMODE=='box'){const B=DEV.box;if(!B)return;const r=B[BROLE];if(r&&r.tx&&!Object.keys(r.tx).length)delete r.tx;if(r&&!Object.keys(r).length)delete B[BROLE];if(!Object.keys(B).length)delete DEV.box}else if(DEV[DROLE]&&!Object.keys(DEV[DROLE]).length)delete DEV[DROLE]}
+const txMap=()=>DMODE=='box'&&(BROLE=='map'||BROLE=='map_cv'),txSels=()=>txMap()?[]:DMODE=='box'?BOXR[BROLE].sel:DEVR[DROLE].sel,txCanvas=()=>txMap()||(DMODE!='box'&&!!DEVR[DROLE].canvas);
 function txSecs(){const R=txMap()?DEVR.grid:DMODE=='box'?{n:BOXR[BROLE].n}:DEVR[DROLE],r=txObj(false),TP=DMODE=='box'?'Text · ':'';
  const q=s=>String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');
  const sl=k=>{const p=DP[k],set=r[k]!=null&&r[k]!=='',v=devVal(k);
@@ -2174,7 +2174,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (v)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='3 Dec 2026 (w)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
