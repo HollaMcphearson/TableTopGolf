@@ -255,7 +255,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] td{border-bottom:1px solid var(--ln)}:root[data-skin="hd"] tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
 :root[data-skin="hd"] .chip{border-radius:50%;border:0;box-shadow:0 0 0 2px var(--pn),0 0 0 3px var(--ln)}
 :root[data-skin="hd"] .inf .big{font-size:28px;color:var(--ac)}:root[data-skin="hd"] .inf b:first-child{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
-:root[data-skin="hd"] canvas{border:0;border-radius:16px;box-shadow:0 8px 24px rgba(10,20,40,.2)}
+:root[data-skin="hd"] canvas{border:0;border-radius:0;box-shadow:none}
 :root[data-skin="hd"] .ov{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 :root[data-skin="hd"] .ov .p{background:var(--pp);border-radius:26px;border:0;animation:hdpop .28s cubic-bezier(.2,.9,.3,1.1) both;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 @keyframes hdpop{from{transform:scale(.94) translateY(8px);opacity:0}}
@@ -585,6 +585,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 /* HD skin: the Tee Up panel's Start Round button wears the SWING button's look */
 :root[data-skin="hd"] #app button[onclick="setup()"]{font-family:"Nunito",system-ui,sans-serif;font-size:20px;font-weight:900;letter-spacing:.5px;line-height:24px;padding:10px 22px;color:#fff;background:linear-gradient(135deg,#ff4554,#ff8a3d);box-shadow:0 10px 26px rgba(255,69,84,.38)}
 /* settings window: move & resize */
+#set .sph{flex-wrap:wrap;row-gap:6px}#set .sph .dvhb{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-items:center}#set .sph .dvhb{justify-content:flex-end}#set .sph .dvhb button:not(.dvdone){margin:0!important;padding:4px 9px!important;font-size:12.5px!important;white-space:nowrap}#set .sph .dvhb .dvdone{margin:0!important}
 #set .sp.swf{max-width:none!important;max-height:none!important;margin:0!important;overflow:auto}
 #set .sp.swf .sph{position:sticky;top:-10px;z-index:3;background:var(--pp);margin:-10px -10px 0;padding:10px 10px 6px;border-bottom:2px solid color-mix(in srgb,var(--ln) 30%,transparent)}
 #set .sph{cursor:move;touch-action:none;-webkit-user-select:none;user-select:none}#set .sph button{cursor:pointer}
@@ -1470,7 +1471,8 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  const X=x=>ox+(A.c0+4*x-ul)*k,Y=y=>oy+(A.r0-4*y-vt)*k;S.mX=X;S.mY=Y;
  const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0)].join('|');
  if(!MC.cv||MC.key!==sk){const oc=MC.cv||(MC.cv=document.createElement('canvas'));if(oc.width!=bw)oc.width=bw;if(oc.height!=bh)oc.height=bh;const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(sc2,0,0,sc2,0,0);
- g.fillStyle=cvar('--mapbg','#d9d9b0');g.fillRect(0,0,W0,H0);
+ g.fillStyle=cvar('--mapbg','#d9d9b0');if(document.documentElement.dataset.skin!='hd')g.fillRect(0,0,W0,H0);   // HD: no backing box, the map sits straight on its panel
+
  if(imOk){const sm=art!==t.im&&art.naturalWidth>A.w*4;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high';g.drawImage(art,ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k)}
  g.strokeStyle=cvar('--grid','#000000');g.globalAlpha=.22;g.lineWidth=1;
  for(let x=xmin;x<=xmax+1;x++){const px=Math.round(X(x-.5))+.5;g.beginPath();g.moveTo(px,oy);g.lineTo(px,oy+RH);g.stroke()}
@@ -2150,7 +2152,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (m)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='3 Dec 2026 (o)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2948,7 +2950,7 @@ function swPlace(){const sp=swSp();if(!sp)return;const g=SW.g[swMode()];
  else{sp.classList.remove('swf');['position','left','top','width','height'].forEach(k=>sp.style[k]='')}
  swHandles();swDockBtn();return swFree()}
 function swDockBtn(){const sp=swSp(),hd=sp&&sp.querySelector('.sph');if(!hd)return;let b=hd.querySelector('.swdock');const on=!!SW.g[swMode()];
- if(on&&!b){b=document.createElement('button');b.type='button';b.className='swdock';b.textContent='↺ Dock';b.title='Put the Settings panel back in its usual place';b.onclick=swDock;const d=hd.querySelector('.dvdone');d?hd.insertBefore(b,d):hd.appendChild(b)}
+ if(on&&!b){b=document.createElement('button');b.type='button';b.className='swdock';b.textContent='↺ Dock';b.title='Put the Settings panel back in its usual place';b.onclick=swDock;const d=hd.querySelector('.dvdone');d?d.parentNode.insertBefore(b,d):hd.appendChild(b)}
  else if(!on&&b)b.remove()}
 function swHandles(){const sp=swSp(),ov=sp&&sp.parentElement;if(!ov)return;
  if(!ov.querySelector('.swh'))['n','s','e','w','ne','nw','se','sw'].forEach(d=>{const h=document.createElement('div');h.className='swh swh-'+d;h.dataset.d=d;h.title='Drag to resize';h.addEventListener('pointerdown',swDown);ov.appendChild(h)});
@@ -2983,7 +2985,12 @@ function swFree(){const R=document.documentElement,sp=swSp(),K=['--pvL','--pvR',
  const vals=[v.L,v.R,v.T,v.B].map(x=>Math.round(x||0)+'px');K.forEach((k,i)=>R.style.setProperty(k,vals[i]));
  const sig=vals.join(',');const ch=sig!==SW.pv;SW.pv=sig;return ch}
 function pvRoom(){const cs=getComputedStyle(document.documentElement),n=k=>parseFloat(cs.getPropertyValue(k))||0;return [innerWidth-n('--pvL')-n('--pvR'),innerHeight-n('--pvT')-n('--pvB')]}
-function swHook(){const sp=swSp();if(!sp)return;const hd=sp.querySelector('.sph');
+/* Developer tab: Pick from page and Show where live in the title bar (left of Dock and Done), so they stay in view while scrolling */
+function dvHdrBtns(){const sp=swSp(),hd=sp&&sp.querySelector('.sph');if(!hd||STAB!='dev')return;
+ const bs=[sp.querySelector('#dvpk'),sp.querySelector('button[onclick="DXHL=!DXHL;devCSS();openSet()"]')].filter(b=>b&&!hd.contains(b));if(!bs.length)return;
+ let g=hd.querySelector('.dvhb');if(!g){g=document.createElement('span');g.className='dvhb';hd.insertBefore(g,hd.querySelector('.swdock')||hd.querySelector('.dvdone'))}
+ bs.forEach(b=>g.appendChild(b));[hd.querySelector('.swdock'),hd.querySelector('.dvdone')].forEach(b=>{if(b&&b.parentNode!==g)g.appendChild(b)})}
+function swHook(){const sp=swSp();if(!sp)return;try{dvHdrBtns()}catch(e){}const hd=sp.querySelector('.sph');
  if(hd&&!hd.dataset.sw){hd.dataset.sw=1;hd.title='Drag to move · double-click to put back';hd.addEventListener('pointerdown',swDown);
   hd.addEventListener('dblclick',e=>{if(!e.target.closest('button,input,select,textarea,a'))swDock()})}
  if(swPlace()&&STAB=='dev')try{devPrevDraw()}catch(x){}}
