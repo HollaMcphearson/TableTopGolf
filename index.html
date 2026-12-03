@@ -1469,7 +1469,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  if(cv.width!=bw)cv.width=bw;if(cv.height!=bh)cv.height=bh;
  const g0=cv.getContext('2d'),cs0=getComputedStyle(document.documentElement),cvar=(n,d)=>{try{return cs0.getPropertyValue(n).trim()||d}catch(e){return d}};
  const X=x=>ox+(A.c0+4*x-ul)*k,Y=y=>oy+(A.r0-4*y-vt)*k;S.mX=X;S.mY=Y;
- const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),szv('gro'),szv('grof'),szv('grn')].join('|');
+ const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),szv('gro'),szv('grof'),szv('grn'),document.documentElement.hasAttribute('data-night')].join('|');
  if(!MC.cv||MC.key!==sk){const oc=MC.cv||(MC.cv=document.createElement('canvas'));if(oc.width!=bw)oc.width=bw;if(oc.height!=bh)oc.height=bh;const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(sc2,0,0,sc2,0,0);
  g.fillStyle=cvar('--mapbg','#d9d9b0');if(document.documentElement.dataset.skin!='hd')g.fillRect(0,0,W0,H0);   // HD: no backing box, the map sits straight on its panel
 
@@ -1481,8 +1481,9 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   for(let x=xmin;x<=xmax+1;x++){const px=Math.round(X(x-.5))+.5;gx.beginPath();gx.moveTo(px,oy);gx.lineTo(px,oy+RH);gx.stroke()}
   for(let y=ymax;y>=ymin-1;y--){const py=Math.round(Y(y+.5))+.5;gx.beginPath();gx.moveTo(ox,py);gx.lineTo(ox+RW,py);gx.stroke()}
   const put=(c,a)=>{if(a<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.drawImage(c,0,0);g.restore()};
-  if(imOk&&(aOn!==aOff)){const ar=[ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k];
-   for(const [n,op,a] of [['gon','destination-in',aOn],['gof','destination-out',aOff]]){const [c,x]=lay(n);x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0);x.setTransform(sc2,0,0,sc2,0,0);x.globalCompositeOperation=op;x.imageSmoothingEnabled=false;x.drawImage(art,...ar);x.globalCompositeOperation='source-over';put(c,a)}}
+  const offW=document.documentElement.dataset.skin=='hd'&&document.documentElement.hasAttribute('data-night');   // HD at night: off-course lines are white so they show on the dark panel
+  if(imOk&&(aOn!==aOff||offW)){const ar=[ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k];
+   for(const [n,op,a] of [['gon','destination-in',aOn],['gof','destination-out',aOff]]){const [c,x]=lay(n);x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0);x.setTransform(sc2,0,0,sc2,0,0);x.globalCompositeOperation=op;x.imageSmoothingEnabled=false;x.drawImage(art,...ar);if(offW&&n=='gof'){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.globalCompositeOperation='source-over';put(c,a)}}
   else put(gl,aOn)}
  {const v=szv('grn');g.globalAlpha=v==null?1:v/100}GC.draw(g,X,Y,ox,oy,RW,RH,cvar('--mapt','#222222'));g.globalAlpha=1; MC.key=sk}
  const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2,0,0,sc2,0,0);if(imOk)g.imageSmoothingEnabled=false;
@@ -2160,7 +2161,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (r)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='3 Dec 2026 (s)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
