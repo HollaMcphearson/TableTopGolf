@@ -289,7 +289,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 .sph{display:flex;align-items:center;justify-content:space-between;gap:10px}.ov.drawer .sph{position:sticky;top:-10px;z-index:3;background:var(--pp);margin:-10px -10px 0;padding:10px 10px 6px;border-bottom:2px solid color-mix(in srgb,var(--ln) 30%,transparent)}.dvdone{margin:0!important}
 .dvpvb .dvl{font-weight:800;font-size:12.5px;flex-basis:100%}.dvpvb button{padding:4px 9px;font-size:12.5px}
 #dvprev .ov{z-index:65;pointer-events:none}#dvprev .ov *{pointer-events:none}
-@media (min-width:901px){.dvopen #dvprev .ov,.dvopen #app .ov{right:440px}}
+.dvopen #dvprev .ov,.dvopen #app .ov{left:var(--pvL,0px);right:var(--pvR,0px);top:var(--pvT,0px);bottom:var(--pvB,0px)}
 .lblg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px;margin:6px 0 10px}.lblg label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}.lblg input{width:100%}
 .rbt{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px}.rbt button{margin:0}
 .swb .aimr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(80px,170px) auto auto minmax(0,1fr);column-gap:6px;align-items:center}.swb .aimr .lbl{grid-column:1/-1;text-align:center;font-weight:800;margin-bottom:2px}
@@ -459,7 +459,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 .dvmode .seg button{flex:1}
 #dvprev .dvpo{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;overflow:hidden}
 #dvprev .dvpo *{pointer-events:none}
-@media (min-width:901px){.dvopen #dvprev .dvpo{right:440px}}
+.dvopen #dvprev .dvpo{left:var(--pvL,0px);right:var(--pvR,0px);top:var(--pvT,0px);bottom:var(--pvB,0px)}
 #dvprev .dvpwrap{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:none;flex:none}
 #dvprev .dvpcap{font:700 13px/1.2 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:999px;letter-spacing:.2px}
 #dvprev .dvpanel{display:flex;justify-content:center;max-width:none}
@@ -581,6 +581,18 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 /* clearer hover in the club picker */
 #ckp .bagtag.hov:not(:disabled):not(.on){box-shadow:0 0 0 3px var(--glow,#ffd84d),0 3px 8px rgba(0,0,0,.3)!important}
 #ckp .bagclub.hov:not(.off):not(.on) image{filter:brightness(1.15) drop-shadow(0 0 3px var(--glow,#ffd84d)) drop-shadow(0 0 6px var(--glow,#ffd84d))}
+</style><style>
+/* HD skin: the Tee Up panel's Start Round button wears the SWING button's look */
+:root[data-skin="hd"] #app button[onclick="setup()"]{font-family:"Nunito",system-ui,sans-serif;font-size:20px;font-weight:900;letter-spacing:.5px;line-height:24px;padding:10px 22px;color:#fff;background:linear-gradient(135deg,#ff4554,#ff8a3d);box-shadow:0 10px 26px rgba(255,69,84,.38)}
+/* settings window: move & resize */
+#set .sp.swf{max-width:none!important;max-height:none!important;margin:0!important;overflow:auto}
+#set .sp.swf .sph{position:sticky;top:-10px;z-index:3;background:var(--pp);margin:-10px -10px 0;padding:10px 10px 6px;border-bottom:2px solid color-mix(in srgb,var(--ln) 30%,transparent)}
+#set .sph{cursor:move;touch-action:none;-webkit-user-select:none;user-select:none}#set .sph button{cursor:pointer}
+#set .swh{position:absolute;z-index:3;pointer-events:auto;touch-action:none}
+#set .swh-n,#set .swh-s{cursor:ns-resize}#set .swh-e,#set .swh-w{cursor:ew-resize}#set .swh-ne,#set .swh-sw{cursor:nesw-resize}#set .swh-nw,#set .swh-se{cursor:nwse-resize}
+#set .swh-se::after{content:"";position:absolute;right:7px;bottom:7px;width:9px;height:9px;border-right:3px solid var(--ac);border-bottom:3px solid var(--ac);border-radius:0 0 3px 0;opacity:.75}
+.swdock{margin:0 0 0 auto!important;padding:3px 9px!important;font-size:12px!important}
+.swdrag,.swdrag *{-webkit-user-select:none!important;user-select:none!important}.swdrag #set .sp{animation:none!important;transition:none!important}
 </style></head><body><header id="hdr"><h1>⛳ TABLE TOP GOLF</h1><div id="top" class="row" style="justify-content:flex-end"></div></header><div id="app"></div><div id="cel"></div><div id="set"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -2081,7 +2093,7 @@ function boxPanelPrev(w){const P0=BOXR[BROLE],R=BOXR[boxOwn(BROLE)];let inner=''
   c.style.gridArea='';if(ow&&R.pp!='#top')c.style.width=Math.round(ow)+'px';if(R.pp=='#top'){c.style.width='auto';c.style.justifyContent='center'}box.appendChild(c);
   const cvs=src.querySelectorAll('canvas'),cvd=c.querySelectorAll('canvas');cvs.forEach((o,i)=>{const d=cvd[i];if(!d)return;d.width=o.width;d.height=o.height;d.style.width=o.getBoundingClientRect().width+'px';d.style.height=o.getBoundingClientRect().height+'px';try{d.getContext('2d').drawImage(o,0,0)}catch(e){}})}
  // shrink big panels to fit beside the drawer
- const wrap=w.querySelector('.dvpwrap'),room=Math.max(240,(innerWidth>900?innerWidth-440:innerWidth)-48),roomH=innerHeight-60;
+ const wrap=w.querySelector('.dvpwrap'),room=Math.max(240,pvRoom()[0]-48),roomH=Math.max(160,pvRoom()[1]-60);
  wrap.style.zoom='';const k=box.firstElementChild,cw=Math.max(k?k.getBoundingClientRect().width:0,wrap.scrollWidth),ch=wrap.scrollHeight;const z=Math.min(1,room/(cw||1),roomH/(ch||1));if(z<1)wrap.style.zoom=String(Math.max(.3,Math.round(z*100)/100))}
 function boxFlash(){const R=BOXR[BROLE];if(!R||DMODE!='box')return;let els=[];try{els=[...document.querySelectorAll(R.sel.join(','))].filter(e=>e.closest('#dvprev'))}catch(x){}els.forEach(e=>{e.classList.remove('dvflash');void e.offsetWidth;e.classList.add('dvflash');setTimeout(()=>e.classList.remove('dvflash'),1600)})}
 ['click','pointerdown','mousedown','touchstart','input','change','keydown','submit'].forEach(t=>addEventListener(t,e=>{const pv=e.target.closest&&e.target.closest('#dvprev .dvpanel,#dvprev .ov .p');if(!pv)return;
@@ -2138,7 +2150,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (k)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='3 Dec 2026 (m)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2165,7 +2177,7 @@ function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
   +TH.map(g=>'<div class="sg">'+g[0]+'</div>'+g[1].map(x=>'<label class="sr"><span>'+x[1]+'</span><input type="color" value="'+(o[x[0]]||d[x[0]])+'" oninput="setC(\''+x[0]+'\',this.value)"></label>').join('')).join('')
   +'<p><button onclick="preset(\'default\')">↺ Reset colors to the skin</button> <button class="on" onclick="closeSet()">Done</button></p>';
  const ps=document.querySelector('#set .sp'),sc=ps?ps.scrollTop:0;
- $('#set').innerHTML='<div class="ov'+(STAB=='dev'?' drawer':'')+'" style="z-index:70" onclick="if(event.target==this)closeSet()"><div class="p sp" role="dialog" aria-label="Settings"><div class="sph"><div class="big">⚙ Settings</div>'+(STAB=='dev'?'<button class="on dvdone" onclick="closeSet()">Done</button>':'')+'</div>'+tabs+body+'<p class="ver">Table Top Golf · version '+TTG_VER+'</p></div></div>';
+ $('#set').innerHTML='<div class="ov'+(STAB=='dev'?' drawer':'')+'" style="z-index:70" onclick="if(event.target==this&&!swJust())closeSet()"><div class="p sp" role="dialog" aria-label="Settings"><div class="sph"><div class="big">⚙ Settings</div>'+(STAB=='dev'?'<button class="on dvdone" onclick="closeSet()">Done</button>':'')+'</div>'+tabs+body+'<p class="ver">Table Top Golf · version '+TTG_VER+'</p></div></div>';
  devPrevDraw();document.documentElement.classList.toggle('dvopen',STAB=='dev')
  {const np=document.querySelector('#set .sp');if(np&&ps)np.scrollTop=sc}
  if(typeof tb=='function'&&S.ph)tb()}
@@ -2914,5 +2926,68 @@ const POX=new MutationObserver(ms=>{try{
 }
 
 {const R_cad=render;render=function(){try{if(S.ph=='play'&&S.club==5)aimSnap()}catch(e){}const r=R_cad.apply(this,arguments);try{cadPopDraw()}catch(e){}return r}}
+/* ============ SETTINGS WINDOW: MOVE & RESIZE ============
+   Drag the Settings panel by its title bar; resize it from any edge or corner (mouse or touch). It always stays fully
+   on screen. Where you put it is remembered on this device, separately for the Developer tab and the other tabs.
+   ↺ Dock (or a double-click on the title bar) puts it back in its usual place.
+   While designing, the live preview and the game's pop-ups use the biggest open area beside the panel, so the panel
+   never covers them, and big previews shrink to fit that area. */
+const SW={g:{},d:null,t:0,pv:''};
+try{const o=JSON.parse(localStorage.getItem('ccco_setwin')||'null');if(o&&typeof o=='object')SW.g=o}catch(e){}
+function swMode(){return STAB=='dev'?'dev':'std'}
+function swSave(){try{localStorage.setItem('ccco_setwin',JSON.stringify(SW.g))}catch(e){}}
+function swJust(){return Date.now()-SW.t<400}
+function swMin(){return [Math.min(300,innerWidth),Math.min(220,innerHeight)]}
+function swClamp(r){const W=innerWidth,H=innerHeight,m=swMin();r.w=Math.round(Math.max(m[0],Math.min(W,r.w)));r.h=Math.round(Math.max(m[1],Math.min(H,r.h)));
+ r.x=Math.round(Math.max(0,Math.min(W-r.w,r.x)));r.y=Math.round(Math.max(0,Math.min(H-r.h,r.y)));return r}
+function swSp(){return document.querySelector('#set .sp')}
+/* the panel's real place and size (not affected by the skins' pop-in animation) */
+function swRect(sp){const g=SW.g[swMode()];if(g)return {left:g.x,top:g.y,width:g.w,height:g.h,right:g.x+g.w,bottom:g.y+g.h};let x=sp.offsetLeft,y=sp.offsetTop;for(let p=sp.offsetParent;p;p=p.offsetParent){x+=p.offsetLeft;y+=p.offsetTop}return {left:x,top:y,width:sp.offsetWidth,height:sp.offsetHeight,right:x+sp.offsetWidth,bottom:y+sp.offsetHeight}}
+function swPlace(){const sp=swSp();if(!sp)return;const g=SW.g[swMode()];
+ if(g){swClamp(g);sp.classList.add('swf');Object.assign(sp.style,{position:'fixed',left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'})}
+ else{sp.classList.remove('swf');['position','left','top','width','height'].forEach(k=>sp.style[k]='')}
+ swHandles();swDockBtn();return swFree()}
+function swDockBtn(){const sp=swSp(),hd=sp&&sp.querySelector('.sph');if(!hd)return;let b=hd.querySelector('.swdock');const on=!!SW.g[swMode()];
+ if(on&&!b){b=document.createElement('button');b.type='button';b.className='swdock';b.textContent='↺ Dock';b.title='Put the Settings panel back in its usual place';b.onclick=swDock;const d=hd.querySelector('.dvdone');d?hd.insertBefore(b,d):hd.appendChild(b)}
+ else if(!on&&b)b.remove()}
+function swHandles(){const sp=swSp(),ov=sp&&sp.parentElement;if(!ov)return;
+ if(!ov.querySelector('.swh'))['n','s','e','w','ne','nw','se','sw'].forEach(d=>{const h=document.createElement('div');h.className='swh swh-'+d;h.dataset.d=d;h.title='Drag to resize';h.addEventListener('pointerdown',swDown);ov.appendChild(h)});
+ const r=swRect(sp),E=12,C=22;
+ ov.querySelectorAll('.swh').forEach(h=>{const d=h.dataset.d,c=d.length==2;let L,T,Wd,Ht;
+  if(c){Wd=Ht=C;L=d.includes('w')?r.left-C/2:r.right-C/2;T=d.includes('n')?r.top-C/2:r.bottom-C/2;if(d=='se'){L=r.right-C+4;T=r.bottom-C+4}}
+  else if(d=='n'||d=='s'){L=r.left+C/2;Wd=r.width-C;Ht=E;T=(d=='n'?r.top:r.bottom)-E/2}
+  else{T=r.top+C/2;Ht=r.height-C;Wd=E;L=(d=='w'?r.left:r.right)-E/2}
+  Object.assign(h.style,{left:L+'px',top:T+'px',width:Wd+'px',height:Ht+'px'})})}
+function swDown(e){if(e.button>0)return;const hd=e.currentTarget.classList.contains('sph');
+ if(hd&&e.target.closest('button,input,select,textarea,a,label,[role=tab]'))return;
+ const sp=swSp();if(!sp)return;const r=swRect(sp);
+ SW.d={k:hd?'move':e.currentTarget.dataset.d,x0:e.clientX,y0:e.clientY,r:{x:r.left,y:r.top,w:r.width,h:r.height},id:e.pointerId,moved:0};
+ e.preventDefault();document.documentElement.classList.add('swdrag');
+ addEventListener('pointermove',swMove);addEventListener('pointerup',swUp);addEventListener('pointercancel',swUp)}
+function swMove(e){const D=SW.d;if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0;if(!D.moved&&Math.abs(dx)+Math.abs(dy)<3)return;D.moved=1;
+ const r={...D.r},k=D.k,m=swMin();
+ if(k=='move'){r.x+=dx;r.y+=dy}
+ else{if(k.includes('e'))r.w=Math.min(innerWidth-r.x,r.w+dx);if(k.includes('s'))r.h=Math.min(innerHeight-r.y,r.h+dy);
+  if(k.includes('w')){const R=r.x+r.w;r.x=Math.max(0,Math.min(R-m[0],r.x+dx));r.w=R-r.x}
+  if(k.includes('n')){const B=r.y+r.h;r.y=Math.max(0,Math.min(B-m[1],r.y+dy));r.h=B-r.y}}
+ SW.g[swMode()]=swClamp(r);swPlace()}
+function swUp(e){const D=SW.d;if(!D||(e.pointerId!==D.id))return;SW.d=null;document.documentElement.classList.remove('swdrag');
+ removeEventListener('pointermove',swMove);removeEventListener('pointerup',swUp);removeEventListener('pointercancel',swUp);
+ if(D.moved){SW.t=Date.now();swSave();if(STAB=='dev')try{devPrevDraw()}catch(x){}}}
+function swDock(){delete SW.g[swMode()];swSave();openSet()}
+/* the open area for previews: the biggest strip left, right, above or below the panel (or the whole screen if none fits) */
+function swFree(){const R=document.documentElement,sp=swSp(),K=['--pvL','--pvR','--pvT','--pvB'];let v={};
+ if(sp&&STAB=='dev'){const r=swRect(sp),W=innerWidth,H=innerHeight;
+  const c=[[r.left*H,{R:W-r.left}],[(W-r.right)*H,{L:r.right}],[r.top*W,{B:H-r.top}],[(H-r.bottom)*W,{T:r.bottom}]].sort((a,b)=>b[0]-a[0]);
+  v=c[0][1];const fw=W-(v.L||0)-(v.R||0),fh=H-(v.T||0)-(v.B||0);if(fw<240||fh<180)v={}}
+ const vals=[v.L,v.R,v.T,v.B].map(x=>Math.round(x||0)+'px');K.forEach((k,i)=>R.style.setProperty(k,vals[i]));
+ const sig=vals.join(',');const ch=sig!==SW.pv;SW.pv=sig;return ch}
+function pvRoom(){const cs=getComputedStyle(document.documentElement),n=k=>parseFloat(cs.getPropertyValue(k))||0;return [innerWidth-n('--pvL')-n('--pvR'),innerHeight-n('--pvT')-n('--pvB')]}
+function swHook(){const sp=swSp();if(!sp)return;const hd=sp.querySelector('.sph');
+ if(hd&&!hd.dataset.sw){hd.dataset.sw=1;hd.title='Drag to move · double-click to put back';hd.addEventListener('pointerdown',swDown);
+  hd.addEventListener('dblclick',e=>{if(!e.target.closest('button,input,select,textarea,a'))swDock()})}
+ if(swPlace()&&STAB=='dev')try{devPrevDraw()}catch(x){}}
+{const OS=openSet;openSet=function(){const r=OS.apply(this,arguments);try{swHook()}catch(e){}return r}}
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!swSp())return;if(swPlace()&&STAB=='dev')try{devPrevDraw()}catch(x){}},120)})}
 </script>
 </body></html>
