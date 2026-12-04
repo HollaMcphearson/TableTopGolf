@@ -1328,6 +1328,9 @@ function suDraw(){const w=document.querySelector('#app .hpv');if(!w)return;const
  if(im.dataset.k!==c+':'+h){im.dataset.k=c+':'+h;im.classList.remove('in');void im.offsetWidth;im.src=artSrc(c,h);im.classList.add('in')}
  w.querySelector('.hpvc').innerHTML='<b class="hpvn">'+co.n+'</b><span class="hpvh">Hole '+(h+1)+' of '+n+' · Par '+hh[0]+' · '+hh[1]+' yds</span><span class="hpvd">'+co.H.map((_,i)=>'<i class="'+(i==h?'on':'')+'"></i>').join('')+'</span>'}
 function ttlSet(co){const h1=document.querySelector('#hdr h1')||document.querySelector('h1');if(h1&&co){const t='⛳ '+co.n;/* written as the course name is spelled; Developer > Title > Case can change it */if(h1.textContent!==t)h1.textContent=t;h1.title='Table Top Golf'}}
+function suIntro(){const P=document.querySelector('#app .sug'),i=P&&P.parentNode.querySelector(':scope>p:first-of-type'),n=document.querySelector('#app .sul .nm'),c=document.querySelector('#app .sul .clb');if(!i||!n||!c)return;
+ i.style.marginLeft='';i.style.width='';const pr=i.getBoundingClientRect(),a=n.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.right-a.left<60)return;i.style.marginLeft=Math.round(a.left-pr.left)+'px';i.style.width=Math.round(b.right-a.left)+'px';i.style.boxSizing='border-box'}
+addEventListener('resize',()=>{try{if(S.ph=='setup')suIntro()}catch(e){}});
 function suStep(d){SUPV.h+=d;SUPV.t=Date.now();suDraw()}
 setInterval(()=>{try{if(S.ph!='setup'||!document.querySelector('#app .hpv')||document.hidden)return;{const v=szv('pvs'),ms=(v==null?3.5:v)*1000;if(!ms||Date.now()-SUPV.t<ms)return}SUPV.t=Date.now();SUPV.h++;suDraw()}catch(e){}},500);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.crb'))setTimeout(()=>{SUPV.t=Date.now();suDraw()},0)});
@@ -1792,7 +1795,7 @@ function devRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  if(['shx','shy','shb','shc'].some(has))d+='text-shadow:'+(+r.shx||0)+'px '+(+r.shy||0)+'px '+(+r.shb||0)+'px '+devSafe(r.shc||'#00000080')+I;else if(r.ns)d+='text-shadow:none'+I;
  if(+r.x||+r.y)d+='position:relative'+I+'left:'+(+r.x||0)+'px'+I+'top:'+(+r.y||0)+'px'+I;if(+r.r)d+='transform:rotate('+(+r.r)+'deg)'+I;
  return d}
-function devCSS(){let css='';for(const k in DEVR){const r=DEV[k];if(!r||DEVR[k].canvas)continue;const d=devRule(r);if(d)css+=DEVR[k].sel.map(s=>':root '+s).join(',')+'{'+d+'}\n'}
+function devCSS(){setTimeout(()=>{try{if(S.ph=='setup')suIntro()}catch(e){}},0);let css='';for(const k in DEVR){const r=DEV[k];if(!r||DEVR[k].canvas)continue;const d=devRule(r);if(d)css+=DEVR[k].sel.map(s=>':root '+s).join(',')+'{'+d+'}\n'}
  const z=DEV.page&&+DEV.page.z;if(z&&z!=100)css+='#app,#top{zoom:'+(z/100)+'}\n';
  css+=boxCSS();css+=szCSS();
  if(DXHL&&DMODE=='text')css+=(DEVR[DROLE].canvas?['#cv']:DEVR[DROLE].sel).map(s=>':root '+s).join(',')+'{outline:2px dashed #ff00c8!important;outline-offset:2px!important}\n';
@@ -1894,15 +1897,16 @@ function devAllJSON(){devSave();devSaveX();return JSON.stringify({ttg:'design',s
 /* ---- sizes: golfer pictures and the tee-up hole preview ---- */
 const SZ={card:{lab:'Player cards',sel:'.p:has(.mg)>.big .avi',d:46,min:20,max:140},swing:{lab:'Swing box',sel:'.who .avi',d:52,min:20,max:140},turn:{lab:'Your-shot card',sel:'.tph .tpa',d:84,min:30,max:200},
  setup:{lab:'Tee-up screen buttons',sel:'#app .sul .avb',d:54,min:30,max:140},table:{lab:'Scorecards & tables',sel:'.sc td .avi,.hs td .avi,.fc td .avi',d:24,min:12,max:80},
- pvw:{lab:'Preview width',d:100,min:30,max:100,u:'%'},pvs:{lab:'Seconds per hole (0 = stays put)',d:3.5,min:0,max:15,step:.5,u:'s'},gro:{lab:'On-course grid lines',d:22,min:0,max:100,u:'%'},grof:{lab:'Off-course grid lines',d:22,min:0,max:100,u:'%'},grn:{lab:'Grid numbers',d:100,min:0,max:100,u:'%'}};
+ pvw:{lab:'Preview width',d:100,min:30,max:100,u:'%'},pvs:{lab:'Seconds per hole (0 = stays put)',d:3.5,min:0,max:15,step:.5,u:'s'},rgap:{lab:'Space between player rows',d:6,min:0,max:60,u:'px'},gro:{lab:'On-course grid lines',d:22,min:0,max:100,u:'%'},grof:{lab:'Off-course grid lines',d:22,min:0,max:100,u:'%'},grn:{lab:'Grid numbers',d:100,min:0,max:100,u:'%'}};
 const szv=k=>{const v=DEV.sz&&DEV.sz[k];return v==null||v===''?null:+v};
 function szCSS(){let c='';['card','swing','turn','setup','table'].forEach(k=>{const v=szv(k);if(v!=null)c+=SZ[k].sel.split(',').map(x=>'html:root:root '+x).join(',')+'{width:'+v+'px!important;height:'+v+'px!important}\n'});
- const w=szv('pvw');if(w!=null&&w<100)c+='html:root:root #app .hpv{width:'+w+'%;margin-left:auto;margin-right:auto}\n';return c}
-function szSet(k,v,live){devSnap(!live);DEV.sz=DEV.sz||{};if(v===''||v==null)delete DEV.sz[k];else DEV.sz[k]=Math.min(SZ[k].max,Math.max(SZ[k].min,+v));if(!Object.keys(DEV.sz).length)delete DEV.sz;devSave();devCSS();if(k=='gro'||k=='grof'||k=='grn'){try{MC.key=null;if($('#cv'))map()}catch(e){}}
+ {const g=szv('rgap');if(g!=null)c+='html:root:root #app .sul{justify-content:flex-start;gap:'+g+'px}html:root:root #app .sul>.row{flex:none}\n'}const w=szv('pvw');if(w!=null&&w<100)c+='html:root:root #app .hpv{width:'+w+'%;margin-left:auto;margin-right:auto}\n';return c}
+function szSet(k,v,live){devSnap(!live);DEV.sz=DEV.sz||{};if(v===''||v==null)delete DEV.sz[k];else DEV.sz[k]=Math.min(SZ[k].max,Math.max(SZ[k].min,+v));if(!Object.keys(DEV.sz).length)delete DEV.sz;devSave();devCSS();if(k=='rgap'){try{suIntro()}catch(e){}}if(k=='gro'||k=='grof'||k=='grn'){try{MC.key=null;if($('#cv'))map()}catch(e){}}
  if(live){const o=document.querySelector('#set .dvsz[data-k="'+k+'"] output');if(o)o.textContent=szv(k)==null?'Auto':szv(k)+(SZ[k].u||'px')}else openSet()}
 function szSecs(){const row=k=>{const z=SZ[k],v=szv(k),st=z.step||1;return '<div class="dvr dvs dvsz" data-k="'+k+'"><label for="sz_'+k+'">'+z.lab+'</label><button class="dvst" aria-label="Less" onclick="szSet(\''+k+'\','+((v??z.d)-st*(z.u=='s'?1:2))+')">−</button><input id="sz_'+k+'" type="range" min="'+z.min+'" max="'+z.max+'" step="'+st+'" value="'+(v??z.d)+'" oninput="szSet(\''+k+'\',this.value,1)" onchange="szSet(\''+k+'\',this.value)"><button class="dvst" aria-label="More" onclick="szSet(\''+k+'\','+((v??z.d)+st*(z.u=='s'?1:2))+')">+</button><output>'+(v==null?'Auto':v+(z.u||'px'))+'</output><button class="dvrs" title="Back to the default ('+z.d+(z.u||'px')+')" onclick="szRst(\''+k+'\')">↺</button></div>'};
  return '<details class="dvsec"'+(DOPEN.sz?' open':'')+' ontoggle="DOPEN.sz=this.open"><summary>Golfer picture sizes</summary><p class="dvd">How big the golfer avatars are in each place.</p>'+['card','swing','turn','setup','table'].map(row).join('')+'</details>'
   +'<details class="dvsec"'+(DOPEN.pv?' open':'')+' ontoggle="DOPEN.pv=this.open"><summary>Tee-up hole preview</summary><p class="dvd">The big hole picture on the tee-up screen. To style its frame, arrows or caption, pick <b>Tee-up panel</b> in the box chooser above.</p>'+['pvw','pvs'].map(row).join('')+'</details>'
+  +'<details class="dvsec"'+(DOPEN.rg?' open':'')+' ontoggle="DOPEN.rg=this.open"><summary>Tee-up player rows</summary><p class="dvd">The gap between each player row (golfer, name and ball color). Auto spreads the rows down the whole left side.</p>'+row('rgap')+'</details>'
   +'<details class="dvsec"'+(DOPEN.gro?' open':'')+' ontoggle="DOPEN.gro=this.open"><summary>Course map grid</summary><p class="dvd">How strong each part of the grid is. <b>On-course</b> lines sit over the hole picture, <b>off-course</b> lines are in the space around it, and the <b>numbers</b> run along the edges. 0% hides it, 100% is solid. The numbers’ font and color are under <b>Course grid numbers</b>.</p>'+['gro','grof','grn'].map(row).join('')+'</details>'}
 /* where text settings are stored: a text group, or the text of the selected panel / pop-up / part */
 function txObj(make){if(DMODE=='box'&&(BROLE=='map'||BROLE=='map_cv'))return DEV.grid||(make?(DEV.grid={}):{});if(DMODE=='box'){const B=DEV.box||(make?(DEV.box={}):{}),r=B[BROLE]||(make?(B[BROLE]={}):{});return r.tx||(make?(r.tx={}):{})}return DEV[DROLE]||(make?(DEV[DROLE]={}):{})}
@@ -2244,7 +2248,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (u)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (v)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2275,7 +2279,7 @@ function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  devPrevDraw();document.documentElement.classList.toggle('dvopen',STAB=='dev')
  {const np=document.querySelector('#set .sp');if(np&&ps)np.scrollTop=sc}
  if(typeof tb=='function'&&S.ph)tb()}
-const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU();SUPV.c=-1;SUPV.t=Date.now();suDraw();return}
+const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU();SUPV.c=-1;SUPV.t=Date.now();suDraw();try{suIntro();requestAnimationFrame(suIntro);document.fonts&&document.fonts.ready.then(suIntro)}catch(e){}return}
  if(S.ph=='play'&&S.club==0&&!onTee(S.P[S.cur]))S.club=1;
  R0();if(S.ph=='end')return;
  const a=$('#app'),k=[...a.children],m=document.createElement('div'),g=document.createElement('div'),cp=S.P[S.cur],lp=S.P[S.last];
