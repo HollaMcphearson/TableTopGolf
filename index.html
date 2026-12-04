@@ -2133,9 +2133,9 @@ function boxRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  if(+r.bl>0)d+='backdrop-filter:blur('+(+r.bl)+'px)'+I+'-webkit-backdrop-filter:blur('+(+r.bl)+'px)'+I;
  return d}
 const BPRE='html:root:root:root ';
-function boxCSS(){let css='';const B=DEV.box||{};for(const k in BOXR){const r=B[k];if(!r)continue;const d=boxRule(r),sel=BOXR[k].sel.map(x=>BPRE+x);
+function boxCSS(){let css='';const B=DEV.box||{};for(const k in BOXR){const r=B[k];if(!r)continue;const d=boxRule(r),sel=BOXR[k].sel.map(x=>(BOXR[k].ps?'html:root:root:root:root:root ':BPRE)+x);
   if(d)css+=sel.join(',')+'{'+d+'}\n';
-  if(r.tx&&!BOXR[k].back){if(r.tx.f)devLoad(r.tx.f,1);let d1=devRule(r.tx);if(d1&&BOXR[k].allup)d1=d1.replace('font-variant-caps:small-caps!important;','text-transform:uppercase!important;font-variant-caps:normal!important;');if(d1)css+=sel.join(',')+'{'+d1+'}\n';const t2=Object.assign({},r.tx);['x','y','r','o','a'].forEach(q=>delete t2[q]);const d2=devRule(t2);if(d2)css+=sel.map(x=>x+' *').join(',')+'{'+d2+'}\n'}
+  if(r.tx&&!BOXR[k].back){if(r.tx.f)devLoad(r.tx.f,1);let d1=devRule(r.tx);if(d1&&BOXR[k].allup)d1=d1.replace('font-variant-caps:small-caps!important;','text-transform:uppercase!important;font-variant-caps:normal!important;');if(d1)css+=sel.join(',')+'{'+d1+'}\n';const t2=Object.assign({},r.tx);['x','y','r','o','a'].forEach(q=>delete t2[q]);const d2=devRule(t2);if(d2)css+=(BOXR[k].ps?BOXR[k].sel.map(x=>'html:root:root:root:root '+x):sel).map(x=>x+' *').join(',')+'{'+d2+'}\n'}
   if(r.nd)css+=sel.map(x=>x+'::before,'+x+'::after').join(',')+'{display:none!important}\n'}
  if(DXHL&&DMODE=='box')css+=BOXR[BROLE].sel.map(x=>BPRE+x).join(',')+'{outline:3px dashed #ff00c8!important;outline-offset:2px!important}\n';return css}
 function boxSet(k,v,live){devSnap(!live);const B=DEV.box||(DEV.box={}),r=B[BROLE]||(B[BROLE]={});if(BCOL.includes(k))dnSet(r,k,v);else if(v===''||v==null||v===false)delete r[k];else r[k]=v;
@@ -2229,7 +2229,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (h)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (i)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
