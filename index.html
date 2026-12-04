@@ -74,7 +74,7 @@ html:root .swb .asr .aimr>button:not([onclick="auto()"]),html:root .swb .asr .ca
 .g>.inf .iv-rtxt{font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;text-align:center}.g>.inf .iv-rtxt img,.g>.inf .iv-rtxt svg,.g>.inf .iv-rtxt .avi{width:18px!important;height:18px!important;vertical-align:middle}
 .g>.inf .iv-rtxt small{display:none}html:root:root:root:root:root .g>.inf .iv-rtxt b{font-size:1.15em!important;font-weight:800!important;margin:0!important;letter-spacing:0!important}
 .rinfly{z-index:70;pointer-events:none}
-:is(#app,#dvprev) .mp>.mproll{position:absolute;top:14px;left:18px;right:18px;text-align:center;line-height:1.35;min-height:1em;pointer-events:none}:is(#app,#dvprev) .mp>.mproll *{font-size:inherit;line-height:inherit}:is(#app,#dvprev) .mp>.mproll .avi,:is(#app,#dvprev) .mp>.mproll svg,:is(#app,#dvprev) .mp>.mproll img{width:20px!important;height:20px!important;vertical-align:-4px;display:inline-block}
+:is(#app,#dvprev) .mp>.mproll{position:absolute;top:14px;left:18px;right:18px;text-align:center;line-height:1.35;min-height:1em;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mproll .rtab,.rinfly .rtab{display:inline-block;width:2.5em}:is(#app,#dvprev) .mp>.mproll *{font-size:inherit;line-height:inherit}:is(#app,#dvprev) .mp>.mproll .avi,:is(#app,#dvprev) .mp>.mproll svg,:is(#app,#dvprev) .mp>.mproll img{width:20px!important;height:20px!important;vertical-align:-4px;display:inline-block}
 .mp>.mproll.rfw{opacity:0}.mp>.mproll.rfa{animation:rfb .4s ease}@keyframes rfb{0%{opacity:.4}100%{opacity:1}}
 .rinfly.rflat{background:none!important;border:0!important;box-shadow:none!important}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
@@ -1293,11 +1293,11 @@ function ip(g){const h=H[S.h],q=S.P[S.last],ls=q&&q.shots&&[...q.shots].reverse(
 let RINFO=null;
 function rollInfo(){if(S.dxHide)return '';if(typeof DX=='object'&&DX.on&&GS.anim!==0)return RINFO&&RINFO.h===S.h?RINFO.html:'';
  const q=S.P[S.last],ls=q&&q.shots&&[...q.shots].reverse().find(x=>x.d!=null);return ls?q.nm+' · '+ls.c+': distance '+ls.d+(ls.f!==''&&ls.f!=null?' · fade/draw '+ls.f:''):''}
-function rollToInfo(C,html){RINFO={h:S.h,html:html.replace(/<small>[\s\S]*?<\/small>/g,'')};const T=[...document.querySelectorAll('#app .mp>.mproll')].filter(e=>e.getClientRects().length);
+function rollToInfo(C,html){RINFO={h:S.h,html:html.replace(/<small>[\s\S]*?<\/small>/g,'').replace(/<br\s*\/?>/gi,'<span class="rtab"></span>')};const T=[...document.querySelectorAll('#app .mp>.mproll')].filter(e=>e.getClientRects().length);
  const done=()=>{RFT=0;document.querySelectorAll('#app .mp>.mproll').forEach(e=>{e.innerHTML=rollInfo();e.classList.remove('rfw');e.classList.remove('rfa');void e.offsetWidth;e.classList.add('rfa')})};
  if(!T.length||reduced()){C.classList.add('gone');done();return}
  const cr=C.getBoundingClientRect();let left=T.length;RFT=performance.now()+800;T.forEach(e=>e.classList.add('rfw'));
- T.forEach((t,i)=>{let tr=t.getBoundingClientRect();const cl=C.cloneNode(true);cl.removeAttribute('id');cl.classList.add('rinfly');cl.classList.remove('dock');Object.assign(cl.style,{position:'fixed',left:cr.left+'px',top:cr.top+'px',width:cr.width+'px',margin:'0',transformOrigin:'0 0'});document.body.appendChild(cl);
+ T.forEach((t,i)=>{let tr=t.getBoundingClientRect();const cl=C.cloneNode(true);cl.removeAttribute('id');cl.innerHTML=RINFO.html;cl.style.whiteSpace='nowrap';cl.classList.add('rinfly');cl.classList.remove('dock');Object.assign(cl.style,{position:'fixed',left:cr.left+'px',top:cr.top+'px',width:cr.width+'px',margin:'0',transformOrigin:'0 0'});document.body.appendChild(cl);
   const sc=1,tw=Math.min(cr.width,tr.width);tr={left:tr.left+(tr.width-tw)/2,top:tr.top,width:tw};
   cl.classList.add('rflat');cl.animate([{transform:'none',opacity:1},{transform:'translate('+(tr.left-cr.left)+'px,'+(tr.top-cr.top)+'px) scale('+sc+')',opacity:.6}],{duration:600,delay:i*70,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{cl.remove();if(--left===0)done()}});
  C.classList.add('gone')}
@@ -2219,7 +2219,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (c)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (d)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
