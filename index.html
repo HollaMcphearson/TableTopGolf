@@ -78,6 +78,8 @@ html:root .swb .asr .aimr>button:not([onclick="auto()"]),html:root .swb .asr .ca
 .mp>.mproll.rfw{opacity:0}.mp>.mproll.rfa{animation:rfb .4s ease}@keyframes rfb{0%{opacity:.4}100%{opacity:1}}
 .rinfly.rflat{background:none!important;border:0!important;box-shadow:none!important}
 html:root .swb .clubs button.cf,html:root .swb .clubs button.cf .cn,html:root .swb .clubs button.cf .cr{text-shadow:none!important}
+.ov .p.rp .rbt{display:flex;align-items:center;gap:10px;justify-content:flex-start}.ov .p.rp .rbt>button.on{margin-left:auto!important}
+.ov .p.tpc>button{display:block;margin-left:auto!important;margin-right:0}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -105,7 +107,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 #app .p .rmp{position:absolute;top:4px;right:4px;width:24px;height:24px;min-width:0!important;min-height:0!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;font:700 12px/1 ui-sans-serif,system-ui,sans-serif!important;letter-spacing:0!important;border-radius:50%!important;opacity:.45;z-index:2}#app .p .rmp:hover,#app .p .rmp:focus-visible{opacity:1}
 .ov{position:fixed;inset:0;background:color-mix(in srgb,var(--dim) 35%,transparent);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}.ov .p{max-width:360px;margin:0;background:var(--pp)}input[type=range]{width:160px}
 .pn td{color:var(--pen);font-weight:bold}
-.ov .hp{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
+.ov .hp{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{text-transform:uppercase;font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
 #cel{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #cel .gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,240,170,.9),rgba(255,196,40,.4) 34%,rgba(255,170,0,0) 72%);animation:gflash 1.5s ease-out both}
 @keyframes gflash{0%{opacity:0}10%{opacity:1}28%{opacity:.2}42%{opacity:.85}100%{opacity:0}}
@@ -1208,7 +1210,7 @@ const AV=(()=>{let uid=0;
 /* avatar helpers: avi(player or name) = small portrait framed in the player's ball colour */
 function avi(x,cls){const q=typeof x=='object'&&x?x:S.P.find(p=>p.nm==x);if(!q||q.av==null)return '<span class="chip" style="background:'+(q&&COL[q.nm]||'#fff')+'"></span>';
  return '<span class="avi'+(cls?' '+cls:'')+'" title="'+AV.name(q.av)+'">'+AV.face(q.av,COL[q.nm]||'#fff')+'</span>'}
-function avpHTML(cur,taken){return '<div class="p hp avp" role="dialog" aria-label="Choose a golfer"><div class="hh">🏌️ CHOOSE YOUR GOLFER</div><div class="avg">'+AV.L.map((a,j)=>'<button type="button" class="'+(j==cur?'on':'')+'" '+(taken.includes(j)?'disabled title="Taken"':'')+' data-j="'+j+'" aria-label="'+a.n+(taken.includes(j)?' (taken)':'')+'">'+AV.face(j)+'<span>'+a.n+(taken.includes(j)?' · taken':'')+'</span></button>').join('')+'</div><button type="button" class="avx">Cancel</button></div>'}
+function avpHTML(cur,taken){return '<div class="p hp avp" role="dialog" aria-label="Choose a golfer"><div class="hh">🏌️ Choose Your Golfer</div><div class="avg">'+AV.L.map((a,j)=>'<button type="button" class="'+(j==cur?'on':'')+'" '+(taken.includes(j)?'disabled title="Taken"':'')+' data-j="'+j+'" aria-label="'+a.n+(taken.includes(j)?' (taken)':'')+'">'+AV.face(j)+'<span>'+a.n+(taken.includes(j)?' · taken':'')+'</span></button>').join('')+'</div><button type="button" class="avx">Cancel</button></div>'}
 function pickAv(btn){const rows=[...document.querySelectorAll('#app .row')].filter(e=>e.querySelector('.avb')),taken=rows.filter(r=>r.querySelector('.avb')!==btn&&r.querySelector('.nm').value.trim()).map(r=>+r.querySelector('.avb').dataset.av),cur=+btn.dataset.av;
  const d=document.createElement('div');d.id='avp';d.className='ov';d.style.zIndex=72;
  d.innerHTML=avpHTML(cur,taken);
@@ -1557,7 +1559,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})}
 function popup(){const p=S.P[S.cur],lp=S.last>=0?S.P[S.last]:null,hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
  M={T:'No penalty.',F:'No penalty (putter −1).',R:'−1 distance (putter −2).',S:'−2 distance (putter −3).',G:'No penalty.'};
- return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div><div class="tps">Your turn · Stroke '+(p.st+1)+'</div></div></div><p><b>Lie:</b> '+LN[lie]+'. '+M[lie]+'</p><p><b>Wind:</b> '+(w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]:'calm')+'</p><p><b>Distance to hole:</b> '+cyd(dd)+'</p><p><b>Aim to hole:</b> '+(nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight')+'</p>'+'<button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
+ return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div><div class="tps">Your Shot · Stroke '+(p.st+1)+'</div></div></div><p><b>Lie:</b> '+LN[lie]+'. '+M[lie]+'</p><p><b>Wind:</b> '+(w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]:'calm')+'</p><p><b>Distance to hole:</b> '+cyd(dd)+'</p><p><b>Aim to hole:</b> '+(nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight')+'</p>'+'<button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
 function clr(){S.res=null;S.finFx=0;clearTimeout(S.tm);S.tm=0;clearTimeout(S.ct);const c=document.getElementById('cel');if(c)c.innerHTML=''}
 const BF=[0,3400,4400,5400],BT=['','🐦 BIRDIE! 🐦','🦅 EAGLE! 🦅','🕊️ ALBATROSS! 🕊️'],BW=['','birdie','eagle','albatross'],BY=[0,'14%','17%','17%'];
 const BS=['',
@@ -1602,13 +1604,13 @@ function fpop(){const pr=H.map(h=>h[0]),R=S.P.map(p=>({p,t:tot(p),d:tot(p)-par(p
  let best=null,bl=[];S.P.forEach(p=>p.sc.forEach((v,i)=>{if(v==null)return;const rel=v-pr[i];if(!best||rel<best.rel||rel==best.rel&&v<best.v){best={rel,v};bl=[]}if(rel==best.rel&&v==best.v)bl.push([p.nm,i])}));
  const bt=best?bl.slice(0,3).map(x=>x[0]+' (hole '+(x[1]+1)+')').join(', ')+(bl.length>3?' +'+(bl.length-3)+' more':'')+': '+best.v+' on a par '+pr[bl[0][1]]+' = <b>'+nmf(best.rel,best.v)+'</b>':'—';
  const rows=R.map(r=>'<tr class="'+(r.rk==1?'win':'')+'"><td>'+(M[r.rk-1]||r.rk)+'</td><td>'+avi(r.p)+gn(r.p)+bdg(r.p)+'</td>'+r.p.sc.map((v,i)=>{const d=v==null?0:v-pr[i];return '<td class="'+(v==null?'':d<=-2?'e':d==-1?'b':d==1?'o':d>=2?'d':'')+'">'+(v==1?'⛳':v??'')+'</td>'}).join('')+'<td><b>'+r.t+'</b></td><td>'+sg(r.d)+'</td></tr>').join('');
- return '<div class="ov"><div class="p hp fp"><div class="hh">🏆 ROUND COMPLETE: '+cName().toUpperCase()+' OPEN 🏆</div><div class="tro">🏆</div>'+cbBan()+'<div class="hg"><div class="wide"><span>'+(tie?'Winners (tie)':'Winner')+'</span><b>'+W.map(r=>gn(r.p)).join(' & ')+' 🎉</b></div><div><span>Winning score</span><b>'+W[0].t+' ('+sg(W[0].d)+')</b></div><div><span>Course par</span><b>'+cPar()+' · '+cYds()+' yds</b></div><div class="wide"><span>Best hole of the round</span><b style="font-size:13px">'+bt+'</b></div></div>'
+ return '<div class="ov"><div class="p hp fp"><div class="hh">🏆 Round Complete: '+cName()+' Open 🏆</div><div class="tro">🏆</div>'+cbBan()+'<div class="hg"><div class="wide"><span>'+(tie?'Winners (tie)':'Winner')+'</span><b>'+W.map(r=>gn(r.p)).join(' & ')+' 🎉</b></div><div><span>Winning score</span><b>'+W[0].t+' ('+sg(W[0].d)+')</b></div><div><span>Course par</span><b>'+cPar()+' · '+cYds()+' yds</b></div><div class="wide"><span>Best hole of the round</span><b style="font-size:13px">'+bt+'</b></div></div>'
  +'<div class="w"><table class="fc"><tr><th></th><th>Player</th>'+H.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>Tot</th><th>±</th></tr><tr class="par"><td></td><td>Par</td>'+pr.map(v=>'<td>'+v+'</td>').join('')+'<td>'+cPar()+'</td><td></td></tr>'+rows+'</table></div>'+achList()+'<button class="on" onclick="next()">See final results</button><button onclick="S.ph=\'setup\';clr();render()">⟲ New Game</button></div></div>'}
 function aimTxt(x,y){const hl=hole(),dx=hl[0]-x,dy=hl[1]-y,ax=Math.abs(dx)>=Math.abs(dy),nd=ax?dy:dx;return nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight'}
 function hpop(){const h=H[S.h],o=S.P[0],dd=dist({x:o.sx,y:o.sy}),lp=S.last>=0?S.P[S.last]:null,TN={B:'Blues',W:'Whites',R:'Reds'},WN={N:'North',E:'East',S:'South',W:'West'},NM={'-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey'};
  const rows=[...S.P].sort((a,b)=>a.st-b.st).map(p=>{const d=p.st-h[0];return '<tr><td>'+avi(p)+gn(p)+bdg(p)+'</td><td>'+p.st+'</td><td>'+(p.st==1?'Hole in one! 🎉':d<-2?'Albatross':d>2?'+'+d:NM[d])+'</td><td>'+(p.earn||(p.under?'none (slots full)':'—'))+'</td></tr>'}).join('');
  const st=[['Par',h[0]],['Length',h[1]+' yds']];
- return '<div class="ov"><div class="p hp"><div class="hh">⛳ HOLE '+(S.h+1)+' COMPLETE ⛳</div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><table class="hs"><tr><th>Player</th><th>Strokes</th><th>Result</th><th>Tokens earned</th></tr>'+rows+'</table>'+'<button class="on" onclick="next()">OK</button></div></div>'}
+ return '<div class="ov"><div class="p hp"><div class="hh">⛳ Hole '+(S.h+1)+' Complete ⛳</div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><table class="hs"><tr><th>Player</th><th>Strokes</th><th>Result</th><th>Tokens earned</th></tr>'+rows+'</table>'+'<button class="on" onclick="next()">OK</button></div></div>'}
 const MSG={
  trees:["Timber! The trees grabbed that one, but you are still in this.","A little lumberjacking never hurt anyone. Punch out and keep going!","The trees said hello. Chip it back to safety.","Even the pros find the trees. Take your medicine and move on.","Shake the leaves off and get back on track!"],
  ace:["Unbelievable, a hole in one! Legendary!","Pure perfection. Someone buy this golfer a drink!","A hole in one! Frame that scorecard!","Absolutely unreal. The whole course is cheering for you!","That is the shot of the season, take a bow!","One swing, one cup. Golf does not get better than this!"],
@@ -1662,7 +1664,7 @@ function msgKey(kind,p,c,lie,roll,u){const now=dist(p),was=u?dist({x:u.x,y:u.y})
 function resPop(){const r=S.res,pl=S.P[S.last],mu=pl&&pl.undo&&pl.tk[0],ag=r._shown?' again':'';r._shown=1;return '<div class="ov rpo"><div class="p rp'+ag+'"><div class="big">'+avi(r.nm)+''+r.nm+': shot result</div><p class="rh">'+r.head+'</p><div class="rm">“'+r.msg+'”</div><div class="rl">'+r.lines.map(l=>'<div>'+l+'</div>').join('')+'</div>'+'<div class="rbt">'+(mu?'<button class="mub" onclick="mull(S.last)"><span class="mgi">♻️</span> Use mulligan</button>':'')+'<button class="on" onclick="S.res=null;render()">Continue</button></div></div></div>'}
 function ipop(){const h=H[S.h],o=S.P[0],dd=dist({x:o.sx,y:o.sy}),TN={B:'Blues',W:'Whites',R:'Reds'},WN={N:'North',E:'East',S:'South',W:'West'},
  st=[['Par',h[0]],['Length',h[1]+' yds'],['Tee box',TN[S.tee]+' (d4 roll '+S.d4+(S.d4==1&&S.h?', same as last hole':'')+')'],['Wind',(h[3]?WN[h[2]]+' '+h[3]+' mph':'No wind')+(S.wr?' (d4 '+S.wr[0]+' / d4 '+S.wr[1]+')':'')],['Tee → pin',cyd(dd)],['Aim from tee',aimTxt(o.sx,o.sy)]];
- return '<div class="ov"><div class="p hp ip"><div class="hh">⛳ WELCOME TO HOLE '+(S.h+1)+' ⛳</div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><p>'+avi(S.P[S.ord[0]])+'<b>'+S.P[S.ord[0]].nm+'</b> '+(S.h?'has the honors and tees off first.':'tees off first.')+'</p><button class="on" onclick="S.intro=0;render()">Continue</button></div></div>'}
+ return '<div class="ov"><div class="p hp ip"><div class="hh">⛳ Welcome to Hole '+(S.h+1)+' ⛳</div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><p>'+avi(S.P[S.ord[0]])+'<b>'+S.P[S.ord[0]].nm+'</b> '+(S.h?'has the honors and tees off first.':'tees off first.')+'</p><button class="on" onclick="S.intro=0;render()">Continue</button></div></div>'}
 const TH=[['Page',[['bg','Page background'],['ink','Text'],['ln','Borders & lines']]],['Panels & buttons',[['pn','Panels & player cards'],['bt','Buttons & inputs'],['btx','Button text'],['ac','Accent (selected buttons, headers)'],['onac','Text on accent'],['act','Active player outline'],['glow','Token glow']]],['Pop-ups',[['pp','Pop-up background'],['dim','Backdrop behind pop-ups']]],['Scorecards',[['cur','Current-hole highlight'],['pen','Penalty stroke text']]],['Map',[['mapbg','Map background'],['grid','Grid lines'],['mapt','Grid numbers'],['flag','Pin flag']]]];
 const OLD={bg:'#eeeed3',pn:'#bfe3a4',ink:'#3b4a12',ln:'#5d7a1d',ac:'#2f6b12',onac:'#eeeed3',bt:'#ffffff',btx:'#3b4a12',pp:'#bfe3a4',dim:'#000000',cur:'#ffffff',pen:'#c0392b',act:'#2f6b12',glow:'#ffd23f',mapbg:'#d9d9b0',grid:'#000000',mapt:'#222222',flag:'#ee0000'};
 const OLDN={...OLD,bg:'#1d2312',pn:'#34482a',ink:'#e6edc9',ln:'#8fb04a',ac:'#9ad65a',onac:'#1d2312',bt:'#26331a',btx:'#e6edc9',pp:'#34482a',pen:'#ff8a7a',act:'#9ad65a'};
@@ -1713,7 +1715,7 @@ function msgBody(){const ed=k=>JSON.stringify(MSG[k])!==JSON.stringify(MSG0[k]);
  +'<textarea id="msgta" rows="9" aria-label="Messages, one per line">'+MSG[MCAT].join('\n').replace(/</g,'&lt;')+'</textarea>'
  +'<p><button class="on" onclick="msgSave()">Save messages</button> <button onclick="msgReset()">↺ Reset this result</button> <button onclick="msgReset(1)">↺ Reset all results</button> <span id="msgst"></span></p>'
  +'<p class="dvd">Leaving the box empty puts the original messages back. Saved on this device.</p>'
- +'<div class="sg">Card labels</div><p class="dvd">Rename the words before the colon on the shot result and your-turn cards. Style them separately in Developer → Card labels and Card details.</p>'
+ +'<div class="sg">Card labels</div><p class="dvd">Rename the words before the colon on the shot result and your-shot cards. Style them separately in Developer → Card labels and Card details.</p>'
  +'<div class="lblg">'+LBL0.map(k=>'<label><span>'+k+'</span><input value="'+(LBL[k]||'').replace(/"/g,'&quot;')+'" placeholder="'+k+'" onchange="lblSet(\''+k.replace(/'/g,"\\'")+'\',this.value)"></label>').join('')+'</div>'
  +'<p><button class="on" onclick="closeSet()">Done</button></p>'}
 /* ============ DEVELOPER SETTINGS ============
@@ -1728,8 +1730,8 @@ const DEVR={
  log:{n:'Shot log',sel:['#log']},
  pop:{n:'Pop-up text',sel:['#app .ov .p p','#app .ov .hg div','#app .ov td','#dvprev .ov .p p','#dvprev .ov .hg div','#dvprev .ov td'],d:'Body text inside the pop-up cards'},
  enc:{n:'Encouraging message',sel:['.rm'],d:'The quoted message on the shot result card'},
- cval:{n:'Card details',sel:['.ov .rl div','.ov .tpc p'],d:'The text after the colon on the shot result and your-turn cards'},
- ckey:{n:'Card labels',sel:['.ov .ck'],d:'The words before the colon (Roll:, Ball traveled:, Lie:…) on the shot result and your-turn cards'},
+ cval:{n:'Card details',sel:['.ov .rl div','.ov .tpc p'],d:'The text after the colon on the shot result and your-shot cards'},
+ ckey:{n:'Card labels',sel:['.ov .ck'],d:'The words before the colon (Roll:, Ball traveled:, Lie:…) on the shot result and your-shot cards'},
  btn:{n:'Buttons',sel:['button:not([onclick="swing()"])'],d:'All buttons except SWING'},
  topb:{n:'Top bar buttons',sel:['#top button']},
  cn:{n:'Club names',sel:['.clubs .cn'],d:'Driver, Wood, Long Iron… on the club buttons'},
@@ -1859,7 +1861,7 @@ function dvHeader(){const isBox=DMODE=='box',own=isBox?boxOwn(BROLE):'',B=DEV.bo
  const opts=og('Panels',k=>!POPK.includes(k)&&k!='btn'&&k!='settings')+og('Pop-ups',k=>POPK.includes(k))+og('Other',k=>k=='btn'||k=='settings')+tg;
  const ks=isBox?kids(own):[],partSel=ks.length?'<div class="dvtop dvpart"><label for="bxpart" class="dvl">Part</label><select id="bxpart" onchange="boxPick(this.value)"><option value="'+own+'"'+(BROLE==own?' selected':'')+'>Whole '+BOXR[own].n.toLowerCase()+(B[own]?'  •':'')+'</option>'+ks.map(k=>'<option value="'+k+'"'+(BROLE==k?' selected':'')+'>'+BOXR[k].n+(B[k]?'  •':'')+'</option>').join('')+'</select><span class="dvd">'+ks.length+' parts · or tap the preview</span></div>':'';
  const pvr=isBox&&boxPanelMode()?'<div class="dvtop dvpvb"><span class="dvl">Preview panel</span><button class="'+(BPV?'on':'')+'" aria-pressed="'+!!BPV+'" onclick="BPV=BPV?0:1;openSet()">'+(BPV?'👁 Showing: '+BOXR[own].n:'Show preview')+'</button></div>'
-  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your turn'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
+  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
  const D=isBox?BOXR[BROLE].d:DEVR[DROLE].d;
  const hasD=k=>k==SK.s?Object.keys(DEV).length>0:!!(DEVS[k]&&Object.keys(DEVS[k]).length);
  const skr='<div class="dvtop dvskin"><span class="dvl">Skin</span><span class="seg">'+Object.keys(SKINS).map(k=>'<button class="'+(SK.s==k?'on':'')+'" aria-pressed="'+(SK.s==k)+'" onclick="setSkin(\''+k+'\')">'+SKINS[k].n+(hasD(k)?' •':'')+'</button>').join('')+'</span></div><p class="dvd">Each skin keeps its own design. You are editing the <b>'+SKINS[SK.s].n+'</b> skin; the other skins are not changed. • = has design changes.</p>';
@@ -1879,7 +1881,7 @@ function szRst(k){const d=(dvD().sz||{})[k];szSet(k,d!=null?d:'')}
 function dvBuiltIn(){devSnap(1);DEV=devDef(SK.s);DEVX=devDefX(SK.s);delete DEVS[SK.s];delete DEVXS[SK.s];try{localStorage.setItem('ccco_devs',JSON.stringify(DEVS));localStorage.setItem('ccco_devxs',JSON.stringify(DEVXS))}catch(e){}Object.values(DEV).forEach(r=>r&&r.f&&devLoad(r.f,1));devCSS();openSet()}
 function devAllJSON(){devSave();devSaveX();return JSON.stringify({ttg:'design',skins:DEVS,css:DEVXS})}
 /* ---- sizes: golfer pictures and the tee-up hole preview ---- */
-const SZ={card:{lab:'Player cards',sel:'.p:has(.mg)>.big .avi',d:46,min:20,max:140},swing:{lab:'Swing box',sel:'.who .avi',d:52,min:20,max:140},turn:{lab:'Your-turn card',sel:'.tph .tpa',d:84,min:30,max:200},
+const SZ={card:{lab:'Player cards',sel:'.p:has(.mg)>.big .avi',d:46,min:20,max:140},swing:{lab:'Swing box',sel:'.who .avi',d:52,min:20,max:140},turn:{lab:'Your-shot card',sel:'.tph .tpa',d:84,min:30,max:200},
  setup:{lab:'Tee-up screen buttons',sel:'#app .sul .avb',d:54,min:30,max:140},table:{lab:'Scorecards & tables',sel:'.sc td .avi,.hs td .avi,.fc td .avi',d:24,min:12,max:80},
  pvw:{lab:'Preview width',d:100,min:30,max:100,u:'%'},pvs:{lab:'Seconds per hole (0 = stays put)',d:3.5,min:0,max:15,step:.5,u:'s'},gro:{lab:'On-course grid lines',d:22,min:0,max:100,u:'%'},grof:{lab:'Off-course grid lines',d:22,min:0,max:100,u:'%'},grn:{lab:'Grid numbers',d:100,min:0,max:100,u:'%'}};
 const szv=k=>{const v=DEV.sz&&DEV.sz[k];return v==null||v===''?null:+v};
@@ -2032,7 +2034,7 @@ const BOXR={
  back:{n:'Pop-up backdrop',sel:[':is(#app,#dvprev)>.ov'],back:1,d:'The dimmed layer behind every pop-up'},
  popall:{n:'All pop-up cards',sel:[':is(#app,#dvprev) .ov .p'],pop:1,d:'Every pop-up card. The single pop-ups below override this.'},
  res:{n:'Shot result pop-up',sel:['.ov .p.rp'],pop:1,pv:'res'},
- turn:{n:'Your turn pop-up',sel:['.ov .p.tpc'],pop:1,pv:'turn'},
+ turn:{n:'Your shot pop-up',sel:['.ov .p.tpc'],pop:1,pv:'turn'},
  hole:{n:'Hole welcome & complete',sel:['.ov .p.hp:not(.fp):not(.ckp):not(.avp)'],pop:1,pv:'intro'},
  golfer:{n:'Choose your golfer pop-up',sel:['.ov .p.avp'],pop:1,pv:'golfer',d:'The golfer picker that opens when you tap an avatar on the tee-up screen'},
  final:{n:'Round complete pop-up',sel:['.ov .p.fp'],pop:1},
@@ -2196,7 +2198,7 @@ function boxBody(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
  const ks=kids(own),partSel=ks.length?'<div class="dvtop dvpart"><label for="bxpart" class="dvl">Part</label><select id="bxpart" onchange="boxPick(this.value)"><option value="'+own+'"'+(BROLE==own?' selected':'')+'>Whole '+BOXR[own].n.toLowerCase()+(B[own]?'  •':'')+'</option>'+ks.map(k=>'<option value="'+k+'"'+(BROLE==k?' selected':'')+'>'+BOXR[k].n+(B[k]?'  •':'')+'</option>').join('')+'</select><span class="dvd">'+ks.length+' parts · or tap the preview</span></div>':'';
  const isPanel=boxPanelMode();
  let h=modeBar()+(isPanel?'<div class="dvtop dvpvb"><span class="dvl">Preview panel</span><button class="'+(BPV?'on':'')+'" aria-pressed="'+!!BPV+'" onclick="BPV=BPV?0:1;openSet()">'+(BPV?'👁 Showing: '+BOXR[own].n:'Show preview')+'</button></div>'
-  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your turn'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>')
+  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>')
   +'<div class="dvtop"><select id="bxrole" aria-label="Panel or pop-up" onchange="boxPick(this.value)">'+opts+'</select><button id="dvpk" class="'+(DPICK?'on':'')+'" onclick="devPickMode(!DPICK)">'+(DPICK?'🎯 Click any panel… (Esc to cancel)':'🎯 Pick from page')+'</button></div>'+partSel
   +'<div class="dvtop"><button class="'+(DXHL?'on':'')+'" onclick="DXHL=!DXHL;devCSS();openSet()">👁 '+(DXHL?'Hide':'Show')+' where</button><button onclick="devUndo()" '+(DUNDO.length?'':'disabled')+' title="Ctrl/Cmd+Z">↶ Undo</button><button onclick="devRedo()" '+(DREDO.length?'':'disabled')+' title="Ctrl/Cmd+Shift+Z">↷ Redo</button></div>'
   +(R.d?'<p class="dvd">'+R.d+'</p>':'');
@@ -2229,7 +2231,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (j)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (k)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2243,7 +2245,7 @@ function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  else if(STAB=='gen'){const H=[[900,'Quick'],[1800,'Normal'],[3200,'Long'],[0,'Until I tap']];
   body='<div class="sg">Pop-up cards</div><div class="row" style="justify-content:flex-end"><button onclick="setGS(()=>Object.keys(GS.pop).forEach(k=>GS.pop[k]=1))">All on</button><button onclick="setGS(()=>Object.keys(GS.pop).forEach(k=>GS.pop[k]=0))">All off</button></div>'
   +tgl(P.intro,"setGS(()=>GS.pop.intro^=1)",'Hole welcome card','Par, tee box, wind and distance at the start of each hole')
-  +tgl(P.turn,"setGS(()=>GS.pop.turn^=1)",'Your-turn card','Lie, wind and aim before each shot')
+  +tgl(P.turn,"setGS(()=>GS.pop.turn^=1)",'Your-shot card','Lie, wind and aim before each shot')
   +tgl(P.res,"setGS(()=>GS.pop.res^=1)",'Shot result card','When off, mulligans are still on the player cards')
   +tgl(P.hole,"setGS(()=>GS.pop.hole^=1)",'Hole complete card','When off, a Next hole button appears in the swing box')
   +'<p class="zt" style="margin:4px 0;font-size:12px;opacity:.75">The final results card always shows at the end of the round.</p>'
@@ -2489,7 +2491,7 @@ function clubHTML(){const p=S.P[S.cur],tee=onTee(p),lie=tee?'T':terr(S.h,p.x,p.y
  if(pxs){const ac=(getComputedStyle(document.documentElement).getPropertyValue('--ac')||'').trim()||'#e52521',key=sk+'|'+ac+'|'+(S.course||0)+'|'+W+'x'+H;
   if(BAGPX[key]){bk=BAGPX[key][0];fr=BAGPX[key][1]}else{const b0=bk,f0=fr;setTimeout(()=>bagPixel(key,b0,f0,ac,pxs,W,H,BSH),0)}}
  const svg='<svg class="bagsvg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+BSH+'<filter id="bglow" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" style="flood-color:var(--glow,#ffd84d)"/><feDropShadow dx="0" dy="0" stdDeviation="6" style="flood-color:var(--glow,#ffd84d)"/></filter></defs>'+'<g class="bagback">'+bk+'</g>'+clubs+'<g class="bagbody"'+cr+'>'+fr+'</g></svg>';
- return '<div class="p hp ckp" role="dialog" aria-label="Choose a club"><div class="hh">🏌️ CHOOSE YOUR CLUB</div><p class="ckw">'+avi(p)+'<b>'+p.nm+'</b> · '+LN[lie]+' · '+cyd(dist(p))+' to the hole</p>'
+ return '<div class="p hp ckp" role="dialog" aria-label="Choose a club"><div class="hh">🏌️ Choose Your Club</div><p class="ckw">'+avi(p)+'<b>'+p.nm+'</b> · '+LN[lie]+' · '+cyd(dist(p))+' to the hole</p>'
   +'<p class="ckh">Tap a club to pull it from the bag</p><div class="bagwrap">'+svg+tags+'</div>'
   +'<p class="ckft"><button type="button" class="ckx" onclick="document.getElementById(\'ckp\').remove()">Cancel</button><button type="button" class="on ckuse" onclick="pickClub('+sug+')">Use '+C[sug][0]+' ▶</button></p></div>'}
 
