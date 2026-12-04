@@ -80,6 +80,8 @@ html:root .swb .asr .aimr>button:not([onclick="auto()"]),html:root .swb .asr .ca
 html:root .swb .clubs button.cf,html:root .swb .clubs button.cf .cn,html:root .swb .clubs button.cf .cr{text-shadow:none!important}
 .ov .p.rp .rbt{display:flex;align-items:center;gap:10px;justify-content:flex-start}.ov .p.rp .rbt>button.on{margin-left:auto!important}
 .ov .p.tpc>button{display:block;margin-left:auto!important;margin-right:0}
+.at0{display:flex;align-items:center;gap:10px;margin-bottom:4px}.atav .avi{width:40px!important;height:40px!important;margin:0!important}.atw{display:flex;flex-direction:column;min-width:0}.atw .at1{display:block}.atn{font-size:16px;font-weight:800;line-height:1.15}
+.ov .p.rp>.big{display:flex;align-items:center;justify-content:center;gap:10px}.ov .p.rp .rl.hg{text-align:center;line-height:1.3}.ov .p.rp .rl.hg .ck{display:block;margin:0}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -107,7 +109,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 #app .p .rmp{position:absolute;top:4px;right:4px;width:24px;height:24px;min-width:0!important;min-height:0!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;font:700 12px/1 ui-sans-serif,system-ui,sans-serif!important;letter-spacing:0!important;border-radius:50%!important;opacity:.45;z-index:2}#app .p .rmp:hover,#app .p .rmp:focus-visible{opacity:1}
 .ov{position:fixed;inset:0;background:color-mix(in srgb,var(--dim) 35%,transparent);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}.ov .p{max-width:360px;margin:0;background:var(--pp)}input[type=range]{width:160px}
 .pn td{color:var(--pen);font-weight:bold}
-.ov .hp,.ov .p.tpc{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{text-transform:uppercase;font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
+.ov .hp,.ov .p.tpc,.ov .p.rp{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{text-transform:uppercase;font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
 #cel{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #cel .gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,240,170,.9),rgba(255,196,40,.4) 34%,rgba(255,170,0,0) 72%);animation:gflash 1.5s ease-out both}
 @keyframes gflash{0%{opacity:0}10%{opacity:1}28%{opacity:.2}42%{opacity:.85}100%{opacity:0}}
@@ -126,7 +128,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 #cel u{position:absolute;top:-16px;width:8px;height:14px;text-decoration:none;animation:cfall linear both}
 @keyframes cpop{0%{transform:scale(0) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}@keyframes cwob{from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.06) rotate(1.5deg)}}@keyframes cfade{0%,85%{opacity:1}100%{opacity:0}}
 @keyframes cfw{0%{opacity:1;transform:translate(0,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}@keyframes cfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
-.rp{max-width:380px;text-align:center}.hp .hg div b,.tpc .hg div b{font-size:13px}.rh{font-size:18px;font-weight:900;margin:8px 0}.rl{text-align:left;margin:6px 0;line-height:1.55}.rm{margin:2px 0 10px;padding:0;border:0;font-style:italic;background:none;font-size:1.05em}
+.rp{max-width:380px;text-align:center}.hp .hg div b,.tpc .hg div b,.rp .hg div b{font-size:13px}.rh{font-size:18px;font-weight:900;margin:8px 0}.rl{text-align:left;margin:6px 0;line-height:1.55}.rm{margin:2px 0 10px;padding:0;border:0;font-style:italic;background:none;font-size:1.05em}
 
 
 .ov .sp{max-width:440px;max-height:88vh;overflow:auto;text-align:left;width:100%}.sr{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px dotted var(--ln)}.sg{font-weight:bold;margin:10px 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:1px}input[type=color]{width:54px;height:28px;padding:0;cursor:pointer}
@@ -188,7 +190,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="64"] .ov{backdrop-filter:blur(2px)}
 :root[data-skin="64"] .ov .p{border-width:4px;border-radius:20px;animation:boxpop .35s cubic-bezier(.2,1.6,.4,1) both;
  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 7px 0 color-mix(in srgb,var(--ln) 75%,#000),0 18px 40px rgba(0,0,0,.45)}
-:root[data-skin="64"] .ov .hp,:root[data-skin="64"] .ov .p.tpc,:root[data-skin="64"] .hh{border-style:solid}
+:root[data-skin="64"] .ov .hp,:root[data-skin="64"] .ov .p.tpc,:root[data-skin="64"] .ov .p.rp,:root[data-skin="64"] .hh{border-style:solid}
 :root[data-skin="64"] .hh{border-radius:14px 14px 0 0;font-size:20px;background:linear-gradient(color-mix(in srgb,var(--ac) 70%,#fff),var(--ac) 60%);text-shadow:0 2px 0 rgba(0,0,0,.25)}
 :root[data-skin="64"] .hg div{border:2px solid var(--ln);border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 :root[data-skin="64"] .rm{border-radius:12px}:root[data-skin="64"] .rh{font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;color:var(--ac)}
@@ -298,7 +300,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] .ov .p{background:var(--pp);border-radius:26px;border:0;animation:hdpop .28s cubic-bezier(.2,.9,.3,1.1) both;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 @keyframes hdpop{from{transform:scale(.94) translateY(8px);opacity:0}}
 :root[data-skin="hd"] .hh{font-size:17px;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--ln);text-shadow:none}
-:root[data-skin="hd"] .ov .hp,:root[data-skin="hd"] .ov .p.tpc{border:0}
+:root[data-skin="hd"] .ov .hp,:root[data-skin="hd"] .ov .p.tpc,:root[data-skin="hd"] .ov .p.rp{border:0}
 :root[data-skin="hd"] .hg div{border:1px solid var(--ln);border-radius:16px;box-shadow:none}
 :root[data-skin="hd"] .dxl .dxc{border:0;border-radius:18px;font-family:"Nunito",sans-serif;background:color-mix(in srgb,var(--pp) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
 :root[data-skin="hd"] .swb .clubs button{border-radius:16px}
@@ -1560,7 +1562,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
 function popup(){const p=S.P[S.cur],lp=S.last>=0?S.P[S.last]:null,hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
  M={T:'No penalty',F:'No penalty (putter −1)',R:'−1 distance (putter −2)',S:'−2 distance (putter −3)',G:'No penalty'},
  st=[['Stroke',p.st+1],['Lie',LN[lie]],['Lie penalty',M[lie]],['Wind',w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]+' mph':'Calm'],['Distance to hole',cyd(dd)],['Aim to hole',nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'Dead straight']];
- return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="hh">🏌️ Your Shot</div><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div></div></div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
+ return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="hh">🏌️ Your Shot</div><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div></div></div><div class="hg">'+st.map(r=>'<div><span>'+lblT(r[0])+'</span><b>'+r[1]+'</b></div>').join('')+'</div><button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
 function clr(){S.res=null;S.finFx=0;clearTimeout(S.tm);S.tm=0;clearTimeout(S.ct);const c=document.getElementById('cel');if(c)c.innerHTML=''}
 const BF=[0,3400,4400,5400],BT=['','🐦 BIRDIE! 🐦','🦅 EAGLE! 🦅','🕊️ ALBATROSS! 🕊️'],BW=['','birdie','eagle','albatross'],BY=[0,'14%','17%','17%'];
 const BS=['',
@@ -1662,7 +1664,10 @@ function msgKey(kind,p,c,lie,roll,u){const now=dist(p),was=u?dist({x:u.x,y:u.y})
  if(kind=='fair')return now<=6?'fairnear':weak||was-now<=2?'fairshort':'fair';
  if(kind=='rough')return now<=4?'roughnear':'rough';
  return kind}
-function resPop(){const r=S.res,pl=S.P[S.last],mu=pl&&pl.undo&&pl.tk[0],ag=r._shown?' again':'';r._shown=1;return '<div class="ov rpo"><div class="p rp'+ag+'"><div class="big">'+avi(r.nm)+''+r.nm+': shot result</div><p class="rh">'+r.head+'</p><div class="rm">“'+r.msg+'”</div><div class="rl">'+r.lines.map(l=>'<div>'+l+'</div>').join('')+'</div>'+'<div class="rbt">'+(mu?'<button class="mub" onclick="mull(S.last)"><span class="mgi">♻️</span> Use mulligan</button>':'')+'<button class="on" onclick="S.res=null;render()">Continue</button></div></div></div>'}
+/* one detail line ("<b>Roll:</b> 8") becomes a labelled panel like the hole welcome card */
+const lblT=k=>(typeof LBL=='object'&&LBL[k])||k;
+function rlPanel(l){const m=String(l).match(/^\s*<b>([^<:]{1,40}):<\/b>\s*([\s\S]*)$/);return m?'<div><span class="ck">'+lblT(m[1])+'</span><b>'+m[2]+'</b></div>':'<div class="wide"><b>'+l+'</b></div>'}
+function resPop(){const r=S.res,pl=S.P[S.last],mu=pl&&pl.undo&&pl.tk[0],ag=r._shown?' again':'';r._shown=1;return '<div class="ov rpo"><div class="p rp'+ag+'"><div class="hh">📋 Shot Result</div><div class="big">'+avi(r.nm)+''+r.nm+'</div><p class="rh">'+r.head+'</p><div class="rm">“'+r.msg+'”</div><div class="rl hg">'+r.lines.map(rlPanel).join('')+'</div>'+'<div class="rbt">'+(mu?'<button class="mub" onclick="mull(S.last)"><span class="mgi">♻️</span> Use mulligan</button>':'')+'<button class="on" onclick="S.res=null;render()">Continue</button></div></div></div>'}
 function ipop(){const h=H[S.h],o=S.P[0],dd=dist({x:o.sx,y:o.sy}),TN={B:'Blues',W:'Whites',R:'Reds'},WN={N:'North',E:'East',S:'South',W:'West'},
  st=[['Par',h[0]],['Tee box',TN[S.tee]+' (d4 roll '+S.d4+(S.d4==1&&S.h?', same as last hole':'')+')'],['Wind speed',(h[3]?h[3]+' mph':'Calm')+(S.wr?' (d4 '+S.wr[0]+')':'')],['Wind direction',(h[3]?WN[h[2]]:'None')+(S.wr?' (d4 '+S.wr[1]+')':'')],['Tee → pin',cyd(dd)],['Aim from tee',aimTxt(o.sx,o.sy)]];
  return '<div class="ov"><div class="p hp ip"><div class="hh">⛳ Welcome to Hole '+(S.h+1)+' ⛳</div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><p>'+avi(S.P[S.ord[0]])+'<b>'+S.P[S.ord[0]].nm+'</b> '+(S.h?'has the honors and tees off first.':'tees off first.')+'</p><button class="on" onclick="S.intro=0;render()">Continue</button></div></div>'}
@@ -2083,7 +2088,7 @@ const PARTDEF=[
  ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['cur','Current hole column','.cur']]],
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
  ['popall',[['btn','All pop-up buttons','button'],['main','Main pop-up buttons','button.on'],['tbl','All pop-up tables','table'],['av','All pop-up avatars','.avi'],['txt','All pop-up paragraphs','p']]],
- ['res',[['title','Title line','>.big'],['av','Avatar','.avi'],['rh','Result headline','.rh'],['rm','Encouraging message','.rm'],['rl','Details box','.rl'],['row','Detail lines','.rl>div'],['ck','Detail labels','.ck'],['rbt','Button row','.rbt'],['mub','Mulligan button','.mub'],['cont','Continue button','.rbt>button.on']]],
+ ['res',[['hh','Header bar','.hh'],['title','Player line','>.big'],['av','Avatar','.avi'],['rh','Result headline','.rh'],['rm','Encouraging message','.rm'],['rl','Details grid','.rl'],['row','Detail panels','.rl>div'],['ck','Detail labels','.ck'],['val','Detail values','.rl>div>b'],['rbt','Button row','.rbt'],['mub','Mulligan button','.mub'],['cont','Continue button','.rbt>button.on']]],
  ['turn',[['hh','Header bar','.hh'],['tph','Player row','.tph'],['av','Avatar','.tpa'],['tpn','Player name','.tpn'],['hg','Info grid','.hg'],['lines','Info panels','.hg>div'],['ck','Panel labels','.hg span'],['val','Panel values','.hg b'],['ok','OK button','>button']]],
  ['hole',[['hh','Header bar','.hh'],['hg','Stats grid','.hg'],['hgc','Stat boxes','.hg>div'],['hgl','Stat labels','.hg span'],['hgv','Stat values','.hg b'],['p','Message line','>p'],
   ['tbl','Results table (hole complete)','.hs',{pv:'hole'}],['th','Results header cells','.hs th',{pv:'hole'}],['td','Results cells','.hs td',{pv:'hole'}],['ok','OK button','>button']]],
@@ -2093,7 +2098,7 @@ const PARTDEF=[
 PARTDEF.forEach(([o,list])=>list.forEach(([k,n,ps,x])=>{BOXR[o+'_'+k]=Object.assign({n,own:o,ps,sel:BOXR[o].sel.map(q=>q+' '+ps)},x||{})}));
 Object.keys(BOXR).forEach(k=>{if(BOXR[k].part)BOXR[k].own='swing'});BOXR.hdr.own='popall';BOXR.hdr.n='Header bars';
 Object.assign(BOXR.res,{pv:'res'});BOXR.turn.pv='turn';BOXR.hole.pv='intro';BOXR.final.pv='final';BOXR.club.pv='club';BOXR.golfer.pv='golfer';
-BOXR.ach={n:'Achievement banner',sel:['#achT .at','#dvprev .dvpanel .at'],pp:'ach',d:'The banner that slides in when someone unlocks an achievement'};[['t1','Banner title','>.at1'],['row','Icon and text row','>.at2'],['ico','Icon','.ati'],['nm','Achievement name','.at2 b'],['sub','Description line','.at2 small'],['rew','Reward line','>.at3']].forEach(([k,n,ps])=>{BOXR['ach_'+k]={n,own:'ach',ps,sel:BOXR.ach.sel.map(q=>q+' '+ps)}});
+BOXR.ach={n:'Achievement banner',sel:['#achT .at','#dvprev .dvpanel .at'],pp:'ach',d:'The banner that slides in when someone unlocks an achievement'};[['t1','Banner title','.at1'],['av','Player avatar','.atav'],['pn','Player name','.atn'],['row','Icon and text row','>.at2'],['ico','Icon','.ati'],['nm','Achievement name','.at2 b'],['sub','Description line','.at2 small'],['rew','Reward line','>.at3']].forEach(([k,n,ps])=>{BOXR['ach_'+k]={n,own:'ach',ps,sel:BOXR.ach.sel.map(q=>q+' '+ps)}});
 const POPK=['back','popall','res','turn','hole','final','club'];
 const boxOwn=k=>(BOXR[k]&&BOXR[k].own)||k,boxIsPop=k=>POPK.includes(boxOwn(k));
 const boxPanelMode=()=>{const o=BOXR[boxOwn(BROLE)];return !!(o&&o.pp&&!boxIsPop(BROLE))};
@@ -2232,7 +2237,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (n)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (o)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2874,7 +2879,7 @@ function achRestore(p){if(!S.asnap)return;try{JSON.parse(S.asnap).forEach((o,i)=
  p.tu=p.tu||[0,0,0,0,0];p.tu[0]=1;p.mulH=S.h;if(p.tu.every(v=>v))unlock(p,'master',600)}
 function unlock(p,key,dly){p.ach=p.ach||{};if(p.ach[key])return;p.ach[key]=S.h+1;AQ.push({n:p.nm,key,at:Date.now()+(dly||0)});achPump()}
 function achPump(){if(AB||!AQ.length)return;const q=AQ[0],w=Math.max(0,q.at-Date.now());AB=1;setTimeout(()=>{AQ.shift();achShow(q);setTimeout(()=>{AB=0;achPump()},3900)},w)}
-function achInner(k,n){const a=AK[k];return '<div class="at1">🏆 ACHIEVEMENT UNLOCKED</div><div class="at2"><span class="ati">'+aic(k)+'</span><span><b>'+a[2]+'</b> · '+n+'<small>'+a[3]+'</small></span></div><div class="at3">Reward: '+a[4]+'</div>'}
+function achInner(k,n){const a=AK[k];return '<div class="at0"><span class="atav">'+avi(n)+'</span><span class="atw"><span class="at1">ACHIEVEMENT UNLOCKED</span><span class="atn">'+n+'</span></span></div><div class="at2"><span class="ati">'+aic(k)+'</span><span><b>'+a[2]+'</b><small>'+a[3]+'</small></span></div><div class="at3">Reward: '+a[4]+'</div>'}
 function achSample(){return '<div class="at">'+achInner('master','Player 1')+'</div>'}
 function achShow(q){const a=AK[q.key];let c=document.getElementById('achT');if(!c){c=document.createElement('div');c.id='achT';document.body.appendChild(c)}
  const e=document.createElement('div');e.className='at';e.setAttribute('role','status');e.innerHTML=achInner(q.key,q.n);
