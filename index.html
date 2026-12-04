@@ -85,6 +85,8 @@ html:root .swb .clubs button.cf,html:root .swb .clubs button.cf .cn,html:root .s
 .alw .al.alnone{text-align:center;display:block}
 #clm button{font:inherit;letter-spacing:inherit;text-transform:inherit}
 html:root html:root #app .crtee{margin-left:6px}
+/* HD: never fake a heavier weight than a font has (Baloo 2 stops at 800; faking 900 made the edges bumpy) */
+:root[data-skin="hd"]{font-synthesis-weight:none}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -2251,7 +2253,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (z2)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (z3)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
