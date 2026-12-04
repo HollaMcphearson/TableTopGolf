@@ -2239,7 +2239,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (q)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (r)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2370,7 +2370,7 @@ function dxTri(m,rad){const v=m.userData.value,cv=document.createElement('canvas
  t.castShadow=true;t.userData={flat:1};t.visible=false;return t}
 function dxSettle(dc){const ms=dc.group.children.filter(o=>o.isMesh&&!(o.userData&&o.userData.flat));if(!ms.length)return;const F=dc.field,sc=.8,sz=2*sc+.45,x=F.xw-1.6,z0=F.zf-2.1,red=reduced();
  const T=ms.map((m,i)=>{const r=dxUpright(m);return {m,p0:m.position.clone(),s0:m.scale.x,q0:m.quaternion.clone(),q1:r?r.multiply(m.quaternion.clone()):m.quaternion.clone(),p1:new THREE.Vector3(x,m.position.y*sc,z0-i*sz)}});
- T.forEach(o=>{const d=o.m.userData||{};if(d.sides!==4||!d.value)return;try{const g=o.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.tri=dxTri(o.m,g.boundingSphere.radius*o.s0*sc*.92);dc.group.add(o.tri)}catch(e){console.error(e)}});
+ T.forEach(o=>{const d=o.m.userData||{};if(true||d.sides!==4||!d.value)return;try{   /* d4 stays a pyramid in the results row, like the other dice (flat-face version switched off 4 Dec) */const g=o.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.tri=dxTri(o.m,g.boundingSphere.radius*o.s0*sc*.92);dc.group.add(o.tri)}catch(e){console.error(e)}});
  const t0=performance.now(),D=red?1:700,ease=u=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2)};dxSoft(true);
  const step=now=>{if(!DX.keep)return;const u=Math.min(1,(now-t0)/D),e=ease(u),er=1-Math.pow(1-u,3);
   T.forEach(o=>{o.m.position.lerpVectors(o.p0,o.p1,e);o.m.position.y+=Math.sin(Math.PI*u)*1.1;o.m.scale.setScalar(o.s0+(o.s0*sc-o.s0)*Math.min(1,u*1.4));o.m.quaternion.slerpQuaternions(o.q0,o.q1,er);
