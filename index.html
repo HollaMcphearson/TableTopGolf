@@ -107,7 +107,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 #app .p .rmp{position:absolute;top:4px;right:4px;width:24px;height:24px;min-width:0!important;min-height:0!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;font:700 12px/1 ui-sans-serif,system-ui,sans-serif!important;letter-spacing:0!important;border-radius:50%!important;opacity:.45;z-index:2}#app .p .rmp:hover,#app .p .rmp:focus-visible{opacity:1}
 .ov{position:fixed;inset:0;background:color-mix(in srgb,var(--dim) 35%,transparent);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}.ov .p{max-width:360px;margin:0;background:var(--pp)}input[type=range]{width:160px}
 .pn td{color:var(--pen);font-weight:bold}
-.ov .hp{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{text-transform:uppercase;font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
+.ov .hp,.ov .p.tpc{max-width:440px;border:4px double var(--ac);background:var(--pp);text-align:center}.hh{text-transform:uppercase;font-size:17px;font-weight:900;letter-spacing:1px;background:var(--ac);color:var(--onac);margin:-8px -8px 8px;padding:8px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.hg div{background:var(--bt);border:1px solid var(--ln);border-radius:4px;padding:4px}.hg span{display:block;font-size:11px;opacity:.75}.hs{margin:6px 0}
 #cel{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #cel .gflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,240,170,.9),rgba(255,196,40,.4) 34%,rgba(255,170,0,0) 72%);animation:gflash 1.5s ease-out both}
 @keyframes gflash{0%{opacity:0}10%{opacity:1}28%{opacity:.2}42%{opacity:.85}100%{opacity:0}}
@@ -126,7 +126,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 #cel u{position:absolute;top:-16px;width:8px;height:14px;text-decoration:none;animation:cfall linear both}
 @keyframes cpop{0%{transform:scale(0) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}@keyframes cwob{from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.06) rotate(1.5deg)}}@keyframes cfade{0%,85%{opacity:1}100%{opacity:0}}
 @keyframes cfw{0%{opacity:1;transform:translate(0,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}@keyframes cfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
-.rp{max-width:380px;text-align:center}.hp .hg div b{font-size:13px}.rh{font-size:18px;font-weight:900;margin:8px 0}.rl{text-align:left;margin:6px 0;line-height:1.55}.rm{margin:2px 0 10px;padding:0;border:0;font-style:italic;background:none;font-size:1.05em}
+.rp{max-width:380px;text-align:center}.hp .hg div b,.tpc .hg div b{font-size:13px}.rh{font-size:18px;font-weight:900;margin:8px 0}.rl{text-align:left;margin:6px 0;line-height:1.55}.rm{margin:2px 0 10px;padding:0;border:0;font-style:italic;background:none;font-size:1.05em}
 
 
 .ov .sp{max-width:440px;max-height:88vh;overflow:auto;text-align:left;width:100%}.sr{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px dotted var(--ln)}.sg{font-weight:bold;margin:10px 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:1px}input[type=color]{width:54px;height:28px;padding:0;cursor:pointer}
@@ -188,7 +188,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="64"] .ov{backdrop-filter:blur(2px)}
 :root[data-skin="64"] .ov .p{border-width:4px;border-radius:20px;animation:boxpop .35s cubic-bezier(.2,1.6,.4,1) both;
  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 7px 0 color-mix(in srgb,var(--ln) 75%,#000),0 18px 40px rgba(0,0,0,.45)}
-:root[data-skin="64"] .ov .hp,:root[data-skin="64"] .hh{border-style:solid}
+:root[data-skin="64"] .ov .hp,:root[data-skin="64"] .ov .p.tpc,:root[data-skin="64"] .hh{border-style:solid}
 :root[data-skin="64"] .hh{border-radius:14px 14px 0 0;font-size:20px;background:linear-gradient(color-mix(in srgb,var(--ac) 70%,#fff),var(--ac) 60%);text-shadow:0 2px 0 rgba(0,0,0,.25)}
 :root[data-skin="64"] .hg div{border:2px solid var(--ln);border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 :root[data-skin="64"] .rm{border-radius:12px}:root[data-skin="64"] .rh{font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;color:var(--ac)}
@@ -298,7 +298,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] .ov .p{background:var(--pp);border-radius:26px;border:0;animation:hdpop .28s cubic-bezier(.2,.9,.3,1.1) both;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 @keyframes hdpop{from{transform:scale(.94) translateY(8px);opacity:0}}
 :root[data-skin="hd"] .hh{font-size:17px;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--ln);text-shadow:none}
-:root[data-skin="hd"] .ov .hp{border:0}
+:root[data-skin="hd"] .ov .hp,:root[data-skin="hd"] .ov .p.tpc{border:0}
 :root[data-skin="hd"] .hg div{border:1px solid var(--ln);border-radius:16px;box-shadow:none}
 :root[data-skin="hd"] .dxl .dxc{border:0;border-radius:18px;font-family:"Nunito",sans-serif;background:color-mix(in srgb,var(--pp) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
 :root[data-skin="hd"] .swb .clubs button{border-radius:16px}
@@ -413,7 +413,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 
 .swb .asr{display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap;margin:4px 0 8px}.swb .asr .aimr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;flex:0 1 auto;max-width:440px;margin:0}.swb .asr .aimr .lbl{flex-basis:100%}.swb .asr .aimr input[type=range]{flex:1 1 80px;width:auto;max-width:130px;min-width:70px}:root .swb .asr button[onclick="swing()"]{padding:10px 22px;font-size:20px;margin:0}@media (min-width:601px){.swb .asr{flex-wrap:nowrap}}.swb .asr .aimr button{white-space:nowrap}.swb .asr>p{margin:0;flex:none}.gterm{font-weight:800}
 .mub{display:inline-flex;align-items:center;gap:6px}.mgi{font-size:1.55em;line-height:1;display:inline-block}
-.tph{display:flex;align-items:center;gap:14px;margin:-2px 0 10px;padding:4px 4px 10px;border-bottom:3px solid var(--pc)}
+.tph{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px;padding:2px 4px 10px;border-bottom:3px solid var(--pc)}
 .tph .tpa{width:84px!important;height:84px!important;margin:0!important;flex:none}.tpw{min-width:0;text-align:left}
 .ov .tph .tpn{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;overflow-wrap:anywhere}.tps{font-weight:800;opacity:.8;font-size:15px;margin-top:3px}
 .dxl .dxc.set{animation:dxset .55s cubic-bezier(.2,1.5,.4,1) both}
@@ -1558,8 +1558,9 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
    g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;for(let k=0;k<gq.length;k++){const a=-3*Math.PI/4+2*Math.PI*k/gq.length;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*7,py+Math.sin(a)*7);g.stroke()}return}}
   achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})}
 function popup(){const p=S.P[S.cur],lp=S.last>=0?S.P[S.last]:null,hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
- M={T:'No penalty.',F:'No penalty (putter −1).',R:'−1 distance (putter −2).',S:'−2 distance (putter −3).',G:'No penalty.'};
- return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div><div class="tps">Your Shot · Stroke '+(p.st+1)+'</div></div></div><p><b>Lie:</b> '+LN[lie]+'. '+M[lie]+'</p><p><b>Wind:</b> '+(w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]:'calm')+'</p><p><b>Distance to hole:</b> '+cyd(dd)+'</p><p><b>Aim to hole:</b> '+(nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight')+'</p>'+'<button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
+ M={T:'No penalty',F:'No penalty (putter −1)',R:'−1 distance (putter −2)',S:'−2 distance (putter −3)',G:'No penalty'},
+ st=[['Stroke',p.st+1],['Lie',LN[lie]],['Lie penalty',M[lie]],['Wind',w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]+' mph':'Calm'],['Distance to hole',cyd(dd)],['Aim to hole',nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'Dead straight']];
+ return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="hh">🏌️ Your Shot</div><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div></div></div><div class="hg">'+st.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div><button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
 function clr(){S.res=null;S.finFx=0;clearTimeout(S.tm);S.tm=0;clearTimeout(S.ct);const c=document.getElementById('cel');if(c)c.innerHTML=''}
 const BF=[0,3400,4400,5400],BT=['','🐦 BIRDIE! 🐦','🦅 EAGLE! 🦅','🕊️ ALBATROSS! 🕊️'],BW=['','birdie','eagle','albatross'],BY=[0,'14%','17%','17%'];
 const BS=['',
@@ -1730,8 +1731,8 @@ const DEVR={
  log:{n:'Shot log',sel:['#log']},
  pop:{n:'Pop-up text',sel:['#app .ov .p p','#app .ov .hg div','#app .ov td','#dvprev .ov .p p','#dvprev .ov .hg div','#dvprev .ov td'],d:'Body text inside the pop-up cards'},
  enc:{n:'Encouraging message',sel:['.rm'],d:'The quoted message on the shot result card'},
- cval:{n:'Card details',sel:['.ov .rl div','.ov .tpc p'],d:'The text after the colon on the shot result and your-shot cards'},
- ckey:{n:'Card labels',sel:['.ov .ck'],d:'The words before the colon (Roll:, Ball traveled:, Lie:…) on the shot result and your-shot cards'},
+ cval:{n:'Card details',sel:['.ov .rl div','.ov .tpc .hg b'],d:'The text after the colon on the shot result and your-shot cards'},
+ ckey:{n:'Card labels',sel:['.ov .ck','.ov .tpc .hg span'],d:'The words before the colon (Roll:, Ball traveled:, Lie:…) on the shot result and your-shot cards'},
  btn:{n:'Buttons',sel:['button:not([onclick="swing()"])'],d:'All buttons except SWING'},
  topb:{n:'Top bar buttons',sel:['#top button']},
  cn:{n:'Club names',sel:['.clubs .cn'],d:'Driver, Wood, Long Iron… on the club buttons'},
@@ -2083,7 +2084,7 @@ const PARTDEF=[
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
  ['popall',[['btn','All pop-up buttons','button'],['main','Main pop-up buttons','button.on'],['tbl','All pop-up tables','table'],['av','All pop-up avatars','.avi'],['txt','All pop-up paragraphs','p']]],
  ['res',[['title','Title line','>.big'],['av','Avatar','.avi'],['rh','Result headline','.rh'],['rm','Encouraging message','.rm'],['rl','Details box','.rl'],['row','Detail lines','.rl>div'],['ck','Detail labels','.ck'],['rbt','Button row','.rbt'],['mub','Mulligan button','.mub'],['cont','Continue button','.rbt>button.on']]],
- ['turn',[['tph','Header','.tph'],['av','Avatar','.tpa'],['tpn','Player name','.tpn'],['tps','Turn / stroke line','.tps'],['lines','Info lines','>p'],['ck','Line labels','.ck'],['ok','OK button','>button']]],
+ ['turn',[['hh','Header bar','.hh'],['tph','Player row','.tph'],['av','Avatar','.tpa'],['tpn','Player name','.tpn'],['hg','Info grid','.hg'],['lines','Info panels','.hg>div'],['ck','Panel labels','.hg span'],['val','Panel values','.hg b'],['ok','OK button','>button']]],
  ['hole',[['hh','Header bar','.hh'],['hg','Stats grid','.hg'],['hgc','Stat boxes','.hg>div'],['hgl','Stat labels','.hg span'],['hgv','Stat values','.hg b'],['p','Message line','>p'],
   ['tbl','Results table (hole complete)','.hs',{pv:'hole'}],['th','Results header cells','.hs th',{pv:'hole'}],['td','Results cells','.hs td',{pv:'hole'}],['ok','OK button','>button']]],
  ['final',[['hh','Header bar','.hh'],['tro','Trophy','.tro'],['hg','Stats grid','.hg'],['hgc','Stat boxes','.hg>div'],['hgl','Stat labels','.hg span'],['hgv','Stat values','.hg b'],
@@ -2231,7 +2232,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (l)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (m)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
