@@ -62,6 +62,19 @@ html:root .swb .clubs button{margin:0}html:root .swb .clubs .chd{max-width:104px
 html:root .swb .clubs .cf .shaft{height:26px!important;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 @media (max-width:1250px){html:root .swb .asr .tkr .lbl{display:none}html:root .swb .asr .tkr button{min-width:0!important;padding-left:7px!important;padding-right:7px!important}html:root .swb .asr .aimr input[type=range]{max-width:90px!important;min-width:60px}}
 @media (max-width:900px){.pls{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}html:root .swb .asr .aimr{flex-wrap:wrap}}
+html:root .swb .asr .tkr>.lbl{display:none!important}
+html:root .swb .asr{justify-content:space-evenly}
+html:root .swb .asr .cadg{display:flex;align-items:center}
+html:root .swb .asr .aimr>button:not([onclick="auto()"]),html:root .swb .asr .cadg>button,html:root .swb .asr .tkr>button{height:var(--abh,auto)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;margin-top:0!important;margin-bottom:0!important}
+#app #log{display:none!important}
+.g>.inf .iv-rsub{font-size:11px;line-height:1.25;opacity:.8;max-width:100%;overflow-wrap:anywhere}
+.g>.inf .rfw{opacity:0}.g>.inf .rfa{animation:rfa .45s ease}@keyframes rfa{0%{transform:scale(1.35)}100%{transform:none}}
+.rollfly{position:fixed;z-index:70;pointer-events:none;padding:4px 12px;border-radius:12px;font:900 26px/1.1 ui-sans-serif,system-ui,sans-serif;background:var(--ac,#00a7d6);color:var(--onac,#fff);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#dxc.gone{opacity:0!important;visibility:hidden!important}
+.g>.inf .iv-roll{max-width:100%;display:flex;flex-direction:column;align-items:center}
+.g>.inf .iv-rtxt{font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;text-align:center}.g>.inf .iv-rtxt img,.g>.inf .iv-rtxt svg,.g>.inf .iv-rtxt .avi{width:18px!important;height:18px!important;vertical-align:middle}
+.g>.inf .iv-rtxt small{display:none}html:root:root:root:root:root .g>.inf .iv-rtxt b{font-size:1.15em!important;font-weight:800!important;margin:0!important;letter-spacing:0!important}
+.rinfly{z-index:70;pointer-events:none}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -1272,7 +1285,20 @@ function mull(i){const p=S.P[i];if(!p||!p.undo||!p.tk[0]||S.last!=i)return;try{a
 function pp(p,i){const q=S.ph=='play'&&S.P[S.cur]==p,o=S.last===i&&p.undo&&p.tk[0]&&(S.ph=='play'||S.ph=='holedone');let r='',sn=0;for(let j=0;j<Math.max(8,p.shots.length);j++){const s=p.shots[j]||{};r+='<tr'+(s.pen?' class="pn"':'')+'><td>'+(s.free?'–':++sn)+'</td><td>'+(s.t||'')+'</td><td>'+(s.l||'')+'</td><td>'+(s.c||'')+'</td><td>'+(s.r||'')+'</td><td>'+(s.a??'')+'</td><td>'+(s.d??'')+'</td><td>'+(s.f??'')+'</td></tr>'}
  const tk=TK.map((t,j)=>'<span class="ic'+(p.tk[j]?' lit':'')+'" title="'+t[1]+'">'+t[0]+'</span>').join('');
  return '<div class="p'+(q?' act':'')+(p.glowH===S.h?' phx':'')+'" style="position:relative;grid-area:'+(i%2?'r'+((i+1)/2):'l'+(i/2+1))+'">'+((S.ph=='play'||S.ph=='holedone')&&S.P.length>1?'<button class="rmp" title="Remove '+p.nm+' from this round" aria-label="Remove '+p.nm+' from this round" onclick="event.stopPropagation();rmAsk('+i+')">✕</button>':'')+'<div class="big" style="text-align:center">'+avi(p)+''+p.nm.toUpperCase()+bdg(p)+'</div><div class="mg'+(p.ach&&p.ach.master?' goldtk':'')+'">'+(p.ach&&p.ach.hoard?'<span class="chest" title="Token Hoarder">🧰</span>':'')+tk+'</div><div class="w"><table class="sh"><tr><th>#</th><th>Tok</th><th>Lie</th><th>Club</th><th>Roll</th><th>Aim</th><th>Dist</th><th>F/D</th></tr>'+r+'</table></div></div>'}
-function ip(g){const h=H[S.h];return '<div class="p inf" style="grid-area:'+g+'"><b>'+COURSES[S.course||0].s+' OPEN</b><br>TEE<br><b>'+(S.dxHide?'🎲 …':{B:'BLUES',W:'WHITES',R:'REDS'}[S.tee])+'</b><br>HOLE<br><span class="big">'+(S.h+1)+'</span><br>PAR<br><span class="big">'+h[0]+'</span><br>YARDS<br><span class="big">'+h[1]+'</span><br>WIND<br><span class="big wnd">'+(S.dxHide?'🎲 …':h[3]?h[2]+' '+h[3]:'CALM')+'</span></div>'}
+function ip(g){const h=H[S.h],q=S.P[S.last],ls=q&&q.shots&&[...q.shots].reverse().find(x=>x.d!=null),ro=S.dxHide?'🎲 …':ls?ls.d:'—';
+ return '<div class="p inf" style="grid-area:'+g+'"><b class="ic-title">'+COURSES[S.course||0].s+' OPEN</b><br><span class="il il-tee">TEE</span><br><b class="iv-tee">'+(S.dxHide?'🎲 …':{B:'BLUES',W:'WHITES',R:'REDS'}[S.tee])+'</b><br><span class="il il-hole">HOLE</span><br><span class="big iv-hole">'+(S.h+1)+'</span><br><span class="il il-par">PAR</span><br><span class="big iv-par">'+h[0]+'</span><br><span class="il il-yds">YARDS</span><br><span class="big iv-yds">'+h[1]+'</span><br><span class="il il-wind">WIND</span><br><span class="big wnd">'+(S.dxHide?'🎲 …':h[3]?h[2]+' '+h[3]:'CALM')+'</span><br><span class="il il-roll">ROLL</span><br><div class="iv-roll">'+rollInfo(ro,ls,q)+'</div></div>'}
+/* the ROLL spot: with 3D dice, the roll readout that flies in from the course; without them, the last roll's number */
+let RINFO=null;
+function rollInfo(ro,ls,q){if(typeof DX=='object'&&DX.on&&GS.anim!==0&&RINFO&&RINFO.h===S.h&&!S.dxHide)return '<div class="iv-rtxt">'+RINFO.html+'</div>';
+ return '<span class="big iv-rnum">'+ro+'</span>'+(ls&&!S.dxHide?'<span class="iv-rsub">'+q.nm+' · '+ls.c+(ls.f!==''&&ls.f!=null?' · F/D '+ls.f:'')+'</span>':'')}
+function rollToInfo(C,html){RINFO={h:S.h,html:html};const T=[...document.querySelectorAll('#app .inf .iv-roll')].filter(e=>e.getClientRects().length);
+ const done=()=>{document.querySelectorAll('#app .inf .iv-roll').forEach(e=>{e.innerHTML=rollInfo('—',null,null);e.classList.remove('rfa');void e.offsetWidth;e.classList.add('rfa')})};
+ if(!T.length||reduced()){C.classList.add('gone');done();return}
+ const cr=C.getBoundingClientRect();let left=T.length;
+ T.forEach((t,i)=>{const tr=t.getBoundingClientRect(),cl=C.cloneNode(true);cl.removeAttribute('id');cl.classList.add('rinfly');cl.classList.remove('dock');Object.assign(cl.style,{position:'fixed',left:cr.left+'px',top:cr.top+'px',width:cr.width+'px',margin:'0',transformOrigin:'0 0'});document.body.appendChild(cl);
+  const sc=Math.max(.15,Math.min(1,tr.width/cr.width));
+  cl.animate([{transform:'none',opacity:1},{transform:'translate('+(tr.left-cr.left)+'px,'+(tr.top-cr.top)+'px) scale('+sc+')',opacity:.25}],{duration:700,delay:i*70,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{cl.remove();if(--left===0)done()}});
+ C.classList.add('gone')}
 function tb(){$('#top').innerHTML='<button onclick="openSet()">⚙ Settings</button>'+(S.ph=='setup'?'':'<button '+((S.hist||[]).length?'':'disabled ')+'onclick="undo()">↶ Undo</button>'+(S.cf?'<span>Start a new game? All progress will be lost.</span><button class="on" onclick="S.cf=0;S.ph=\'setup\';clr();render()">Yes, new game</button><button onclick="S.cf=0;render()">Cancel</button>':'<button onclick="S.cf=1;render()">⟲ New Game</button>'))}
 /* lies, measured from each square's pixels in the artwork: a hazard (trees, water, grandstands, brown ground, off the course) only counts when hazards cover 60% or more of the square. Otherwise the square plays as the best lie that covers at least a quarter of it (green, then fairway, rough, sand). Tree squares: +1 penalty, next shot from the rough */
 let TREES=[["19,0","22,-1","6,0"],[],[],[],[],[],[],[],[]].map(a=>new Set(a));
@@ -1940,7 +1966,7 @@ function boxSecs(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
   h+=sec('bsh','Drop shadow',sl('sy')+sl('sx')+sl('sb')+sl('ss')+col('sc2','Shadow color','#000000')+sl('sa')
    +'<div class="dvtgs">'+tog('si','Inner shadow','Draw the shadow inside the box')+tog('nsh','No shadow','Remove the skin shadow completely')+'</div><p class="dvd">Changing any shadow setting replaces the skin’s own shadow. Use a large Depth with 0 softness for a solid 3D slab.</p>');
   h+=sec('bfr','Outer frame',sl('ow')+col('oc','Frame color','#000000')+sl('oo')+'<p class="dvd">A second outline around the border. A negative gap draws it inside the box.</p>');
-  h+=sec('bsz','Size &amp; position',sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
+  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
   h+=sec('bxt','Skin extras','<div class="dvtgs">'+tog('nd','Hide skin decorations','Hide the extra frames, scanlines and ornaments some skins draw on this box')+'</div>');
  }
  return h}
@@ -2037,7 +2063,7 @@ const PARTDEF=[
   ['crh','Course heading','.sur>p:has(>b)'],['crs','Course grid','.crs'],['crb','Course cards','.crb'],['crbon','Selected course card','.crb.on'],['crimg','Course pictures','.crb img'],['crn','Course names','.crn'],['crm','Course details','.crm'],['pv','Hole preview','.hpv'],['pvf','Hole preview picture frame','.hpvf'],['pvar','Hole preview arrows','.hpva'],['pvcap','Hole preview caption','.hpvc'],
   ['start','Start Round button','button[onclick="setup()"]'],['err','Error message','#err']]],
  ['map',[['cv','Course map picture','canvas'],['ball','Ball position line','>.mpball',{allup:1}]]],
- ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','b:first-of-type'],['tee','Tee box name','b:nth-of-type(2)'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd']]],
+ ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','>b:nth-of-type(2)'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind'],['lroll','ROLL label','.il-roll'],['vroll','Roll result box','.iv-roll'],['rtxt','Roll readout text',':is(.iv-rtxt,.iv-rsub)'],['rnum','Roll number (3D dice off)','.iv-rnum']]],
  ['player',[['name','Name header','>.big'],['av','Avatar','>.big .avi'],['tokrow','Token strip','>.mg'],['tok','Tokens','.mg .ic'],['toklit','Available tokens','.mg .ic.lit'],['tblw','Shot table area','>.w'],['tbl','Shot table','table.sh'],['th','Table header cells','table.sh th'],['td','Table cells','table.sh td'],['pen','Penalty rows','table.sh tr.pn td']]],
  ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['cur','Current hole column','.cur']]],
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
@@ -2063,7 +2089,7 @@ const BP={ba:{lab:'Opacity',min:0,max:100,step:5,u:'%'},gd:{lab:'Gradient direct
  ow:{lab:'Frame thickness',min:0,max:20,step:1,u:'px'},oo:{lab:'Frame gap',min:-20,max:30,step:1,u:'px'},
  pad:{lab:'Inner padding',min:0,max:60,step:1,u:'px'},w:{lab:'Width',min:200,max:1000,step:10,u:'px'},mh:{lab:'Minimum height',min:0,max:800,step:10,u:'px'},
  sc:{lab:'Scale',min:50,max:150,step:1,u:'%'},rot:{lab:'Tilt',min:-20,max:20,step:.5,u:'°'},op:{lab:'Whole box opacity',min:10,max:100,step:5,u:'%'},
- bl:{lab:'Background blur',min:0,max:30,step:1,u:'px'}};
+ bl:{lab:'Background blur',min:0,max:30,step:1,u:'px'},mt:{lab:'Space above',min:-30,max:80,step:1,u:'px'},mb:{lab:'Space below',min:-30,max:80,step:1,u:'px'}};
 const BAUTO={ba:100,gd:180,bw:0,rad:0,sx:0,sy:6,sb:16,ss:0,sa:35,ow:0,oo:0,pad:12,w:360,mh:0,sc:100,rot:0,op:100,bl:0};
 const BCOL=['bg','bg2','bc','sc2','oc'],BSEG={bs:['solid','dashed','dotted','double','groove','ridge','none'],shp:['square','round','pill','leaf','tab','ticket']},BTOG=['si','nsh','nd'];
 /* ---- day / night colors: every color has a day value (the plain key) and can have a night value (key + 'N', or 'skin' for the skin's own color).
@@ -2087,7 +2113,7 @@ function boxRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  if(['sx','sy','sb','ss','sc2','sa'].some(has)||r.si)d+='box-shadow:'+(r.si?'inset ':'')+(+r.sx||0)+'px '+(has('sy')?+r.sy:6)+'px '+(has('sb')?+r.sb:16)+'px '+(+r.ss||0)+'px '+hexA(r.sc2||'#000000',has('sa')?+r.sa:35)+I;
  else if(r.nsh)d+='box-shadow:none'+I;
  if(+r.ow>0)d+='outline:'+(+r.ow)+'px solid '+(r.oc||'#000000')+I+'outline-offset:'+(+r.oo||0)+'px'+I;
- if(has('pad'))d+='padding:'+(+r.pad)+'px'+I;
+ if(has('pad'))d+='padding:'+(+r.pad)+'px'+I;if(has('mt'))d+='margin-top:'+(+r.mt)+'px'+I;if(has('mb'))d+='margin-bottom:'+(+r.mb)+'px'+I;
  if(has('w'))d+='width:'+(+r.w)+'px'+I+'max-width:min('+(+r.w)+'px,96vw)'+I;
  if(+r.mh>0)d+='min-height:'+(+r.mh)+'px'+I;
  if(has('sc')&&+r.sc!=100)d+='scale:'+(+r.sc/100)+I;if(+r.rot)d+='rotate:'+(+r.rot)+'deg'+I;
@@ -2171,7 +2197,7 @@ function boxBody(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
   h+=sec('bsh','Drop shadow',sl('sy')+sl('sx')+sl('sb')+sl('ss')+col('sc2','Shadow color','#000000')+sl('sa')
    +'<div class="dvtgs">'+tog('si','Inner shadow','Draw the shadow inside the box')+tog('nsh','No shadow','Remove the skin shadow completely')+'</div><p class="dvd">Changing any shadow setting replaces the skin’s own shadow. Use a large Depth with 0 softness for a solid 3D slab.</p>');
   h+=sec('bfr','Outer frame',sl('ow')+col('oc','Frame color','#000000')+sl('oo')+'<p class="dvd">A second outline around the border. A negative gap draws it inside the box.</p>');
-  h+=sec('bsz','Size &amp; position',sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
+  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
   h+=sec('bxt','Skin extras','<div class="dvtgs">'+tog('nd','Hide skin decorations','Hide the extra frames, scanlines and ornaments some skins draw on this box')+'</div>');
  }
  h+='<p><button onclick="boxReset()">↺ Reset '+R.n.toLowerCase()+'</button> <button onclick="boxResetAll()">↺ Reset all panels &amp; pop-ups</button></p>'
@@ -2191,7 +2217,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (b)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2244,7 +2270,22 @@ const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU(
   const pc=[...g.children].filter(e=>e.classList.contains('p')&&/^[lr]\d$/.test(e.style.gridArea||''));
   if(pc.length){const w=document.createElement('div');w.className='pls';const n=pc.length;w.style.setProperty('--pc',n<=3?n:n==4?2:3);const sc=g.querySelector(':scope>.sc');g.insertBefore(w,sc||null);pc.forEach(e=>w.appendChild(e))}
   const sw=g.querySelector('.swb');if(sw){const asr=sw.querySelector(':scope>.asr'),tk=sw.querySelector(':scope>.tkr'),sp=asr&&asr.querySelector(':scope>p');if(asr&&tk){asr.insertBefore(tk,sp||null)}
-   const cl=sw.querySelector(':scope>.clubs');if(cl&&asr&&cl.previousElementSibling!==asr)asr.after(cl)}}}catch(e){console.error(e)}return r}}
+   const cl=sw.querySelector(':scope>.clubs');if(cl&&asr&&cl.previousElementSibling!==asr)asr.after(cl);
+   const cb=asr&&asr.querySelector('.aimr>.cadb');if(cb){const cg=document.createElement('div');cg.className='cadg';asr.querySelector('.aimr').after(cg);cg.appendChild(cb)}
+   const ab=asr&&asr.querySelector('button[onclick="auto()"]');if(ab)requestAnimationFrame(()=>{const hh=ab.getBoundingClientRect().height;if(hh>0)asr.style.setProperty('--abh',Math.round(hh)+'px')})}
+  rollFly()}}catch(e){console.error(e)}return r}}
+/* when a new roll is recorded, its number flies from the dice into the ROLL spot on the info cards */
+let RFK=null,RFT=0;
+function rollFly(){const q=S.P[S.last],ls=q&&q.shots&&[...q.shots].reverse().find(x=>x.d!=null),k=S.h+'|'+S.last+'|'+(q&&q.shots?q.shots.length:0)+'|'+(ls?ls.d:'');
+ const T=[...document.querySelectorAll('#app .inf .iv-rnum')].filter(e=>e.getClientRects().length);
+ if(RFK===null||!ls||S.ph!='play'&&S.ph!='holedone'){RFK=k;return}
+ if(k===RFK){if(performance.now()<RFT)T.forEach(e=>e.classList.add('rfw'));return}
+ RFK=k;if(reduced()||!T.length||(typeof DX=='object'&&DX.on))return;
+ const L=document.getElementById('dxs'),cv=document.getElementById('cv'),R=(L&&!L.hidden&&L.getClientRects().length?L:cv);if(!R)return;const rr=R.getBoundingClientRect(),ox=rr.left+Math.min(140,rr.width*.15),oy=rr.bottom-50;
+ const dur=750;RFT=performance.now()+dur;T.forEach(e=>e.classList.add('rfw'));
+ T.forEach((t,n)=>{const tr=t.getBoundingClientRect(),c=document.createElement('div');c.className='rollfly';c.textContent=ls.d;document.body.appendChild(c);const cw=c.offsetWidth,ch=c.offsetHeight;
+  c.style.left=(ox-cw/2)+'px';c.style.top=(oy-ch/2)+'px';const dx=tr.left+tr.width/2-ox,dy=tr.top+tr.height/2-oy;
+  c.animate([{transform:'translate(0,0) scale(1.5)',opacity:0},{transform:'translate(0,0) scale(1.4)',opacity:1,offset:.12},{transform:'translate('+dx*.5+'px,'+(dy*.5-60)+'px) scale(1.1)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.9)',opacity:1}],{duration:dur,delay:n*60,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{c.remove();document.querySelectorAll('#app .inf .iv-rnum').forEach(e=>{e.classList.remove('rfw');e.classList.remove('rfa');void e.offsetWidth;e.classList.add('rfa')})}})}
 
 /* ============ 3D DICE INTEGRATION ============
    The game still decides every number (rd). Before a swing or a tee-box roll the numbers are rolled first,
@@ -2275,7 +2316,7 @@ async function showRoll(spec,vals,during,after){const dc=getDice();if(!dc||!$('#
  try{await dc.roll(spec,{results:vals})}catch(e){console.error(e)}
  C.innerHTML=after;void C.offsetWidth;C.classList.add('set');DX.keep=true;setTimeout(()=>{if(DX.keep)dxSettle(dc)},280);
  await new Promise(res=>{const t=(hold>0?setTimeout(res,hold):0);if(!(hold>0)){DX.tap=1;C.insertAdjacentHTML('beforeend','<small>tap anywhere to continue</small>')}K.onclick=()=>{DX.tap=0;clearTimeout(t);res()}});
- K.onclick=null;K.hidden=true;C.querySelectorAll('small').forEach(x=>x.remove());C.classList.remove('set');C.classList.add('dock');clearTimeout(DX.kt);DX.kt=setTimeout(dxDiceOff,9000)}
+ K.onclick=null;K.hidden=true;C.querySelectorAll('small').forEach(x=>x.remove());C.classList.remove('set');C.classList.add('dock');try{rollToInfo(C,after)}catch(e){console.error(e)}clearTimeout(DX.kt);DX.kt=setTimeout(dxDiceOff,9000)}
 /* results stay on the course (dice glide into a row along the bottom-left edge) until a pop-up card opens */
 function dxDiceOff(){if(!DX.d)return;DX.keep=false;clearTimeout(DX.kt);dxSoft(false);DX.d.clear()}
 function dxHide(){if(!DX.d)return;DX.keep=false;dxSoft(false);const LL=$('#dxs');if(LL)LL.classList.remove('under');clearTimeout(DX.kt);if(DX.ro){DX.ro.disconnect();DX.ro=null}const L=$('#dxs');if(L&&!L.hidden){L.hidden=true;DX.d.clear()}}
