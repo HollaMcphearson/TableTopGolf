@@ -83,6 +83,7 @@ html:root .swb .clubs button.cf,html:root .swb .clubs button.cf .cn,html:root .s
 .at0{display:flex;align-items:center;gap:10px;margin-bottom:4px}.atav .avi{width:40px!important;height:40px!important;margin:0!important}.atw{display:flex;flex-direction:column;min-width:0}.atw .at1{display:block}.atn{font-size:16px;font-weight:800;line-height:1.15}
 .ov .p.rp>.big{display:flex;align-items:center;justify-content:center;gap:10px}.ov .p.rp .rl.hg{text-align:center;line-height:1.3}.ov .p.rp .rl.hg .ck{display:block;margin:0}
 .alw .al.alnone{text-align:center;display:block}
+#clm button{font:inherit;letter-spacing:inherit;text-transform:inherit}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -1273,6 +1274,7 @@ function clOpen(b){const was=document.getElementById('clm');clClose();if(was&&wa
  m.innerHTML=CL.map(c=>{const t=all.some(y=>y!==sel&&y.value===c[1]);return '<button type="button" role="option" aria-selected="'+(cur==c[1])+'" class="'+(cur==c[1]?'on':'')+'" data-v="'+c[1]+'"'+(t?' disabled':'')+'>'+clBallH(c[1])+'<span class="clt">'+c[0]+'</span>'+(t?'<small>taken</small>':cur==c[1]?'<small>✓</small>':'')+'</button>'}).join('')+(cur?'<button type="button" role="option" data-v=""><span class="clball none"></span><span class="clt">No color yet</span></button>':'');
  m.onclick=e=>{const o=e.target.closest('button[data-v]');if(!o||o.disabled)return;sel.value=o.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));clClose();b.focus()};
  m.onkeydown=e=>{if(e.key=='Escape'){clClose();b.focus()}else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();const L=[...m.querySelectorAll('button:not(:disabled)')],i=L.indexOf(document.activeElement);(L[(i+(e.key=='ArrowDown'?1:-1)+L.length)%L.length]||L[0]).focus()}};
+ {const cs=getComputedStyle(b.querySelector('.clt')||b);['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','textTransform'].forEach(k=>m.style[k]=cs[k])}
  document.body.appendChild(m);const r=b.getBoundingClientRect(),h=m.offsetHeight,below=innerHeight-r.bottom>h+8||r.top<h+8;
  m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left+scrollX))+'px';m.style.top=(below?r.bottom+4+scrollY:r.top-h-4+scrollY)+'px';m.style.minWidth=r.width+'px';
  (m.querySelector('button.on')||m.querySelector('button:not(:disabled)')).focus();setTimeout(()=>document.addEventListener('pointerdown',clOut,true),0)}
@@ -2098,6 +2100,8 @@ const PARTDEF=[
   ['tbl','Final scorecard','.fc'],['td','Scorecard cells','.fc td'],['row','Other player rows','.fc tr:not(.par):not(.win) td'],['th','Scorecard headers','.fc th'],['par','Par row','.fc tr.par td'],['win','Winner rows','.fc tr.win td'],['btns','Buttons','>button'],['next','See results button','>button.on']]],
  ['club',[['hh','Header bar','.hh'],['who','Player line','.ckw'],['hint','Hint line','.ckh'],['bag','Golf bag scene','.bagwrap'],['tags','Club name tags','.bagtag'],['tagon','Suggested club tag','.bagtag.on'],['tagoff','Unavailable club tag','.bagtag:disabled'],['ckn','Club names','.bagn'],['ckd','Dice text','.bagd'],['ft','Button row','.ckft'],['cancel','Cancel button','.ckx'],['use','Use suggested button','.ckuse']]]];
 PARTDEF.forEach(([o,list])=>list.forEach(([k,n,ps,x])=>{BOXR[o+'_'+k]=Object.assign({n,own:o,ps,sel:BOXR[o].sel.map(q=>q+' '+ps)},x||{})}));
+/* the open ball-color list lives outside the tee-up panel, so it gets its own parts */
+BOXR.setup_clm={n:'Ball color list (open menu)',own:'setup',ps:'#clm',sel:['body #clm']};BOXR.setup_clmo={n:'Ball color list options',own:'setup',ps:'#clm button',sel:['body #clm button']};BOXR.setup_clmt={n:'Ball color list names',own:'setup',ps:'#clm .clt',sel:['body #clm .clt']};
 Object.keys(BOXR).forEach(k=>{if(BOXR[k].part)BOXR[k].own='swing'});BOXR.hdr.own='popall';BOXR.hdr.n='Header bars';
 Object.assign(BOXR.res,{pv:'res'});BOXR.turn.pv='turn';BOXR.hole.pv='intro';BOXR.final.pv='final';BOXR.club.pv='club';BOXR.golfer.pv='golfer';
 BOXR.ach={n:'Achievement banner',sel:['#achT .at','#dvprev .dvpanel .at'],pp:'ach',d:'The banner that slides in when someone unlocks an achievement'};[['t1','Banner title','.at1'],['av','Player avatar','.atav'],['pn','Player name','.atn'],['row','Icon and text row','>.at2'],['ico','Icon','.ati'],['nm','Achievement name','.at2 b'],['sub','Description line','.at2 small'],['rew','Reward line','>.at3']].forEach(([k,n,ps])=>{BOXR['ach_'+k]={n,own:'ach',ps,sel:BOXR.ach.sel.map(q=>q+' '+ps)}});
@@ -2239,7 +2243,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (r)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (s)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
