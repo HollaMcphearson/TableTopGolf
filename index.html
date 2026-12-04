@@ -1557,7 +1557,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})}
 function popup(){const p=S.P[S.cur],lp=S.last>=0?S.P[S.last]:null,hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
  M={T:'No penalty.',F:'No penalty (putter −1).',R:'−1 distance (putter −2).',S:'−2 distance (putter −3).',G:'No penalty.'};
- return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div><div class="tps">Your turn · stroke '+(p.st+1)+'</div></div></div><p><b>Lie:</b> '+LN[lie]+'. '+M[lie]+'</p><p><b>Wind:</b> '+(w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]:'calm')+'</p><p><b>Distance to hole:</b> '+cyd(dd)+'</p><p><b>Aim to hole:</b> '+(nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight')+'</p>'+'<button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
+ return '<div class="ov"><div class="p tpc" style="--pc:'+(COL[p.nm]||'#ffffff')+'"><div class="tph">'+avi(p,'tpa')+'<div class="tpw"><div class="big tpn">'+p.nm+'</div><div class="tps">Your turn · Stroke '+(p.st+1)+'</div></div></div><p><b>Lie:</b> '+LN[lie]+'. '+M[lie]+'</p><p><b>Wind:</b> '+(w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]:'calm')+'</p><p><b>Distance to hole:</b> '+cyd(dd)+'</p><p><b>Aim to hole:</b> '+(nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight')+'</p>'+'<button class="on" onclick="S.pop=0;render()">OK</button></div></div>'}
 function clr(){S.res=null;S.finFx=0;clearTimeout(S.tm);S.tm=0;clearTimeout(S.ct);const c=document.getElementById('cel');if(c)c.innerHTML=''}
 const BF=[0,3400,4400,5400],BT=['','🐦 BIRDIE! 🐦','🦅 EAGLE! 🦅','🕊️ ALBATROSS! 🕊️'],BW=['','birdie','eagle','albatross'],BY=[0,'14%','17%','17%'];
 const BS=['',
@@ -2220,7 +2220,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (e)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (f)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
