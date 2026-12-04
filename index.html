@@ -2094,7 +2094,7 @@ BOXR.topbar={n:'Top bar',sel:['#top.row','#dvprev .dvpanel>.row'],pp:'#top'};
 const PARTDEF=[
  ['golfer',[['hdr','Header bar','.hh'],['grid','Golfer grid','.avg'],['btn','Golfer buttons','.avg button'],['on','Selected golfer','.avg button.on'],['img','Golfer pictures','.avg button svg'],['nm','Golfer names','.avg button span'],['cancel','Cancel button','.avx']]],
  ['setup',[['title','Title','>.big'],['intro','Intro text','>p:first-of-type'],['rows','Player rows','.sul>.row'],['avb','Golfer avatar buttons','.avb'],['nm','Name boxes','input.nm'],['cl','Ball color menus','.clb'],
-  ['crh','Course heading','.sur>p:has(>b):not(.susel)'],['crs','Course grid','.crs'],['crb','Course cards','.crb'],['crbon','Selected course card','.crb.on'],['crimg','Course pictures','.crb img'],['crn','Course names','.crn'],['crm','Course details','.crm'],['pv','Hole preview','.hpv'],['pvf','Hole preview picture frame','.hpvf'],['pvar','Hole preview arrows','.hpva'],['crtee','Tee box note','.crtee.crtee'],['pvcap','Hole preview caption','.hpvc'],['pvcn','Preview course name','.hpvn'],['pvch','Preview hole details','.hpvh'],
+  ['crh','Course heading','.sur>p:has(>b):not(.susel)'],['crs','Course grid','.crs'],['crb','Course cards','.crb'],['crbon','Selected course card','.crb.on'],['crimg','Course pictures','.crb img'],['crn','Course names','.crn'],['crm','Course details','.crm'],['pv','Hole preview','.hpv'],['pvf','Hole preview picture frame','.hpvf'],['pvar','Hole preview arrows','.hpva'],['crtee','Tee box note','.crtee'],['pvcap','Hole preview caption','.hpvc'],['pvcn','Preview course name','.hpvn'],['pvch','Preview hole details','.hpvh'],
   ['start','Start Round button','button[onclick="setup()"]'],['err','Error message','#err']]],
  ['map',[['cv','Course map picture','canvas'],['roll','Shot recap line (above the map)','>.mproll',{allup:1}],['ball','Ball position line','>.mpball',{allup:1}]]],
  ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','>b:nth-of-type(2)'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind']]],
@@ -2157,9 +2157,9 @@ function boxRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  if(+r.bl>0)d+='backdrop-filter:blur('+(+r.bl)+'px)'+I+'-webkit-backdrop-filter:blur('+(+r.bl)+'px)'+I;
  return d}
 const BPRE='html:root:root:root ';
-function boxCSS(){let css='';const B=DEV.box||{};for(const k in BOXR){const r=B[k];if(!r)continue;const d=boxRule(r),sel=BOXR[k].sel.map(x=>(BOXR[k].ps?':is(#ttg-part,html):root:root:root:root:root ':BPRE)+x);
+function boxCSS(){let css='';const B=DEV.box||{};for(const k in BOXR){const r=B[k];if(!r)continue;const d=boxRule(r),sel=BOXR[k].sel.map(x=>(BOXR[k].ps?'html:root:root:root:root:root ':BPRE)+x);
   if(d)css+=sel.join(',')+'{'+d+'}\n';
-  if(r.tx&&!BOXR[k].back){if(r.tx.f)devLoad(r.tx.f,1);let d1=devRule(r.tx);if(d1&&BOXR[k].allup)d1=d1.replace('font-variant-caps:small-caps!important;','text-transform:uppercase!important;font-variant-caps:normal!important;');if(d1)css+=sel.join(',')+'{'+d1+'}\n';const t2=Object.assign({},r.tx);['x','y','r','o','a'].forEach(q=>delete t2[q]);const d2=devRule(t2);if(d2)css+=(BOXR[k].ps?BOXR[k].sel.map(x=>':is(#ttg-part,html):root:root:root:root '+x):sel).map(x=>x+' *').join(',')+'{'+d2+'}\n'}
+  if(r.tx&&!BOXR[k].back){if(r.tx.f)devLoad(r.tx.f,1);let d1=devRule(r.tx);if(d1&&BOXR[k].allup)d1=d1.replace('font-variant-caps:small-caps!important;','text-transform:uppercase!important;font-variant-caps:normal!important;');if(d1)css+=sel.join(',')+'{'+d1+'}\n';const t2=Object.assign({},r.tx);['x','y','r','o','a'].forEach(q=>delete t2[q]);const d2=devRule(t2);if(d2)css+=(BOXR[k].ps?BOXR[k].sel.map(x=>'html:root:root:root:root '+x):sel).map(x=>x+' *').join(',')+'{'+d2+'}\n'}
   if(r.nd)css+=sel.map(x=>x+'::before,'+x+'::after').join(',')+'{display:none!important}\n'}
  if(DXHL&&DMODE=='box')css+=BOXR[BROLE].sel.map(x=>BPRE+x).join(',')+'{outline:3px dashed #ff00c8!important;outline-offset:2px!important}\n';return css}
 function boxSet(k,v,live){devSnap(!live);const B=DEV.box||(DEV.box={}),r=B[BROLE]||(B[BROLE]={});if(BCOL.includes(k))dnSet(r,k,v);else if(v===''||v==null||v===false)delete r[k];else r[k]=v;
@@ -2253,7 +2253,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (z4)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (z3)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
