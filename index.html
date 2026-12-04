@@ -45,6 +45,23 @@ img.clball{width:18px;height:18px;border-radius:50%;background:none;box-shadow:n
 :root[data-skin="hd"] .avp .avg button:focus-visible svg{box-shadow:0 0 0 3px var(--pp),0 0 0 6px var(--ac)}:root[data-skin="hd"] .avp .avg button:disabled{opacity:.4}
 #app .sust{display:flex;justify-content:flex-end;margin:12px 0 0}#app .sust>button{transform-origin:100% 50%;margin-right:0}
 #set .dvdnm{display:flex;gap:8px}#set .dvdnm button{flex:1}#set .dvdn{font-size:.85em}
+/* full-width swing card */
+html:root .g{grid-template-areas:"i1 mp mp mp i2" "mc mc mc mc mc" "pl pl pl pl pl" "sc sc sc sc sc"}
+.pls{grid-area:pl;display:grid;gap:6px;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));align-items:start;margin:0 0 6px}
+.pls>.p{grid-area:auto!important;margin:0!important;min-width:0}
+html:root .swb{padding-top:10px;padding-bottom:8px}
+html:root .swb>.who{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 6px}
+html:root .swb .asr{flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:0 0 10px}html:root .swb .asr .aimr input[type=range]{max-width:110px}html:root .swb .asr>p button{padding-left:18px;padding-right:18px}
+html:root .swb .asr .aimr{flex-wrap:nowrap;max-width:none;column-gap:6px}
+html:root .swb .asr .aimr .lbl{flex-basis:auto;white-space:nowrap;margin:0}
+html:root .swb .asr .tkr{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin:0;justify-content:center}
+html:root .swb .asr .tkr .lbl{margin-right:2px}
+html:root .swb .clubs{max-width:1000px;margin:2px auto 0;row-gap:0}
+html:root .swb .clubs>.lbl{display:none}
+html:root .swb .clubs button{margin:0}html:root .swb .clubs .chd{max-width:104px;margin:0 auto 2px}
+html:root .swb .clubs .cf .shaft{height:26px!important;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+@media (max-width:1250px){html:root .swb .asr .tkr .lbl{display:none}html:root .swb .asr .tkr button{min-width:0!important;padding-left:7px!important;padding-right:7px!important}html:root .swb .asr .aimr input[type=range]{max-width:90px!important;min-width:60px}}
+@media (max-width:900px){.pls{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}html:root .swb .asr .aimr{flex-wrap:wrap}}
 #hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
 #hdr>h1{margin:0!important;flex:1 1 auto;min-width:0;text-align:left}#hdr>#top{flex:0 1 auto;margin:0!important}
 @media (max-width:760px){#hdr{justify-content:center}#hdr>h1{flex-basis:100%;text-align:center}#hdr>#top{justify-content:center!important}}
@@ -2174,7 +2191,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='3 Dec 2026 (y)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2221,6 +2238,13 @@ const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU(
 
 /* the ball's position line ("Ball at … to the hole") sits under the course map instead of in the swing box */
 {const R_bl=render;render=function(){const r=R_bl.apply(this,arguments);try{if(S.ph=='play'){const b=document.querySelector('#app .swb>.who+div'),m=document.querySelector('#app .p.mp');if(b&&m&&!b.querySelector('button')){b.classList.add('mpball');const cv=m.querySelector('#cv');cv&&cv.nextSibling?m.insertBefore(b,cv.nextSibling):m.appendChild(b)}}}catch(e){console.error(e)}return r}}
+
+/* layout: the swing card runs full width (like the scorecard) in three lines - who / aim, caddy, tokens and SWING / clubs - and the player cards sit in their own row under it */
+{const R_sw=render;render=function(){const r=R_sw.apply(this,arguments);try{const g=document.querySelector('#app .g');if(g){
+  const pc=[...g.children].filter(e=>e.classList.contains('p')&&/^[lr]\d$/.test(e.style.gridArea||''));
+  if(pc.length){const w=document.createElement('div');w.className='pls';const n=pc.length;w.style.setProperty('--pc',n<=3?n:n==4?2:3);const sc=g.querySelector(':scope>.sc');g.insertBefore(w,sc||null);pc.forEach(e=>w.appendChild(e))}
+  const sw=g.querySelector('.swb');if(sw){const asr=sw.querySelector(':scope>.asr'),tk=sw.querySelector(':scope>.tkr'),sp=asr&&asr.querySelector(':scope>p');if(asr&&tk){asr.insertBefore(tk,sp||null)}
+   const cl=sw.querySelector(':scope>.clubs');if(cl&&asr&&cl.previousElementSibling!==asr)asr.after(cl)}}}catch(e){console.error(e)}return r}}
 
 /* ============ 3D DICE INTEGRATION ============
    The game still decides every number (rd). Before a swing or a tee-box roll the numbers are rolled first,
