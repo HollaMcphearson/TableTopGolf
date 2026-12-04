@@ -74,7 +74,7 @@ html:root .swb .asr .aimr>button:not([onclick="auto()"]),html:root .swb .asr .ca
 .g>.inf .iv-rtxt{font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;text-align:center}.g>.inf .iv-rtxt img,.g>.inf .iv-rtxt svg,.g>.inf .iv-rtxt .avi{width:18px!important;height:18px!important;vertical-align:middle}
 .g>.inf .iv-rtxt small{display:none}html:root:root:root:root:root .g>.inf .iv-rtxt b{font-size:1.15em!important;font-weight:800!important;margin:0!important;letter-spacing:0!important}
 .rinfly{z-index:70;pointer-events:none}
-:is(#app,#dvprev) .mp>.mproll{position:absolute;top:14px;left:18px;right:18px;text-align:center;line-height:1.35;min-height:1em;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mproll .rtab,.rinfly .rtab{display:inline-block;width:2.5em}:is(#app,#dvprev) .mp>.mproll *{font-size:inherit;line-height:inherit}:is(#app,#dvprev) .mp>.mproll .avi,:is(#app,#dvprev) .mp>.mproll svg,:is(#app,#dvprev) .mp>.mproll img{width:20px!important;height:20px!important;vertical-align:-4px;display:inline-block}
+:is(#app,#dvprev) .mp>.mproll{position:static;align-self:stretch;margin:0 0 8px;text-align:center;line-height:1.35;min-height:1.35em;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root .g>.mp:has(>.mproll){padding-top:14px}.mproll .rtab,.rinfly .rtab{display:inline-block;width:2.5em}:is(#app,#dvprev) .mp>.mproll *{font-size:inherit;line-height:inherit}:is(#app,#dvprev) .mp>.mproll .avi,:is(#app,#dvprev) .mp>.mproll svg,:is(#app,#dvprev) .mp>.mproll img{width:20px!important;height:20px!important;vertical-align:-4px;display:inline-block}
 .mp>.mproll.rfw{opacity:0}.mp>.mproll.rfa{animation:rfb .4s ease}@keyframes rfb{0%{opacity:.4}100%{opacity:1}}
 .rinfly.rflat{background:none!important;border:0!important;box-shadow:none!important}
 html:root .swb .clubs button.cf,html:root .swb .clubs button.cf .cn,html:root .swb .clubs button.cf .cr{text-shadow:none!important}
@@ -2229,7 +2229,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (g)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (h)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
