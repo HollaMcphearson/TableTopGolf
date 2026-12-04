@@ -1978,7 +1978,7 @@ function boxSecs(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
   h+=sec('bsh','Drop shadow',sl('sy')+sl('sx')+sl('sb')+sl('ss')+col('sc2','Shadow color','#000000')+sl('sa')
    +'<div class="dvtgs">'+tog('si','Inner shadow','Draw the shadow inside the box')+tog('nsh','No shadow','Remove the skin shadow completely')+'</div><p class="dvd">Changing any shadow setting replaces the skin’s own shadow. Use a large Depth with 0 softness for a solid 3D slab.</p>');
   h+=sec('bfr','Outer frame',sl('ow')+col('oc','Frame color','#000000')+sl('oo')+'<p class="dvd">A second outline around the border. A negative gap draws it inside the box.</p>');
-  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
+  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('ml')+sl('mr')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
   h+=sec('bxt','Skin extras','<div class="dvtgs">'+tog('nd','Hide skin decorations','Hide the extra frames, scanlines and ornaments some skins draw on this box')+'</div>');
  }
  return h}
@@ -2101,7 +2101,7 @@ const BP={ba:{lab:'Opacity',min:0,max:100,step:5,u:'%'},gd:{lab:'Gradient direct
  ow:{lab:'Frame thickness',min:0,max:20,step:1,u:'px'},oo:{lab:'Frame gap',min:-20,max:30,step:1,u:'px'},
  pad:{lab:'Inner padding',min:0,max:60,step:1,u:'px'},w:{lab:'Width',min:200,max:1000,step:10,u:'px'},mh:{lab:'Minimum height',min:0,max:800,step:10,u:'px'},
  sc:{lab:'Scale',min:50,max:150,step:1,u:'%'},rot:{lab:'Tilt',min:-20,max:20,step:.5,u:'°'},op:{lab:'Whole box opacity',min:10,max:100,step:5,u:'%'},
- bl:{lab:'Background blur',min:0,max:30,step:1,u:'px'},mt:{lab:'Space above',min:-30,max:80,step:1,u:'px'},mb:{lab:'Space below',min:-30,max:80,step:1,u:'px'}};
+ bl:{lab:'Background blur',min:0,max:30,step:1,u:'px'},mt:{lab:'Space above',min:-30,max:80,step:1,u:'px'},mb:{lab:'Space below',min:-30,max:80,step:1,u:'px'},ml:{lab:'Space on the left',min:-30,max:80,step:1,u:'px'},mr:{lab:'Space on the right',min:-30,max:80,step:1,u:'px'}};
 const BAUTO={ba:100,gd:180,bw:0,rad:0,sx:0,sy:6,sb:16,ss:0,sa:35,ow:0,oo:0,pad:12,w:360,mh:0,sc:100,rot:0,op:100,bl:0};
 const BCOL=['bg','bg2','bc','sc2','oc'],BSEG={bs:['solid','dashed','dotted','double','groove','ridge','none'],shp:['square','round','pill','leaf','tab','ticket']},BTOG=['si','nsh','nd'];
 /* ---- day / night colors: every color has a day value (the plain key) and can have a night value (key + 'N', or 'skin' for the skin's own color).
@@ -2125,7 +2125,7 @@ function boxRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  if(['sx','sy','sb','ss','sc2','sa'].some(has)||r.si)d+='box-shadow:'+(r.si?'inset ':'')+(+r.sx||0)+'px '+(has('sy')?+r.sy:6)+'px '+(has('sb')?+r.sb:16)+'px '+(+r.ss||0)+'px '+hexA(r.sc2||'#000000',has('sa')?+r.sa:35)+I;
  else if(r.nsh)d+='box-shadow:none'+I;
  if(+r.ow>0)d+='outline:'+(+r.ow)+'px solid '+(r.oc||'#000000')+I+'outline-offset:'+(+r.oo||0)+'px'+I;
- if(has('pad'))d+='padding:'+(+r.pad)+'px'+I;if(has('mt'))d+='margin-top:'+(+r.mt)+'px'+I;if(has('mb'))d+='margin-bottom:'+(+r.mb)+'px'+I;
+ if(has('pad'))d+='padding:'+(+r.pad)+'px'+I;if(has('mt'))d+='margin-top:'+(+r.mt)+'px'+I;if(has('mb'))d+='margin-bottom:'+(+r.mb)+'px'+I;if(has('ml'))d+='margin-left:'+(+r.ml)+'px'+I;if(has('mr'))d+='margin-right:'+(+r.mr)+'px'+I;
  if(has('w'))d+='width:'+(+r.w)+'px'+I+'max-width:min('+(+r.w)+'px,96vw)'+I;
  if(+r.mh>0)d+='min-height:'+(+r.mh)+'px'+I;
  if(has('sc')&&+r.sc!=100)d+='scale:'+(+r.sc/100)+I;if(+r.rot)d+='rotate:'+(+r.rot)+'deg'+I;
@@ -2209,7 +2209,7 @@ function boxBody(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
   h+=sec('bsh','Drop shadow',sl('sy')+sl('sx')+sl('sb')+sl('ss')+col('sc2','Shadow color','#000000')+sl('sa')
    +'<div class="dvtgs">'+tog('si','Inner shadow','Draw the shadow inside the box')+tog('nsh','No shadow','Remove the skin shadow completely')+'</div><p class="dvd">Changing any shadow setting replaces the skin’s own shadow. Use a large Depth with 0 softness for a solid 3D slab.</p>');
   h+=sec('bfr','Outer frame',sl('ow')+col('oc','Frame color','#000000')+sl('oo')+'<p class="dvd">A second outline around the border. A negative gap draws it inside the box.</p>');
-  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
+  h+=sec('bsz','Size &amp; position',sl('mt')+sl('mb')+sl('ml')+sl('mr')+sl('pad')+(R.pop?sl('w')+sl('mh'):'')+sl('sc')+sl('rot')+sl('op'));
   h+=sec('bxt','Skin extras','<div class="dvtgs">'+tog('nd','Hide skin decorations','Hide the extra frames, scanlines and ornaments some skins draw on this box')+'</div>');
  }
  h+='<p><button onclick="boxReset()">↺ Reset '+R.n.toLowerCase()+'</button> <button onclick="boxResetAll()">↺ Reset all panels &amp; pop-ups</button></p>'
@@ -2229,7 +2229,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (i)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='4 Dec 2026 (j)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
