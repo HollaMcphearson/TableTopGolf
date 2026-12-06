@@ -2254,7 +2254,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='6 Dec 2026 h';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='6 Dec 2026 i';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -3145,6 +3145,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const VIS={Tropical:{k:'crab',v:24,z:.55},Fairway:{k:'deer',v:30,z:.55},Coyote:{k:'weed',v:52,z:.55},Grizzly:{k:'bear',v:24,z:.682}};   // animal sizes (+10% on 6 Dec)
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),band=(u,a,b,r=.08)=>ease((u-a)/r)*(1-ease((u-b)/r));
 function visDraw(f,c,z){if(c.fly)return flyDraw(f,c,z);if(c.k=='crab'&&c.wet)return;const p=c.dist/c.z,idle=c.state=='idle',u=idle?c.it/c.idur:0,T=c.it;f.save();f.translate(c.x,c.y);f.scale(z,z);
+ const wd=(c.k=='deer'||c.k=='bear')?(c.wd||0):0,wl=-wd*(c.k=='deer'?18:15);   // wading: everything below the waterline (chest height when fully in) is hidden
+ if(wd>.02){f.save();f.beginPath();f.rect(-90,-160,180,160+wl);f.clip()}
  const sh=(rx,ry,a)=>{f.fillStyle='rgba(10,30,20,'+a+')';f.beginPath();f.ellipse(0,0,rx,ry,0,0,7);f.fill()};
  if(c.k=='crab'){const ph=p/7;sh(15,3.4,.28);f.translate(0,-9+(idle?0:Math.abs(Math.sin(ph*2))*-.8));
   const up=idle?band(u,.1,.85,.12):0,snap=idle?Math.abs(Math.sin(T*7)):0,look=idle?Math.sin(T*2.2)*1.1:c.dir*.6;
@@ -3197,6 +3199,9 @@ function visDraw(f,c,z){if(c.fly)return flyDraw(f,c,z);if(c.k=='crab'&&c.wet)ret
   f.fillStyle='rgba(176,138,82,.55)';f.beginPath();f.arc(0,0,r*.95,0,7);f.fill();
   f.lineCap='round';for(const [a,b,cx,cy,d,e,k] of c.curves){f.strokeStyle=k<.5?'#c9a46a':'#7a5c30';f.lineWidth=k<.5?2.2:1.7;f.beginPath();f.moveTo(a,b);f.quadraticCurveTo(cx,cy,d,e);f.stroke()}
   f.strokeStyle='#8f6e3c';f.lineWidth=2;f.beginPath();f.arc(0,0,r*.92,0,7);f.stroke()}
+ if(wd>.02){f.restore();const L=c.k=='deer'?16:22,a=.6*wd,ph=performance.now()/1000;f.lineWidth=1.2;
+  f.fillStyle='rgba(255,255,255,'+(.18*wd)+')';f.strokeStyle='rgba(255,255,255,'+a+')';f.beginPath();f.ellipse(0,wl,L,2.6,0,0,7);f.fill();f.stroke();
+  for(let j=0;j<2;j++){const q=(ph*1.4+j*.5)%1;f.strokeStyle='rgba(255,255,255,'+(a*(1-q))+')';f.beginPath();f.ellipse(-c.dir*L*(.35+q*.9),wl,L*(.45+q*.55),2+q*2.2,0,0,7);f.stroke()}}
  f.restore()}
 
 const FLY={gull:{v:62,alt:[9,20],box:[90,70]},geese:{v:52,alt:[10,22],box:[110,90]},hawk:{v:40,alt:[12,26],box:[110,90]},
@@ -3247,6 +3252,23 @@ function vzPick(want){const w=want||(()=>{const r=Math.random();return r<.5?'ani
   const m=30,stop=Math.random()<.6?G.RW*rnd(.28,.72):null;
   VZ.cr={...V,v:V.v*POS,dir,x:dir>0?-m:G.RW+m,y:best.y,dist:0,seed:Math.random()*1e4,curves:null,state:'walk',stopX:stop,it:0,idur:rnd(5,9)}}
  else{const F=FLY[w],ang=rnd(-.12,.12);VZ.cr={k:w,fly:1,...F,v:F.v*POS,dir,x:dir>0?-60:G.RW+60,y:G.RH*rnd(.18,.82),vy:F.v*POS*Math.sin(ang),t:0,trail:[],seed:Math.random()*1e4,z:1}}}
+/* tree and water masks, read from the hole artwork's own pixels: tree colors per course, water = clearly blue */
+const TCOL=[[[25,155,0],[139,126,37]],[[61,127,36]],[[50,79,0],[103,103,22]],[[26,129,7],[25,156,0]]],VM={key:null};
+function vzMask(){const G=S.vzG;if(!G)return null;const t=G.t,im=holeArt(t);if(!im||!im.complete||!im.naturalWidth)return null;const key=im.src;if(VM.key===key)return VM;
+ VM.key=key;VM.tree=null;VM.wat=null;const ci=Math.max(0,COURSES.findIndex(c=>c.T.includes(t))),cols=TCOL[ci]||[];
+ const w=Math.min(im.naturalWidth,1984),h=Math.round(im.naturalHeight*w/im.naturalWidth),tc=document.createElement('canvas');tc.width=w;tc.height=h;
+ const x=tc.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(im,0,0,w,h);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return VM}
+ const a=d.data,ww=w>>2,wh=h>>2,cnt=new Uint8Array(ww*wh);
+ for(let i=0,p=0;i<a.length;i+=4,p++){const r=a[i],g=a[i+1],b=a[i+2];let tr=0;for(const q of cols)if(Math.abs(r-q[0])+Math.abs(g-q[1])+Math.abs(b-q[2])<=12){tr=1;break}
+  if(b>150&&b>r+80&&b>g+40){const px=p%w,py=(p/w)|0;if(px>>2<ww&&py>>2<wh)cnt[(py>>2)*ww+(px>>2)]++}a[i+3]=tr?255:0}
+ {const n=w*h,R=12,L=new Uint8Array(n),Rt=new Uint8Array(n),U=new Uint8Array(n),D=new Uint8Array(n),T=i=>a[i*4+3]>0;   // fill small holes inside tree shapes (hollow bushes)
+  for(let y=0;y<h;y++){let l=99,r=99;for(let x=0;x<w;x++){const i=y*w+x;l=T(i)?0:Math.min(99,l+1);L[i]=l}for(let x=w-1;x>=0;x--){const i=y*w+x;r=T(i)?0:Math.min(99,r+1);Rt[i]=r}}
+  for(let x=0;x<w;x++){let u=99,dd=99;for(let y=0;y<h;y++){const i=y*w+x;u=T(i)?0:Math.min(99,u+1);U[i]=u}for(let y=h-1;y>=0;y--){const i=y*w+x;dd=T(i)?0:Math.min(99,dd+1);D[i]=dd}}
+  for(let i=0;i<n;i++)if(L[i]&&L[i]<=R&&Rt[i]<=R&&U[i]<=R&&D[i]<=R)a[i*4+3]=255}
+ x.putImageData(d,0,0);const wat=new Uint8Array(ww*wh);for(let q=0;q<wat.length;q++)wat[q]=cnt[q]>=8?1:0;Object.assign(VM,{tree:tc,wat,ww,wh});return VM}
+function vzWet(cx,cy){const M=vzMask(),G=S.vzG;if(!M||!M.wat)return vzSq(cx,cy)=='W';const A=G.A,ax=cx/G.k+G.ul,ay=cy/G.k+G.vt,ix=Math.floor((ax-A.cl)/A.w*M.ww),iy=Math.floor((ay-A.ct)/A.h*M.wh);
+ return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh&&!!M.wat[iy*M.ww+ix]}
+let VSC=null;
 function vzStep(dt){const c=VZ.cr,G=S.vzG;
  if(!c){VZ.next-=dt;if(VZ.next<=0){vzPick(VZ.want);VZ.want=null;VZ.next=rnd(25,45)}return}
  if(c.fly){c.t+=dt;const wob=c.k=='hawk'?Math.sin(c.t*.6)*14*POS:0;c.x+=c.dir*c.v*dt;c.y+=(c.vy+wob)*dt;
@@ -3254,7 +3276,8 @@ function vzStep(dt){const c=VZ.cr,G=S.vzG;
   const m=c.k=='banner'?160:c.k=='jet'?130:70;if((c.dir>0&&c.x>G.RW+m)||(c.dir<0&&c.x<-m))VZ.cr=null;return}
  if(c.state=='idle'){c.it+=dt;if(c.it>=c.idur){c.state='walk';c.stopX=null}return}
  const sp=c.v*(c.k=='weed'?(.8+.4*Math.sin(c.dist*.04)):1)*(c.k=='weed'&&c.it>0?Math.min(1,.3+c.it*.2):1);
- c.x+=c.dir*sp*dt;c.dist+=sp*dt/POS;
+ const wade=c.k=='deer'||c.k=='bear';if(wade){const w=vzWet(c.x,c.y-1);c.wet=w;c.wd=(c.wd||0)+((w?1:0)-(c.wd||0))*Math.min(1,dt*4)}
+ const sw=wade&&c.wet?.6:1;c.x+=c.dir*sp*sw*dt;c.dist+=sp*sw*dt/POS;
  if(c.k=='crab'){const wet=vzSq(c.x,c.y-1)=='W';if(c.wet!==undefined&&wet!==c.wet)VZ.rings.push({x:c.x,y:c.y-1,t:0});c.wet=wet}
  if(c.stopX!=null&&!c.wet&&(c.dir>0?c.x>=c.stopX:c.x<=c.stopX)){c.state='idle';c.it=0}
  if((c.dir>0&&c.x>G.RW+40)||(c.dir<0&&c.x<-40))VZ.cr=null}
@@ -3272,7 +3295,12 @@ function vzFrame(now){requestAnimationFrame(vzFrame);if(now-VZ.last<33)return;co
  f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);if(!VZ.cr&&!VZ.rings.length)return;
  f.setTransform(G.sc2,0,0,G.sc2,0,0);f.save();f.beginPath();f.rect(G.ox,G.oy,G.RW,G.RH);f.clip();f.translate(G.ox,G.oy);
  VZ.rings=VZ.rings.filter(r=>{r.t+=dt;if(r.t>1)return false;f.strokeStyle='rgba(255,255,255,'+(.6*(1-r.t))+')';f.lineWidth=1;f.beginPath();f.ellipse(r.x,r.y,2+r.t*9,(2+r.t*9)*.55,0,0,7);f.stroke();return true});
- const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ);else visDraw(f,c,c.z*SZ)}f.restore()}
+ const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ);else{const M=vzMask();
+  if(M&&M.tree){if(!VSC)VSC=document.createElement('canvas');if(VSC.width!=o.width)VSC.width=o.width;if(VSC.height!=o.height)VSC.height=o.height;const s2=VSC.getContext('2d'),A=G.A;
+   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);s2.setTransform(G.sc2,0,0,G.sc2,G.sc2*G.ox,G.sc2*G.oy);visDraw(s2,c,c.z*SZ);
+   s2.globalCompositeOperation='destination-out';s2.imageSmoothingEnabled=true;s2.drawImage(M.tree,(A.cl-G.ul)*G.k,(A.ct-G.vt)*G.k,A.w*G.k,A.h*G.k);s2.globalCompositeOperation='source-over';   // trees cover the visitor
+   f.save();f.setTransform(1,0,0,1,0,0);f.drawImage(VSC,0,0);f.restore()}
+  else visDraw(f,c,c.z*SZ)}}f.restore()}
 requestAnimationFrame(vzFrame);
 window.vzSend=k=>{VZ.cr=null;VZ.want=k||null;VZ.next=0};     // for testing from the console: vzSend('banner')
 }
