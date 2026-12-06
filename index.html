@@ -500,6 +500,7 @@ body.dvpick #app *:not(#set *),body.dvpick #dvprev *{cursor:crosshair!important}
 .ckp .ckx{width:100%}
 button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 @keyframes ckpulse{50%{filter:brightness(1.18);transform:scale(1.04)}}
+#app .swb .clubs.ckjump button:not(:disabled) .chd{animation:ckjump .55s cubic-bezier(.3,.7,.4,1) calc(var(--ji,0)*70ms) 2 both}@keyframes ckjump{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-6deg)}60%{transform:translateY(0)}75%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){#app .swb .clubs.ckjump button:not(:disabled) .chd{animation:none}#app .swb .clubs.ckjump button:not(:disabled){outline:3px solid var(--act)}}
 #app .sust button{animation:ckpulse 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#app .sust button{animation:none}}
 @media (prefers-reduced-motion:reduce){button.selclub{animation:none}}
 .dvmode .seg button{flex:1}
@@ -2255,7 +2256,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='6 Dec 2026 d';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='6 Dec 2026 e';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2438,6 +2439,7 @@ function clubPop(){if(S.ph!='play'||DX.busy)return;const p=S.P[S.cur],tee=onTee(
  const d=document.createElement('div');d.className='ov';d.id='ckp';
  d.innerHTML=clubHTML();
  d.onclick=e=>{if(e.target===d)d.remove()};$('#app').appendChild(d);const f=d.querySelector('.bagtag.on')||d.querySelector('.bagtag:not(:disabled)');if(f)f.focus({preventScroll:true})}
+function clubJump(){const w=document.querySelector('#app .swb .clubs');if(!w)return;w.classList.remove('ckjump');void w.offsetWidth;[...w.querySelectorAll('button:not(:disabled)')].forEach((b,i)=>b.style.setProperty('--ji',i));w.classList.add('ckjump');clearTimeout(clubJump.t);clubJump.t=setTimeout(()=>w.classList.remove('ckjump'),1600)}
 function pickClub(i){if(i==0&&!onTee(S.P[S.cur]))return;if(i==5&&puttOff(S.P[S.cur]))return;S.club=i;S.aim=Math.max(-C[i][1],Math.min(C[i][1],S.aim));aimSnap();S.pk=1;render()}
 
 /* ============ CLUB ART ============
@@ -2578,7 +2580,7 @@ function landFx(L){try{
  const sc=S.mg.sc,hl=hole(),[bx,by]=t=='cup'?hl:L.b,x=cv.offsetLeft+S.mX(bx)*sc,y=cv.offsetTop+S.mY(by)*sc,sq=Math.max(24,24*sc*1.35);
  const host=cv.parentElement,el=document.createElement('div');el.className='lfx lfx-'+t;el.style.cssText='left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;--s:'+sq.toFixed(1)+'px';
  const v=LFX[t];el.innerHTML=v[Math.floor(Math.random()*v.length)]();host.appendChild(el);setTimeout(()=>el.remove(),1800)}catch(e){}}
-const swing_ck=swing;swing=function(){if(S.ph=='play'&&!S.pk){clubPop();return}return swing_ck.apply(this,arguments)};
+const swing_ck=swing;swing=function(){if(S.ph=='play'&&!S.pk){clubJump();return}return swing_ck.apply(this,arguments)};
 const render_ck=render;render=function(){render_ck.apply(this,arguments);if(S.ph!='play'||!S.P[S.cur])return;
  const p=S.P[S.cur],key=S.h+'|'+S.cur+'|'+p.st+'|'+p.x+','+p.y+'|'+p.path.length;if(S.pkKey!==key){S.pkKey=key;S.pk=0}
  document.querySelectorAll('#app .clubs button').forEach(b=>{const o=b.getAttribute('onclick');if(o&&!o.startsWith('S.pk=1;'))b.setAttribute('onclick','S.pk=1;'+o);if(!S.pk)b.classList.remove('on')});
@@ -2728,7 +2730,7 @@ const RB=[
 <li><b>Pick a course</b> and press <b>Start Round</b>.</li>
 <li><b>Read the Welcome card.</b> It shows the tee box and wind rolls, par, length, distance to the pin and which way to aim. Press OK.</li>
 <li><b>Read your turn card:</b> your lie, the wind, your distance to the hole and how many squares up, down, left or right it is. Press OK.</li>
-<li><b>Press SELECT CLUB.</b> Off the tee, take the <b>Driver</b> for the longest shot, or press Use suggested.</li>
+<li><b>Pick a club</b> from the club heads in the swing box (they jump if you press SELECT CLUB first). Off the tee, take the <b>Driver</b> for the longest shot.</li>
 <li><b>Set your aim</b> with − and + (or the slider), or press <b>Auto-aim</b> to point at the hole.</li>
 <li><b>Tokens (optional):</b> tap a lit token to use it on this shot. Only one token per swing.</li>
 <li><b>Press SWING!</b> A result card shows the roll and where the ball landed. Hate it? Press <b>Use mulligan</b> if you have one.</li>
@@ -2836,7 +2838,7 @@ const RB=[
 </ul>
 <h3>Cheat sheet</h3>
 <ul>
-<li>Select Club → Aim → tokens → SWING.</li>
+<li>Pick a club → Aim → tokens → SWING.</li>
 <li>Honors tee off first, then farthest from the hole.</li>
 <li>Distance toward the hole, then sideways by aim + curve + wind.</li>
 <li>Rough −1, sand −2, putter 1 worse off the green.</li>
