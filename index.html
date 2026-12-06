@@ -1252,7 +1252,7 @@ function render(){const a=$('#app');
  let s='<div class="p row"><span class="big">HOLE '+(S.h+1)+'</span><span>PAR '+h[0]+'</span><span>'+h[1]+' YDS</span><span>WIND '+h[2]+' '+h[3]+'</span></div>'+sb();
  if(S.ph=='holedone'){s+='<div class="p"><div class="big">Hole complete ✔</div>'+(GS.pop.hole||S.h==H.length-1?'':'<p><button class="on" onclick="next()">Next hole ▶</button></p>')+'</div>'}
  else{const lie=onTee(p)?'T':terr(S.h,p.x,p.y),ax=axisX(p);
-  s+='<div class="p"><div class="big who">'+avi(p)+''+p.nm+'&ensp;—&ensp;Stroke '+(p.st+1)+'</div><div>Ball at ('+p.x+', '+p.y+') · '+LN[lie]+lieTag(lie)+' · '+sq(dist(p))+' to the hole (about '+dist(p)*20+' yds)</div><div class="row">Club: '+C.map((c,i)=>'<button class="'+(S.club==i?'on':'')+'"'+(i==5&&puttOff(p)?' disabled title="Every putting line from here crosses sand"':'')+' onclick="S.club='+i+';S.aim=Math.max(-C[S.club][1],Math.min(C[S.club][1],S.aim));aimSnap();render()">'+c[0]+'<br>D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:'')+'</button>').join('')+'</div>'
+  s+='<div class="p"><div class="big who">'+avi(p)+''+p.nm+'&ensp;—&ensp;Stroke '+(p.st+1)+'</div><div>Ball at ('+p.x+', '+p.y+') · '+LN[lie]+lieTag(lie)+' · '+sq(dist(p))+' to the hole (about '+dist(p)*20+' yds)</div><div class="row">Club: '+C.map((c,i)=>'<button class="'+(S.club==i&&S.pk!==0?'on':'')+'"'+(i==5&&puttOff(p)?' disabled title="Every putting line from here crosses sand"':'')+' onclick="S.club='+i+';S.aim=Math.max(-C[S.club][1],Math.min(C[S.club][1],S.aim));aimSnap();render()">'+c[0]+'<br>D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:'')+'</button>').join('')+'</div>'
   +'<div class="row">Aim ('+(ax?'up / down':'left / right')+'): <input type="range" min="-'+C[S.club][1]+'" max="'+C[S.club][1]+'" value="'+S.aim+'" oninput="S.aim=+this.value;const v=this.parentElement.querySelector(\'.aimv\');if(v)v.textContent=this.value" onchange="aimSnap();render()"><button onclick="aimStep(-1)">−</button><b class="aimv">'+S.aim+'</b><button onclick="aimStep(1)">+</button><button onclick="auto()">Auto-aim</button>'+cadBtn(p)+'</div>'+cadUI(p)+(S.club==5&&puttAims(p).length<2*C[5][1]+1?'<div class="row sandnote">⛱️ The putter can\'t aim through sand. Aims that would cross a bunker are skipped.</div>':'')
   +'<div class="row">Tokens: '+TK.map((t,i)=>'<button title="'+t[1]+'" class="'+(S.tok[i]?'on':'')+'" '+(p.tk[i]&&i?'':'disabled')+' onclick="tokTog('+i+')">'+t[0]+'</button>').join('')+'<button '+(p.tk[0]&&p.undo?'':'disabled')+' onclick="mull()">♻️ Reshoot last</button></div>'
   +'<p><button class="on big" onclick="swing()">🏌️ SWING!</button></p></div>'}
@@ -2254,7 +2254,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='6 Dec 2026 f';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='6 Dec 2026 g';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2579,7 +2579,7 @@ function landFx(L){try{
  const host=cv.parentElement,el=document.createElement('div');el.className='lfx lfx-'+t;el.style.cssText='left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;--s:'+sq.toFixed(1)+'px';
  const v=LFX[t];el.innerHTML=v[Math.floor(Math.random()*v.length)]();host.appendChild(el);setTimeout(()=>el.remove(),1800)}catch(e){}}
 const swing_ck=swing;swing=function(){if(S.ph=='play'&&!S.pk){clubJump();return}return swing_ck.apply(this,arguments)};
-const render_ck=render;render=function(){render_ck.apply(this,arguments);if(S.ph!='play'||!S.P[S.cur])return;
+const render_ck=render;render=function(){if(S.ph=='play'&&S.P[S.cur]){const p=S.P[S.cur],key=S.h+'|'+S.cur+'|'+p.st+'|'+p.x+','+p.y+'|'+p.path.length;if(S.pkKey!==key){S.pkKey=key;S.pk=0}}render_ck.apply(this,arguments);if(S.ph!='play'||!S.P[S.cur])return;
  const p=S.P[S.cur],key=S.h+'|'+S.cur+'|'+p.st+'|'+p.x+','+p.y+'|'+p.path.length;if(S.pkKey!==key){S.pkKey=key;S.pk=0}
  document.querySelectorAll('#app .clubs button').forEach(b=>{const o=b.getAttribute('onclick');if(o&&!o.startsWith('S.pk=1;'))b.setAttribute('onclick','S.pk=1;'+o);if(!S.pk)b.classList.remove('on')});
  const sw=document.querySelector('#app button[onclick="swing()"]');if(sw&&!S.pk){sw.textContent='👇 SELECT CLUB';sw.classList.add('selclub')}else if(sw&&S.pk&&S.ph=='play')sw.classList.add('rdy')};
