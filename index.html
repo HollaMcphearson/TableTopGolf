@@ -2099,7 +2099,7 @@ const PARTDEF=[
  ['map',[['cv','Course map picture','canvas'],['roll','Shot recap line (above the map)','>.mproll',{allup:1}],['ball','Ball position line','>.mpball',{allup:1}]]],
  ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','>b:nth-of-type(2)'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind']]],
  ['player',[['name','Name header','>.big'],['av','Avatar','>.big .avi'],['tokrow','Token strip','>.mg'],['tok','Tokens','.mg .ic'],['toklit','Available tokens','.mg .ic.lit'],['tblw','Shot table area','>.w'],['tbl','Shot table','table.sh'],['th','Table header cells','table.sh th'],['td','Table cells','table.sh td'],['pen','Penalty rows','table.sh tr.pn td']]],
- ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['cur','Current hole column','.cur']]],
+ ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['pnm','Player names','tr:where(:has(.avi))>td:first-child'],['psc','Player scores','tr:where(:has(.avi))>td:where(:not(:first-child))'],['cur','Current hole column','.cur']]],
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
  ['popall',[['btn','All pop-up buttons','button'],['main','Main pop-up buttons','button.on'],['tbl','All pop-up tables','table'],['av','All pop-up avatars','.avi'],['txt','All pop-up paragraphs','p']]],
  ['res',[['hh','Header bar','.hh'],['title','Player line','>.big'],['av','Avatar','.avi'],['rh','Result headline','.rh'],['rm','Encouraging message','.rm'],['rl','Details grid','.rl'],['row','Detail panels','.rl>div'],['ck','Detail labels','.ck'],['val','Detail values','.rl>div>b'],['rbt','Button row','.rbt'],['mub','Mulligan button','.mub'],['cont','Continue button','.rbt>button.on']]],
@@ -2253,7 +2253,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='4 Dec 2026 (z3)';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='6 Dec 2026';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
