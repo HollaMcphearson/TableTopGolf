@@ -1882,7 +1882,7 @@ function dvHeader(){const isBox=DMODE=='box',own=isBox?boxOwn(BROLE):'',B=DEV.bo
  const opts=og('Panels',k=>!POPK.includes(k)&&k!='btn'&&k!='settings')+og('Pop-ups',k=>POPK.includes(k))+og('Other',k=>k=='btn'||k=='settings')+tg;
  const ks=isBox?kids(own):[],partSel=ks.length?'<div class="dvtop dvpart"><label for="bxpart" class="dvl">Part</label><select id="bxpart" onchange="boxPick(this.value)"><option value="'+own+'"'+(BROLE==own?' selected':'')+'>Whole '+BOXR[own].n.toLowerCase()+(B[own]?'  •':'')+'</option>'+ks.map(k=>'<option value="'+k+'"'+(BROLE==k?' selected':'')+'>'+BOXR[k].n+(B[k]?'  •':'')+'</option>').join('')+'</select><span class="dvd">'+ks.length+' parts · or tap the preview</span></div>':'';
  const pvr=isBox&&boxPanelMode()?'<div class="dvtop dvpvb"><span class="dvl">Preview panel</span><button class="'+(BPV?'on':'')+'" aria-pressed="'+!!BPV+'" onclick="BPV=BPV?0:1;openSet()">'+(BPV?'👁 Showing: '+BOXR[own].n:'Show preview')+'</button></div>'
-  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
+  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
  const D=isBox?BOXR[BROLE].d:DEVR[DROLE].d;
  const hasD=k=>k==SK.s?Object.keys(DEV).length>0:!!(DEVS[k]&&Object.keys(DEVS[k]).length);
  const skr='<div class="dvtop dvskin"><span class="dvl">Skin</span><span class="seg">'+Object.keys(SKINS).map(k=>'<button class="'+(SK.s==k?'on':'')+'" aria-pressed="'+(SK.s==k)+'" onclick="setSkin(\''+k+'\')">'+SKINS[k].n+(hasD(k)?' •':'')+'</button>').join('')+'</span></div><p class="dvd">Each skin keeps its own design. You are editing the <b>'+SKINS[SK.s].n+'</b> skin; the other skins are not changed. • = has design changes.</p>';
@@ -2061,7 +2061,6 @@ const BOXR={
  hole:{n:'Hole welcome & complete',sel:['.ov .p.hp:not(.fp):not(.ckp):not(.avp)'],pop:1,pv:'intro'},
  golfer:{n:'Choose your golfer pop-up',sel:['.ov .p.avp'],pop:1,pv:'golfer',d:'The golfer picker that opens when you tap an avatar on the tee-up screen'},
  final:{n:'Round complete pop-up',sel:['.ov .p.fp'],pop:1},
- club:{n:'Club picker pop-up',sel:['.ov .p.ckp'],pop:1},
  hdr:{n:'Pop-up header bars',sel:['.ov .hh'],d:'The colored title strip at the top of pop-ups'},
  btn:{n:'Buttons',sel:[':is(#app,#top,#dvprev) button:not([onclick="swing()"])'],pp:'#top',d:'All buttons except SWING'},
  swingb:{n:'SWING / SELECT CLUB button',sel:[':is(#app,#dvprev) button[onclick="swing()"]'],pp:'#app .p.swb',part:1,ps:'button[onclick="swing()"]'},
@@ -2110,15 +2109,14 @@ const PARTDEF=[
  ['hole',[['hh','Header bar','.hh'],['hg','Stats grid','.hg'],['hgc','Stat boxes','.hg>div'],['hgl','Stat labels','.hg span'],['hgv','Stat values','.hg b'],['p','Message line','>p'],
   ['tbl','Results table (hole complete)','.hs',{pv:'hole'}],['th','Results header cells','.hs th',{pv:'hole'}],['td','Results cells','.hs td',{pv:'hole'}],['ok','OK button','>button']]],
  ['final',[['hh','Header bar','.hh'],['tro','Trophy','.tro'],['hg','Stats grid','.hg'],['hgc','Stat boxes','.hg>div'],['hgl','Stat labels','.hg span'],['hgv','Stat values','.hg b'],
-  ['tbl','Final scorecard','.fc'],['td','Scorecard cells','.fc td'],['row','Other player rows','.fc tr:not(.par):not(.win) td'],['th','Scorecard headers','.fc th'],['par','Par row','.fc tr.par td'],['win','Winner rows','.fc tr.win td'],['btns','Buttons','>button'],['next','See results button','>button.on']]],
- ['club',[['hh','Header bar','.hh'],['who','Player line','.ckw'],['hint','Hint line','.ckh'],['bag','Golf bag scene','.bagwrap'],['tags','Club name tags','.bagtag'],['tagon','Suggested club tag','.bagtag.on'],['tagoff','Unavailable club tag','.bagtag:disabled'],['ckn','Club names','.bagn'],['ckd','Dice text','.bagd'],['ft','Button row','.ckft'],['cancel','Cancel button','.ckx'],['use','Use suggested button','.ckuse']]]];
+  ['tbl','Final scorecard','.fc'],['td','Scorecard cells','.fc td'],['row','Other player rows','.fc tr:not(.par):not(.win) td'],['th','Scorecard headers','.fc th'],['par','Par row','.fc tr.par td'],['win','Winner rows','.fc tr.win td'],['btns','Buttons','>button'],['next','See results button','>button.on']]]];
 PARTDEF.forEach(([o,list])=>list.forEach(([k,n,ps,x])=>{BOXR[o+'_'+k]=Object.assign({n,own:o,ps,sel:BOXR[o].sel.map(q=>q+' '+ps)},x||{})}));
 /* the open ball-color list lives outside the tee-up panel, so it gets its own parts */
 BOXR.setup_clm={n:'Ball color list (open menu)',own:'setup',ps:'#clm',sel:['body #clm']};BOXR.setup_clmo={n:'Ball color list options',own:'setup',ps:'#clm button',sel:['body #clm button']};BOXR.setup_clmt={n:'Ball color list names',own:'setup',ps:'#clm .clt',sel:['body #clm .clt']};
 Object.keys(BOXR).forEach(k=>{if(BOXR[k].part)BOXR[k].own='swing'});BOXR.hdr.own='popall';BOXR.hdr.n='Header bars';
-Object.assign(BOXR.res,{pv:'res'});BOXR.turn.pv='turn';BOXR.hole.pv='intro';BOXR.final.pv='final';BOXR.club.pv='club';BOXR.golfer.pv='golfer';
+Object.assign(BOXR.res,{pv:'res'});BOXR.turn.pv='turn';BOXR.hole.pv='intro';BOXR.final.pv='final';BOXR.golfer.pv='golfer';
 BOXR.ach={n:'Achievement banner',sel:['#achT .at','#dvprev .dvpanel .at'],pp:'ach',d:'The banner that slides in when someone unlocks an achievement'};[['t1','Banner title','.at1'],['av','Player avatar','.atav'],['pn','Player name','.atn'],['row','Icon and text row','>.at2'],['ico','Icon','.ati'],['nm','Achievement name','.at2 b'],['sub','Description line','.at2 small'],['rew','Reward line','>.at3']].forEach(([k,n,ps])=>{BOXR['ach_'+k]={n,own:'ach',ps,sel:BOXR.ach.sel.map(q=>q+' '+ps)}});
-const POPK=['back','popall','res','turn','hole','final','club'];
+const POPK=['back','popall','res','turn','hole','final'];
 const boxOwn=k=>(BOXR[k]&&BOXR[k].own)||k,boxIsPop=k=>POPK.includes(boxOwn(k));
 const boxPanelMode=()=>{const o=BOXR[boxOwn(BROLE)];return !!(o&&o.pp&&!boxIsPop(BROLE))};
 const BP={ba:{lab:'Opacity',min:0,max:100,step:5,u:'%'},gd:{lab:'Gradient direction',min:0,max:360,step:15,u:'°'},
@@ -2223,7 +2221,7 @@ function boxBody(){const R=BOXR[BROLE],r=(DEV.box||{})[BROLE]||{},has=k=>r[k]!=n
  const ks=kids(own),partSel=ks.length?'<div class="dvtop dvpart"><label for="bxpart" class="dvl">Part</label><select id="bxpart" onchange="boxPick(this.value)"><option value="'+own+'"'+(BROLE==own?' selected':'')+'>Whole '+BOXR[own].n.toLowerCase()+(B[own]?'  •':'')+'</option>'+ks.map(k=>'<option value="'+k+'"'+(BROLE==k?' selected':'')+'>'+BOXR[k].n+(B[k]?'  •':'')+'</option>').join('')+'</select><span class="dvd">'+ks.length+' parts · or tap the preview</span></div>':'';
  const isPanel=boxPanelMode();
  let h=modeBar()+(isPanel?'<div class="dvtop dvpvb"><span class="dvl">Preview panel</span><button class="'+(BPV?'on':'')+'" aria-pressed="'+!!BPV+'" onclick="BPV=BPV?0:1;openSet()">'+(BPV?'👁 Showing: '+BOXR[own].n:'Show preview')+'</button></div>'
-  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['club','Club picker'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>')
+  :'<div class="dvtop dvpvb"><span class="dvl">Preview pop-up</span>'+[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['golfer','Choose golfer']].map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>')
   +'<div class="dvtop"><select id="bxrole" aria-label="Panel or pop-up" onchange="boxPick(this.value)">'+opts+'</select><button id="dvpk" class="'+(DPICK?'on':'')+'" onclick="devPickMode(!DPICK)">'+(DPICK?'🎯 Click any panel… (Esc to cancel)':'🎯 Pick from page')+'</button></div>'+partSel
   +'<div class="dvtop"><button class="'+(DXHL?'on':'')+'" onclick="DXHL=!DXHL;devCSS();openSet()">👁 '+(DXHL?'Hide':'Show')+' where</button><button onclick="devUndo()" '+(DUNDO.length?'':'disabled')+' title="Ctrl/Cmd+Z">↶ Undo</button><button onclick="devRedo()" '+(DREDO.length?'':'disabled')+' title="Ctrl/Cmd+Shift+Z">↷ Redo</button></div>'
   +(R.d?'<p class="dvd">'+R.d+'</p>':'');
@@ -2256,7 +2254,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='6 Dec 2026 e';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='6 Dec 2026 f';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),o=TS.ov,P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
