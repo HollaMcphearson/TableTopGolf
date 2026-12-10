@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v11-lobby', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v12-steady', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -30,7 +30,8 @@
     host(code, onconn) {
       return loadPeer().then(() => new Promise((ok, no) => {
         const p = new Peer('ttgolf-' + code);
-        p.on('open', () => { p.on('connection', c => { const w = wrap(c); onconn(w) }); ok({ close: () => p.destroy() }) });
+        p.on('open', () => { p.on('connection', c => { const w = wrap(c); onconn(w) }); ok({ close: () => { p._closing = true; p.destroy() } }) });
+        p.on('disconnected', () => { const again = () => { if (p._closing || p.destroyed || !p.disconnected) return; try { p.reconnect() } catch (e) { } setTimeout(again, 5000) }; setTimeout(again, 1000) });   // lost the matchmaking server (phone slept, wifi blip): keep the room's name and reconnect
         p.on('error', e => no(e));
       }));
     },
@@ -73,6 +74,15 @@
     return w;
   }
   const RelayNet = {
+    async live(code) {   // true if another device is already hosting this room on the relay
+      await loadMqtt(); const P = 'ttgolf/v1/' + code, gid = 'chk' + Math.random().toString(36).slice(2, 8);
+      for (const url of BROKERS) {
+        let c; try { c = await mqttOpen(url, 4000) } catch (e) { continue }
+        const hit = await new Promise(ok => { const t = setTimeout(() => ok(false), 2500); c.on('message', (tp, pl) => { try { if (JSON.parse(pl.toString()).k == 'ack') { clearTimeout(t); ok(true) } } catch (e) { } }); c.subscribe(P + '/g/' + gid, { qos: 1 }, () => c.publish(P + '/h', JSON.stringify({ k: 'probe', g: gid }), { qos: 1 })) });
+        try { c.end(true) } catch (e) { } return hit;
+      }
+      return false;
+    },
     async host(code, onconn) {
       await loadMqtt(); const P = 'ttgolf/v1/' + code, conns = [], guests = {};
       const pubAll = (topic, o) => conns.forEach(c => { try { c.publish(topic, JSON.stringify(o), { qos: 1 }) } catch (e) { } });
@@ -82,7 +92,7 @@
           let o; try { o = JSON.parse(pl.toString()) } catch (e) { return } if (!o || !o.g) return;
           if (o.k == 'probe') { pubAll(P + '/g/' + o.g, { k: 'ack' }); return }
           let w = guests[o.g];
-          if (!w) { if (o.k == 'ping') { pubAll(P + '/g/' + o.g, { k: 'bye' }); return } if (o.k == 'bye') return; w = guests[o.g] = relayWrap(x => pubAll(P + '/g/' + o.g, x), () => { delete guests[o.g] }); onconn(w); }
+          if (!w) { if (o.k == 'ping' || o.k == 'bye') return; w = guests[o.g] = relayWrap(x => pubAll(P + '/g/' + o.g, x), () => { delete guests[o.g] }); onconn(w); }
           w._in(o);
         });
       }).catch(() => { })));
@@ -108,8 +118,11 @@
   /* host listens on both routes; a guest tries the direct route first and starts the relay route if it is slow */
   const BothNet = {
     async host(code, onconn) {
-      const [p, r] = await Promise.all([PeerNet.host(code, onconn).catch(e => ({ err: e })), RelayNet.host(code, onconn).catch(() => null)]);
-      if (p && p.err) { if (p.err.type == 'unavailable-id' || !r) { if (r) r.close(); throw p.err } return { close: () => r.close() } }
+      const p = await PeerNet.host(code, onconn).catch(e => ({ err: e }));
+      if (p && p.err && p.err.type == 'unavailable-id') throw p.err;   // the room's name is still taken: by a live host, or the last one for a minute after it closed
+      if (await RelayNet.live(code).catch(() => false)) { if (!p.err) p.close(); const e = new Error('Room ' + code + ' is already open on another device or tab.'); e.type = 'in-use'; throw e }
+      const r = await RelayNet.host(code, onconn).catch(() => null);
+      if (p.err) { if (!r) throw p.err; return { close: () => r.close() } }
       return { close: () => { try { p.close() } catch (e) { } if (r) r.close() } };
     },
     join(code) {
@@ -140,7 +153,8 @@
   /* ---------- UI ---------- */
   function css() {
     if ($q('#mpcss')) return; const st = document.createElement('style'); st.id = 'mpcss';
-    st.textContent = `.mpc small,.mpd small{opacity:.8}.mpc .mpcode{font:900 34px/1 ui-monospace,monospace;letter-spacing:6px;padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac,#e52521) 14%,transparent);display:inline-block;margin:4px 0}
+    st.textContent = `#mppill{position:fixed;right:10px;bottom:10px;z-index:60;font:700 13px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:0;background:rgba(20,30,40,.82);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#mppill.off{background:#b4462e}
+.mpc small,.mpd small{opacity:.8}.mpc .mpcode{font:900 34px/1 ui-monospace,monospace;letter-spacing:6px;padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac,#e52521) 14%,transparent);display:inline-block;margin:4px 0}
 .mpc .mpl{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.mpc .mpl span{padding:3px 10px;border-radius:999px;border:2px solid var(--ln,#333);font-weight:800}.mpc .mpl span.off{opacity:.45}
 .mpd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}.mpd .p{max-width:420px;width:100%;box-sizing:border-box;margin:0}.mpd input{width:100%;box-sizing:border-box;margin:3px 0 8px;font-size:18px}
 .mplk{margin:8px 0}.mplk .avg{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:230px;overflow:auto}.mplk .avg button.on{outline:3px solid var(--ac,#e52521)}.mplk .avg span{font-size:11px}.mpsw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mpsw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ln,#333);padding:0;margin:0}.mpsw button.on{outline:3px solid var(--ac,#e52521);outline-offset:2px}.mpsw button:disabled{opacity:.25}
@@ -184,7 +198,7 @@
     if (MP.role == 'guest') { guestLobby(); return; }
     const old = $q('#app .mpr'); if (old) old.remove();
     const sv = !MP.role && readJoin();
-    if (sv) { const r = $q('#app .rsm'); if (r) r.remove(); app.insertAdjacentHTML('afterbegin', '<div class="p mpr"><div class="big">📱 Game in progress</div><p>You were playing in room <b>' + esc(sv.code) + '</b> as <b>' + esc(sv.name) + '</b>.</p><button class="on" onclick="TTG_MP.rejoin()">Rejoin the game</button> <button onclick="TTG_MP.forget()">Forget it</button><div class="mpe" id="mprm"></div></div>') }
+    if (sv) { const r = $q('#app .rsm'); if (r) r.remove(); app.insertAdjacentHTML('afterbegin', '<div class="p mpr"><div class="big">📱 Game in progress</div><p>You were playing in room <b>' + esc(sv.code) + '</b> as <b>' + esc(sv.name) + '</b>.</p><button class="on" onclick="TTG_MP.rejoin()">Rejoin the game</button> <button onclick="TTG_MP.forget()">Forget it</button><div class="mpe" id="mprm"></div></div>'); if (!MP.autoTried) { MP.autoTried = true; setTimeout(() => { if (!MP.role) { const e = $q('#mprm'); if (e) e.textContent = 'Reconnecting to room ' + sv.code + '…'; MP.rejoin().then(x => { if (x && MP.role != 'guest' && !/no open seat|room is full/.test(x)) { MP.role = 'guest'; MP.code = sv.code; MP.myname = sv.name; MP.cid = sv.cid; autoRejoin() } }) } }, 500) } }   // rejoin by itself, and keep trying until the room is back
     else if (!MP.role) { const r = $q('#app .rsm'); let d = null; try { d = gameLoad() } catch (e) { } if (r && d && d.mp) { const p = r.querySelector('p'); if (p) p.insertAdjacentHTML('beforeend', '<br><small>Reopens room ' + esc(d.mp.code) + '. Friends reconnect on their own.</small>') } }
     let card = $q('#app .mpc'); if (card) card.remove();
     let h = '<div class="p mpc"><div class="big">📱 Play on separate devices</div>';
@@ -247,6 +261,7 @@
         if (MP.role == 'host') { setupCard(); applyLobby() } else setupCard();
       } else banner();
       if (MP.role == 'guest' && S.ph != 'setup') document.querySelectorAll('#app button').forEach(b => { if (/New Game|New Round|Return to Clubhouse/.test(b.textContent)) b.style.display = 'none' });
+      roomPill();
     } catch (e) { console.error(e) }
   };
   const gs0 = window.gameSave;
@@ -258,15 +273,26 @@
   };
   const gr0 = window.gameResume;
   window.gameResume = function () { let d = null; try { d = gameLoad() } catch (e) { } const r = gr0.apply(this, arguments); if (d && d.mp && !MP.role) restoreHost(d.mp); return r };
+  async function reopen(code) {   // (re)open the room under the same code, so everyone's devices find it again by themselves
+    MP.reopening = true;
+    try {
+      for (let i = 0; i < 80 && MP.role == 'host' && MP.code == code; i++) {
+        try { MP.srv = await MP.net.host(code, onConn); MP.info = 'Direct: ready · Relay: ' + (MP.relayUp ? MP.relayUp + ' of 3 servers connected' : 'not connected (this network blocks it)'); MP.hostMsg = 'Room ' + code + ' is open again. Friends reconnect on their own.'; banner(); roomPill(); setTimeout(() => { MP.hostMsg = ''; try { banner() } catch (e) { } }, 6000); return true }
+        catch (e) {
+          if (e && e.type == 'in-use') { MP.hostMsg = 'Room ' + code + ' is already open on another device or tab. Close it there, then tap the room button and Reopen room.'; try { banner() } catch (x) { } return false }
+          MP.hostMsg = 'Reopening room ' + code + '… (' + (i + 1) + ') your friends will reconnect on their own.'; try { banner() } catch (x) { }
+          await new Promise(r => setTimeout(r, 3000));
+        }
+      }
+      MP.hostMsg = 'Could not reopen room ' + code + '. Check your connection, then tap the room button and Reopen room.'; try { banner() } catch (e) { } return false;
+    } finally { MP.reopening = false }
+  }
+  MP.reopen = async function () { if (MP.role != 'host' || MP.reopening) return; closeDlg(); try { MP.srv && MP.srv.close() } catch (e) { } Object.values(MP.clients).forEach(c => { c.on = false; try { c.w && c.w.close() } catch (e) { } c.w = null }); MP.hostMsg = 'Reopening room ' + MP.code + '…'; banner(); await new Promise(r => setTimeout(r, 1500)); reopen(MP.code) };
   async function restoreHost(mp) {
     MP.code = mp.code; MP.role = 'host'; MP.owners = mp.owners || []; MP.took = mp.took || {}; MP.n = mp.n || 0; MP.clients = {}; MP.slots = []; MP.started = true; MP.seq = 0; MP.relayUp = 0;
     (mp.clients || []).forEach(c => { MP.clients[c.cid] = { cid: c.cid, name: c.name, on: false, w: null } });
     MP.hostMsg = 'Reopening room ' + mp.code + '… your friends will reconnect on their own.'; try { banner() } catch (e) { }
-    for (let i = 0; i < 25 && MP.role == 'host'; i++) {
-      try { MP.srv = await MP.net.host(mp.code, onConn); MP.info = 'Direct: ready · Relay: ' + (MP.relayUp ? MP.relayUp + ' of 3 servers connected' : 'not connected (this network blocks it)'); MP.hostMsg = 'Room ' + mp.code + ' is open again.'; banner(); setTimeout(() => { MP.hostMsg = ''; try { banner() } catch (e) { } }, 6000); return }
-      catch (e) { await new Promise(r => setTimeout(r, 2500)) }
-    }
-    MP.hostMsg = 'Could not reopen room ' + mp.code + '. Check your connection, then reload and resume again.'; try { banner() } catch (e) { }
+    await reopen(mp.code);
   }
 
   /* shot-result card: everyone sees it; only the player who just shot gets the buttons, and it closes for all when they choose */
@@ -284,6 +310,31 @@
     render();
   };
 
+  /* ---------- room button: always shows the room code, and opens the room panel ---------- */
+  function roomPill() {
+    let b = $q('#mppill'); if (!MP.role || !MP.code) { if (b) b.remove(); return }
+    if (!b) { b = document.createElement('button'); b.id = 'mppill'; b.type = 'button'; b.onclick = () => MP.room(); document.body.appendChild(b) }
+    const cl = Object.values(MP.clients), on = cl.filter(c => c.on).length;
+    b.className = MP.role == 'guest' && !MP.connected ? 'off' : '';
+    b.textContent = '📱 Room ' + MP.code + (MP.role == 'host' ? ' · ' + (on + 1) + '/' + (cl.length + 1) + ' online' : MP.connected ? '' : ' · reconnecting');
+  }
+  setInterval(() => { try { roomPill() } catch (e) { } }, 2000);
+  MP.room = function () {
+    css(); const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code;
+    if (MP.role == 'host') {
+      const cl = Object.values(MP.clients);
+      dlg('<div class="big">📱 Room</div><div class="mpcode">' + MP.code + '</div><p><small>' + esc(link) + '</small></p><p><button onclick="TTG_MP.copy()">Copy link</button></p>'
+        + '<div class="mpl"><span>📱 Host (you)</span>' + cl.map(c => '<span class="' + (c.on ? '' : 'off') + '">📱 ' + esc(c.name) + (c.on ? '' : ' · offline') + '</span>').join('') + '</div>'
+        + '<p><small>Friends who drop out reconnect by themselves. If someone\'s screen looks wrong, use Fix everyone\'s screen. If everyone is stuck, use Reopen room: it keeps the same code and everyone comes back on their own.</small></p>'
+        + '<p><button onclick="TTG_MP.fixAll()">Fix everyone\'s screen</button><button onclick="TTG_MP.reopen()">Reopen room</button></p><div class="mpe" id="mpe"></div><button onclick="TTG_MP.dlgClose()">Done</button><p><small>' + esc(MP.info) + ' · version ' + MP.ver + '</small></p>');
+    } else {
+      dlg('<div class="big">📱 Room</div><div class="mpcode">' + MP.code + '</div><p>' + (MP.connected ? 'Connected to the host as <b>' + esc(MP.myname || '') + '</b>.' : 'Not connected. Trying again by itself…') + '</p>'
+        + '<p><button onclick="TTG_MP.fixMe()">Fix my screen</button>' + (MP.connected ? '' : '<button class="on" onclick="TTG_MP.dlgClose();TTG_MP.rejoin()">Reconnect now</button>') + '</p><button onclick="TTG_MP.dlgClose()">Done</button><p><small>version ' + MP.ver + '</small></p>');
+    }
+  };
+  MP.fixAll = function () { if (MP.role != 'host' || !MP.started) return closeDlg(); Object.values(MP.clients).forEach(c => sendTo(c, { t: 'snap', snap: snapAll(), force: 1, n: MP.seq })); const e = $q('#mpe'); if (e) e.textContent = 'Sent the current game to everyone.'; setTimeout(closeDlg, 900) };
+  MP.fixMe = function () { closeDlg(); if (MP.role != 'guest') return; if (!MP.connected) { MP.rejoin(); return } if (!MP.started) return; MP.lastRs = 0; resync() };
+
   /* ---------- host ---------- */
   const randCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++)s += A[Math.floor(Math.random() * A.length)]; return s };
   function bcast(m, except) { Object.values(MP.clients).forEach(c => { if (c.on && c.w && c.cid != except) c.w.send(m) }) }
@@ -294,22 +345,24 @@
     try {
       for (let tries = 0; tries < 5; tries++) {
         const code = randCode();
-        try { MP.srv = await MP.net.host(code, onConn); MP.code = code; break } catch (e) { if (!(e && e.type == 'unavailable-id')) throw e }
+        try { MP.srv = await MP.net.host(code, onConn); MP.code = code; break } catch (e) { if (!(e && (e.type == 'unavailable-id' || e.type == 'in-use'))) throw e }
       }
       if (!MP.code) throw new Error('Could not open a room. Try again.');
       MP.info = 'Direct: ready · Relay: ' + (MP.relayUp ? MP.relayUp + ' of 3 servers connected' : 'not connected (this network blocks it)'); MP.role = 'host'; MP.owners = []; MP.clients = {}; MP.slots = []; MP.started = false; S.ph == 'setup' && render();
     } catch (e) { const el = $q('#mpe'); if (el) el.textContent = (e && e.message) || 'Could not open a room.'; }
   };
-  MP.close = function () { try { MP.srv && MP.srv.close() } catch (e) { } Object.values(MP.clients).forEach(c => { try { c.w.send({ t: 'bye', why: 'The host closed the room.' }); c.w.close() } catch (e) { } }); MP.role = null; MP.clients = {}; MP.slots = []; MP.owners = []; MP.started = false; MP.code = ''; document.documentElement.classList.remove('mpon', 'mpguest'); const a = $q('#app'); if (a) a.classList.remove('mpwait'); render(); };
+  MP.close = function () { try { MP.srv && MP.srv.close() } catch (e) { } Object.values(MP.clients).forEach(c => { try { c.w.send({ t: 'bye', why: 'The host closed the room.' }); c.w.close() } catch (e) { } }); MP.role = null; MP.clients = {}; MP.slots = []; MP.owners = []; MP.started = false; MP.code = ''; document.documentElement.classList.remove('mpon', 'mpguest'); const a = $q('#app'); if (a) a.classList.remove('mpwait'); render(); roomPill() };
   MP.copy = function () { const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code; try { navigator.clipboard.writeText(link); const el = $q('#mpe'); if (el) el.textContent = 'Link copied.' } catch (e) { } };
   function onConn(w) {
-    w.onmsg = m => { try { hostMsg(w, m) } catch (e) { console.error(e) } };
+    w.onmsg = m => { try { const c = w._cl; if (c && c.w === w) { c.seen = Date.now(); if (!c.on) { c.on = true; S.ph == 'setup' ? setupCard() : banner(); roomPill() } } hostMsg(w, m) } catch (e) { console.error(e) } };
     w.onclose = () => { const c = w._cl; if (!c || c.w !== w) return; c.on = false; if (!MP.started) { const k = MP.slots.indexOf(c.cid); if (k >= 0) MP.slots[k] = null; delete MP.clients[c.cid]; if (S.ph == 'setup') applyLobby() } bcastLobby(); S.ph == 'setup' ? setupCard() : banner() };
   }
   function hostMsg(w, m) {
     if (!m || typeof m != 'object') return;
     if (m.t == 'hello') return onHello(w, m);
-    const c = w._cl; if (!c) return;
+    const c = w._cl; if (!c || c.w !== w) return;   // an old connection that was replaced
+    if (m.t == 'hb') return;
+    if (m.t == 'oos') { MP.hostMsg = c.name + "'s screen was out of step, so it refreshed itself."; banner(); setTimeout(() => { MP.hostMsg = ''; try { banner() } catch (e) { } }, 6000); return }
     if (m.t == 'req') return onReq(c, m);
     if (m.t == 'look') return onLook(c, m);
     if (m.t == 'ready') { if (MP.started) return; c.ready = !!m.v; MP.warn = null; bcastLobby(); updHostCard(); return }
@@ -317,12 +370,14 @@
   }
   function onHello(w, m) {
     let name = clean(m.name) || 'Player', c = null;
-    if (m.cid && MP.clients[m.cid]) { c = MP.clients[m.cid]; c.w = w; c.on = true; if (MP.started) giveBack(c.cid) }
+    const bump = old => { if (old && old !== w) { try { old.send({ t: 'bye', dup: 1, why: 'You opened the game on another device or tab, so this one was disconnected.' }) } catch (e) { } setTimeout(() => { try { old.close() } catch (e) { } }, 300) } };   // only that one old screen is let go, never the room
+    if (m.cid && MP.clients[m.cid]) { c = MP.clients[m.cid]; bump(c.w); c.w = w; c.on = true; if (MP.started) giveBack(c.cid) }
     else if (MP.started) {
       const took = MP.took || {}, free = j => took[j] ? !(MP.clients[took[j]] && MP.clients[took[j]].on) : MP.owners[j] != 'host' && !(MP.clients[MP.owners[j]] && MP.clients[MP.owners[j]].on);
-      const i = S.P.findIndex((p, j) => p.nm.toLowerCase() == name.toLowerCase() && free(j));
+      let i = S.P.findIndex((p, j) => p.nm.toLowerCase() == name.toLowerCase() && free(j));
+      if (i < 0) i = S.P.findIndex((p, j) => p.nm.toLowerCase() == name.toLowerCase() && MP.owners[j] != 'host' && !took[j]);   // the same person on a new device takes their seat over
       if (i < 0) { w.send({ t: 'deny', why: 'That round has already started and there is no open seat under the name "' + name + '".' }); return }
-      const old = took[i] || MP.owners[i]; c = MP.clients[old] || { cid: old, name: S.P[i].nm }; c.w = w; c.on = true; MP.clients[c.cid] = c; giveBack(c.cid);
+      const old = took[i] || MP.owners[i]; c = MP.clients[old] || { cid: old, name: S.P[i].nm }; bump(c.w); c.w = w; c.on = true; MP.clients[c.cid] = c; giveBack(c.cid);
     } else {
       if (Object.keys(MP.clients).length >= 5) { w.send({ t: 'deny', why: 'This room is full (6 players).' }); return }
       const cid = 'c' + (++MP.n); name = uniqName(name); c = { cid, name, on: true, w };
@@ -330,7 +385,7 @@
       if (k < 0) { w.send({ t: 'deny', why: 'This room is full.' }); return }
       MP.slots[k] = cid; MP.clients[cid] = c;
     }
-    w._cl = c; c.w = w;
+    w._cl = c; c.w = w; c.seen = Date.now();
     w.send({ t: 'welcome', cid: c.cid, name: c.name, started: MP.started });
     if (MP.started) w.send({ t: 'begin', snap: snapAll(), names: joinedList(), n: MP.seq });
     bcastLobby();
@@ -407,6 +462,12 @@
     idle(() => S.ph == 'play').then(() => { if (S.ph != 'play') return; MP.owners = owners; MP.started = true; MP.seq = 0; bcast({ t: 'begin', snap: snapAll(), names: joinedList(), n: MP.seq, note: MP.voteNote ? 'Playing ' + cname(win) + '.' : '' }); if (MP.voteNote) { MP.hostMsg = MP.voteNote; setTimeout(() => { MP.hostMsg = ''; try { banner() } catch (e) { } }, 7000) } render() });
   };
 
+  setInterval(() => { try {
+    if (MP.role != 'host') return; const now = Date.now(); let ch = false;
+    Object.values(MP.clients).forEach(c => { if (c.on && c.w && now - (c.seen || now) > 20000) { c.on = false; ch = true } });   // nothing heard for 20 s: shown as offline until it speaks again
+    if (ch) { S.ph == 'setup' ? (updHostCard(), applyLobby()) : banner(); roomPill() }
+    bcast(MP.started ? { t: 'hb', n: MP.seq, cur: S.cur, h: S.h, ph: S.ph } : { t: 'hb' });
+  } catch (e) { } }, 4000);
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
   setInterval(() => { try { if (MP.role == 'host' && MP.started && !MP.hb && !S.an && !dxBusy() && S.ph != 'setup') bcast({ t: 'ver', n: MP.seq, h: hash(JSON.stringify(snapS())) }) } catch (e) { } }, 5000);
 
@@ -430,7 +491,7 @@
       let done = false;
       w.onmsg = m => { try { if (m && m.t == 'welcome' && !done) { done = true; ok() } if (m && m.t == 'deny' && !done) { done = true; MP.role = null; MP.connected = false; MP.w = null; try { w.close() } catch (e) { } no(new Error(m.why)); return } guestMsg(w, m) } catch (e) { console.error(e) } };
       w.onclose = () => { if (MP.w !== w) return; MP.connected = false; if (!done) { done = true; no(new Error('Connection closed.')) } if (S.ph == 'setup' || !MP.started) guestLobby(); else bannerOff(); autoRejoin() };
-      MP.w = w; MP.code = code; MP.myname = name; MP.role = 'guest'; MP.connected = true;
+      MP.w = w; MP.code = code; MP.myname = name; MP.role = 'guest'; MP.connected = true; MP.heard = Date.now();
       try { localStorage.setItem(SAVEJ, JSON.stringify({ code, name, cid: cid || MP.cid || '', t: Date.now() })) } catch (e) { }
       w.send({ t: 'hello', name, cid: cid || MP.cid || '' });
       setTimeout(() => { if (!done) { done = true; no(new Error('The host did not answer.')) } }, 12000);
@@ -441,9 +502,21 @@
     const el = $q('#mprm'); if (el) el.textContent = 'Connecting…';
     try { await connect(sv.code, sv.name, sv.cid || MP.cid); if (el) el.textContent = ''; return '' } catch (e) { MP.connected = false; const a = $q('#mprm') || $q('#app .mpe'); if (a) a.textContent = e.message; return e.message || 'failed' }
   };
-  function autoRejoin() {
+  function autoRejoin() {   // keeps trying for as long as this page is open, so when the host's room comes back everyone finds it
     if (MP.rj || MP.role != 'guest') return; MP.rj = true;
-    (async () => { for (let i = 0; i < 40 && MP.role == 'guest' && !MP.connected; i++) { await new Promise(r => setTimeout(r, i ? 4000 : 1200)); if (MP.role != 'guest' || MP.connected) break; const e = await MP.rejoin(); if (!e) break; if (/no open seat|room is full/.test(e)) break } MP.rj = false })();
+    (async () => { for (let i = 0; MP.role == 'guest' && !MP.connected; i++) { await new Promise(r => { MP.rjWake = r; setTimeout(r, i ? Math.min(10000, 2000 + i * 1000) : 1200) }); if (MP.role != 'guest' || MP.connected) break; const e = await MP.rejoin(); if (!e) break; if (/no open seat|room is full|nothing saved/.test(e)) break } MP.rj = false })();
+  }
+  setInterval(() => { try {
+    if (MP.role != 'guest') return;
+    if (MP.connected && MP.w) { MP.w.send({ t: 'hb' }); if (Date.now() - (MP.heard || Date.now()) > 16000) { const w = MP.w; MP.heard = Date.now(); try { w.close() } catch (e) { } if (MP.w === w && w.onclose) w.onclose() } }   // the host has gone quiet: drop the dead link and reconnect
+  } catch (e) { } }, 4000);
+  function turnCheck(m) {   // the host's heartbeat says whose turn it is; if this screen disagrees, fetch the official state, and if that keeps failing, refresh the page
+    if (!MP.started || m.n == null || MP.busy || MP.q.length || S.an || dxBusy() || m.n !== MP.lastN) { MP.tm = 0; return }
+    if (S.cur === m.cur && S.h === m.h && S.ph === m.ph) { MP.tm = 0; return }
+    if (++MP.tm < 2) return; MP.tm = 0;
+    const now = Date.now(); MP.rsl = (MP.rsl || []).filter(t => now - t < 90000); MP.rsl.push(now);
+    if (MP.rsl.length > 3) { try { MP.w.send({ t: 'oos' }); sessionStorage.setItem('ttg_mp_auto', '1') } catch (e) { } setTimeout(() => location.reload(), 400); return }
+    MP.lastRs = 0; resync();
   }
   const readJoin = () => { try { const d = JSON.parse(localStorage.getItem(SAVEJ) || 'null'); return d && d.code && Date.now() - d.t < 432e5 ? d : null } catch (e) { return null } };
   MP.forget = function () { try { localStorage.removeItem(SAVEJ) } catch (e) { } render() };
@@ -451,10 +524,12 @@
   function bannerOff() { const app = $q('#app'); if (!app) return; const o = $q('#app .mpbn'); if (o) o.remove(); app.classList.add('mpwait'); app.insertAdjacentHTML('afterbegin', '<div class="mpbn">⚠ Disconnected from the host. <button class="on" onclick="TTG_MP.rejoin()">Reconnect</button></div>') }
   function guestMsg(w, m) {
     if (!m || typeof m != 'object') return;
+    MP.heard = Date.now();
+    if (m.t == 'hb') { turnCheck(m); return }
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
     if (m.t == 'lobby') { MP.names = m.names || []; MP.me = m.me || MP.me; MP.taken = m.taken || { av: [], col: [] }; MP.rd = !!m.ready; MP.mv = Number.isInteger(m.mv) ? m.mv : null; MP.votes = m.votes || []; if (MP.started && S.ph == 'end') { MP.started = false; S.ph = 'setup'; render() } else if (!MP.started) guestLobby(); return }
     if (m.t == 'owners') { MP.owners = m.owners || []; if (m.removed && m.removed === MP.cid) MP.hostMsg = 'The host removed your player from this round. You can keep watching.'; if (MP.started) render(); return }
-    if (m.t == 'bye') { MP.connected = false; MP.role = null; MP.started = false; try { localStorage.removeItem(SAVEJ) } catch (e) { } S.ph = 'setup'; render(); const a = $q('#app'); if (a) a.insertAdjacentHTML('afterbegin', '<div class="mpbn">' + esc(m.why || 'The host left.') + '</div>'); return }
+    if (m.t == 'bye') { MP.connected = false; MP.role = null; MP.started = false; if (!m.dup) try { localStorage.removeItem(SAVEJ) } catch (e) { } S.ph = 'setup'; render(); const a = $q('#app'); if (a) a.insertAdjacentHTML('afterbegin', '<div class="mpbn">' + esc(m.why || 'The host left.') + '</div>'); return }
     if (m.t == 'ver') {
       if (MP.busy && Date.now() - (MP.busySince || 0) > 45000) { MP.mm = 0; MP.lastRs = 0; resync(); return }   // something has been stuck for too long: fetch the official state
       if (MP.busy || MP.q.length || S.an || dxBusy() || !MP.started) { MP.mm = 0; return }
@@ -515,7 +590,7 @@
   guestWrap('next', () => S.ph == 'holedone' ? {} : null);
   if (typeof window.caddy == 'function') guestWrap('caddy', i => (mine(i) && !MP.pending) ? { args: [i] } : null);
 
-  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState == 'visible' && MP.role == 'guest' && MP.started && MP.connected) { MP.lastRs = 0; resync() } } catch (e) { } });
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState != 'visible' || MP.role != 'guest') return; if (MP.connected) { if (MP.started) { MP.lastRs = 0; resync() } } else if (MP.rjWake) MP.rjWake(); else autoRejoin() } catch (e) { } });   // phone woken up: check in straight away
 
   /* a shared link like ...?join=ABCD opens the join box once. The code is then taken out of the address, so refreshing,
      or a bookmark or home-screen icon made afterwards, opens the normal start screen; and a code that has already been

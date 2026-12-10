@@ -1439,7 +1439,7 @@ function swing(){if(S.ph!='play')return;S.res=null;if(S.club==5&&puttOff(S.P[S.c
  p.shots.push({t:tks,l:LN[lie],c:c[0],r:'D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:' / -'),a:S.aim,d:roll,f:c[2]?fr:''});
  let m=p.nm+' hits '+c[0]+' from '+LN[lie]+': rolled '+roll+(c[4]&&roll<c[4]?' (min '+c[4]+')':'')+(c[2]?', fade/draw '+fr+' → '+(fd>=0?'+':'')+fd:'')+(imp?', lie '+imp:'')+(wx||wy?', wind pushes '+(wx||wy):'')+'. ';
  if(mag==0&&raw(S.h,nx,ny)=='W'){nx=p.x;ny=p.y}
- const rw=raw(S.h,nx,ny);let pen=false;const rl=c[0]=='Putter',len=Math.hypot(nx-p.x,ny-p.y);S.an={i:idx,a:[p.x,p.y],b:[nx,ny],base:p.path.length,t0:performance.now(),dur:(GS.anim===0?.3:1)*(rl?Math.min(1400,500+len*160):1450),roll:rl,fire:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')&&GS.anim!==0};
+ const rw=raw(S.h,nx,ny);let pen=false;const rl=c[0]=='Putter',len=Math.hypot(nx-p.x,ny-p.y);S.an={i:idx,a:[p.x,p.y],b:[nx,ny],base:p.path.length,t0:performance.now(),dur:(GS.anim===0?.3:1)*(rl?Math.min(1400,500+len*160):1450),roll:rl,fire:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')&&GS.anim!==0&&rw!='X'&&rw!='O'};
  if(rw=='X'||rw=='W'||rw=='O'){p.st++;p.shots.push({c:'Penalty',l:rw=='W'?'Water':rw=='O'?'Unplayable':'OB',pen:1});pen=true;p.ob=[[[p.x,p.y],[nx,ny]]];if(rw!='X'){const dp=hazDrop(p.x,p.y,nx,ny);if(dp[0]!=p.x||dp[1]!=p.y){p.x=dp[0];p.y=dp[1];p.path.push(dp)}m+=(rw=='W'?'Splash! Water hazard':'Out of Bounds')+' at ('+nx+', '+ny+'). +1 penalty. Ball dropped at ('+p.x+', '+p.y+'); play on from there.'}else m+='Off the course! +1 penalty, reshoot from the same spot.'}
  else{p.x=nx;p.y=ny;p.path.push([nx,ny]);const t=terr(S.h,nx,ny);
   if(rw=='K'&&(nx!=p.undo.x||ny!=p.undo.y)){p.st++;p.shots.push({c:'Penalty',l:'Trees',pen:1});m+='Into the trees at ('+nx+', '+ny+')! +1 tree penalty, play it from the rough.'}else m+='Lands in '+LN[t]+' at ('+nx+', '+ny+').';
@@ -1447,7 +1447,7 @@ function swing(){if(S.ph!='play')return;S.res=null;if(S.club==5&&puttOff(S.P[S.c
  if(p.st>8)p.st=8;if(!p.done&&p.st>=8){p.done=true;m+=' Picks up at 8 strokes.'}
  if(p.done){p.sc[S.h]=p.st;const e=Math.max(0,H[S.h][0]-p.st);let g=0,gt='';for(let i=0;i<5&&g<e;i++)if(!p.tk[i]){p.tk[i]=1;g++;gt+=TK[i][0]}p.earn=gt;p.under=e;if(e)m+=' 🎁 '+e+' under par → '+(gt?'earned '+gt:'no empty token slots')+(gt&&g<e?' (slots full)':'')+'.'}
  const res=mkRes(p,c,lie,roll,c[2]?fd:null,rw,nx,ny,fr,k);S.log=m;const n=pen&&!p.done&&rw!='W'&&rw!='O'?idx:pick();if(n<0){S.ph='holedone'}else{S.cur=n;S.aim=0;const q=S.P[n];S.club=onTee(q)?0:(dist(q)<=2&&terr(S.h,q.x,q.y)=='G'&&!puttOff(q)?5:S.club==5&&puttOff(q)?4:S.club)}
- S.intro=0;const dur=S.an.dur,ace=p.done&&p.st==1&&nx==hl[0]&&ny==hl[1],bk=birdKind(p),un=h[0]-p.st,ov=p.done&&!ace&&!bk?p.st-h[0]:-1,fx=GS.fx&&(ace||bk)?celMs(ace,bk):(GS.fx&&ov>=0?SA[Math.min(5,ov)][4]:0);S.pop=0;clr();S.res=res;S.sn=(S.sn||0)+1;render();anim();try{achShot(p,{c,roll,k:[...k],lie,rw,pen,from:[p.undo.x,p.undo.y],to:[nx,ny],land:(rw=='X'||rw=='W'||rw=='O')?null:terr(S.h,nx,ny),dly:dur+(fx||0)+400,max:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')})}catch(e){}if(fx)S.ct=setTimeout(()=>(ace||bk)?celebrate(p.nm,bk,ace,un):scoreAnim(p.nm,ov),dur+100);S.tm=setTimeout(()=>{S.tm=0;if(S.ph=='play'||S.ph=='holedone'){S.pop=1;render()}},fx?dur+fx+300:3000)}
+ S.intro=0;const dur=S.an.dur,ace=p.done&&p.st==1&&nx==hl[0]&&ny==hl[1],bk=birdKind(p),un=h[0]-p.st,ov=p.done&&!ace&&!bk?p.st-h[0]:-1,fx=GS.fx&&(ace||bk)?celMs(ace,bk):(GS.fx&&ov>=0?SA[Math.min(5,ov)][4]:0);S.pop=0;clr();S.res=res;S.sn=(S.sn||0)+1;render();anim();try{achShot(p,{c,roll,k:[...k],lie,rw,pen,from:[p.undo.x,p.undo.y],to:[nx,ny],land:(rw=='X'||rw=='W'||rw=='O')?null:terr(S.h,nx,ny),dly:dur+(fx||0)+400,max:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')&&rw!='X'&&rw!='O'})}catch(e){}if(fx)S.ct=setTimeout(()=>(ace||bk)?celebrate(p.nm,bk,ace,un):scoreAnim(p.nm,ov),dur+100);S.tm=setTimeout(()=>{S.tm=0;if(S.ph=='play'||S.ph=='holedone'){S.pop=1;render()}},fx?dur+fx+300:3000)}
 let MC={};try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>{MC.key=null})}catch(e){}
 /* the map box keeps one size for every hole on every course: it is sized for the biggest hole, and each hole is drawn
    at the same scale and centred in it, so shorter holes simply take up less of the box */
@@ -2153,7 +2153,7 @@ try{const o=JSON.parse(localStorage.getItem('ccco_gs')||'null');if(o&&typeof o==
 function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e){}}
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
-const TTG_VER='6 Dec 2026 l';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+const TTG_VER='9 Dec 2026 a';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
  const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
@@ -2261,9 +2261,14 @@ function dxSettle(dc){const ms=dc.group.children.filter(o=>o.isMesh&&!(o.userDat
   dc.renderer.render(dc.scene,dc.camera);if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const chip=p=>''+avi(p)+'';
 const swing0=swing;
+/* where these dice will send the ball, worked out the same way swing() does: max power is not shown for a shot that goes out of bounds or off the course */
+function goesOB(vals){try{const p=S.P[S.cur],c=C[S.club],h=H[S.h],hl=hole(),k=S.tok,lie=onTee(p)?'T':terr(S.h,p.x,p.y),roll=vals[0],pw=k[1]||k[4],pf=k[3]||k[4];let d=Math.max(roll,c[4]);if(pw)d+=6;
+ let fr=0,fd=0;if(c[2]){for(let i=1;i<=c[2];i++)fr+=vals[i]||0;fd=pf?0:fr+c[5]}let imp=0;if(!k[2]&&lie!='T')imp=c[0]=='Putter'?{F:-1,R:-2,S:-3,G:0}[lie]:{F:0,R:-1,S:-2,G:0}[lie];
+ const mag=Math.max(0,d+imp);let wx=0,wy=0;if(c[2]&&!k[3]&&!k[4]){const n=h[3];if(h[2]=='E')wx=n;if(h[2]=='W')wx=-n;if(h[2]=='N')wy=n;if(h[2]=='S')wy=-n}
+ let nx,ny;if(axisX(p)){nx=p.x+(p.x>=hl[0]?-1:1)*mag+wx;ny=p.y+S.aim+fd+wy}else{ny=p.y+(p.y>=hl[1]?-1:1)*mag+wy;nx=p.x+S.aim+fd+wx}const rw=raw(S.h,nx,ny);return rw=='X'||rw=='O'}catch(e){return false}}
 swing=async function(){if(S.ph!='play'||DX.busy)return;if(S.res){S.res=null;render()}
  const p=S.P[S.cur],c=C[S.club],k=S.tok,vals=[r1(c[1])];for(let i=0;i<c[2];i++)vals.push(r1(c[3]));
- const dice=DX.on&&GS.anim!==0&&getDice()&&$('#cv'),mp=GS.mp&&GS.anim!==0&&(c[0]=='Driver'||c[0]=='Wood')&&vals[0]==c[1];
+ const dice=DX.on&&GS.anim!==0&&getDice()&&$('#cv'),mp=GS.mp&&GS.anim!==0&&(c[0]=='Driver'||c[0]=='Wood')&&vals[0]==c[1]&&!goesOB(vals);
  if(!dice&&!mp){RQ=vals.slice();try{return swing0()}finally{RQ=[]}}
  const spec='1d'+c[1]+(c[2]?'+'+c[2]+'d'+c[3]:''),f=vals.slice(1),fs=f.reduce((a,b)=>a+b,0),pf=k[3]||k[4];
  const dur=chip(p)+p.nm+' swings the '+c[0]+'…<small>Rolling D'+c[1]+(c[2]?' for distance + '+c[2]+'D'+c[3]+' for fade/draw':' for distance')+'</small>';
