@@ -588,6 +588,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 </style><style>.vzc{position:absolute;pointer-events:none;z-index:2}</style><style>/* the shot result card sits above the 3D dice (18 Dec) */ html:root .ov.rpo:not(.cpo){z-index:57}
 /* scorecards: every score shows its colour */ html:root td.sk-e{background:#ffd23f!important;color:#222!important;font-weight:900}html:root td.sk-b{background:#8fe08f!important;color:#222!important}html:root td.sk-p{background:#bfe0ff!important;color:#222!important}html:root td.sk-o{background:#f3a99f!important;color:#222!important}html:root td.sk-d{background:#e2685a!important;color:#fff!important}
 #crd .kq-scw{overflow-x:auto;margin:10px auto 28px;max-width:min(720px,96vw);background:rgba(255,255,255,.94);color:#222;border-radius:12px;padding:8px;box-sizing:border-box}#crd .kq-scw table{margin:0 auto;font-size:13px}#crd .kq-scw td,#crd .kq-scw th{padding:3px 4px}</style>
+<style>/* close-up map buttons */ #app .p.mp>.zmb{position:absolute;z-index:4;display:flex;gap:6px}#app .p.mp>.zmb[hidden]{display:none}#app .p.mp>.zmb button{margin:0;padding:5px 11px;font-size:13px;line-height:1.2;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}@media (max-width:600px){#app .p.mp>.zmb button{padding:4px 9px;font-size:12px}}</style>
 </head><body><header id="hdr"><h1>⛳ Table Top Golf</h1><div id="top" class="row" style="justify-content:flex-end"></div></header><div id="app"></div><div id="cel"></div><div id="set"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -1482,30 +1483,71 @@ function holeArt(t){const k=artKey();if(!k||!t.f)return t.im;t.ims=t.ims||{};
  const im=t.ims[k];return im.complete&&im.naturalWidth?im:t.im}
 function artSrc(ci,hi){const k=artKey(),c=COURSES[ci];return k?artURL(ci,hi,k):c.T[hi].png}
 function artFail(el){const p=(el.dataset.k||el.dataset.ah||'0:0').split(':'),png=COURSES[+p[0]].T[+p[1]].png;if(el.src!==png)el.src=png}
+/* ============ CLOSE-UP MAP (18 Dec) ============
+   The map zooms in on the part of the hole that matters: the pin, the ball of the player who is up, and (while a shot
+   flies or its result card shows) where that shot started and landed. It glides to the next player after each shot.
+   The whole hole shows while a hole's welcome card is up, between holes, and whenever the Whole hole button is chosen
+   (remembered on this device). On narrow screens the close-up is taller, so it fills more of a phone.
+   Only the picture changes: the game, its squares and its numbers are exactly the same. */
+const ZV={mode:'close',cur:null,tg:null,from:null,t0:0,raf:0};
+try{ZV.mode=localStorage.getItem('ttg_zoom')=='whole'?'whole':'close'}catch(e){}
+function zoomSet(m){ZV.mode=m=='whole'?'whole':'close';try{localStorage.setItem('ttg_zoom',ZV.mode)}catch(e){}try{map()}catch(e){}}
+function zoomTarget(W0,H0,X,Y,cssW){const whole={z:1,vx:0,vy:0,asp:H0/W0};
+ if(ZV.mode=='whole'||S.ph!='play'||S.intro||S.dxHide||!S.P||!S.P[S.cur])return whole;
+ const narrow=(innerWidth||1000)<700,h=hole(),cp=S.P[S.cur],pts=[[h[0],h[1]]];if(!cp.done)pts.push([cp.x,cp.y]);
+ if(S.an&&S.an.a&&S.an.b)pts.push(S.an.a,S.an.b);
+ if(S.res&&S.last>=0&&S.P[S.last])pts.push([S.P[S.last].x,S.P[S.last].y]);
+ const G=S.vzG,cx=v=>G?Math.max(G.ox,Math.min(G.ox+G.RW,v)):v,cy=v=>G?Math.max(G.oy,Math.min(G.oy+G.RH,v)):v;   // a ball off the course doesn't pull the view off the course
+ const xs=pts.map(p=>cx(X(p[0]))),ys=pts.map(p=>cy(Y(p[1]))),q=24,L=Math.min(...xs)-1.7*q,R=Math.max(...xs)+1.7*q,T=Math.min(...ys)-2.1*q,B=Math.max(...ys)+2.1*q;
+ let z=Math.min(narrow?4:2.6,W0/(R-L)),asp=H0/W0;
+ if(narrow){asp=Math.max(H0/W0,Math.min(.72,H0*z/W0));if((B-T)*z>W0*asp)z=Math.max(1,W0*asp/(B-T))}   // phones: as tall as the close-up allows, up to about 3:4
+ else{z=Math.min(z,W0*asp/(B-T))}
+ let mx=(L+R)/2,my=(T+B)/2;
+ if(narrow&&z<2.2&&!cp.done&&!S.an){z=2.2;asp=.72;const bx=cx(X(cp.x)),Vw=W0/z,hx=cx(X(h[0]));mx=hx>=bx?bx+Vw*.25:bx-Vw*.25;my=(cy(Y(cp.y))*2+cy(Y(h[1])))/3}   // phones, long way to go: stay close on the ball, looking toward the pin (an arrow points to it)
+ z=Math.max(1,z);if(z<1.15)return whole;   // nearly the whole hole anyway
+ const Vw=W0/z,Vh=Math.min(H0,Vw*asp);asp=Vh/Vw;return {z,vx:Math.max(0,Math.min(W0-Vw,mx-Vw/2)),vy:Math.max(0,Math.min(H0-Vh,my-Vh/2)),asp:Math.round(asp*1000)/1000}}
+function zoomView(W0,H0,X,Y,cssW){const tg=zoomTarget(W0,H0,X,Y,cssW),now=performance.now(),same=(a,b)=>a&&b&&Math.abs(a.z-b.z)<1e-3&&Math.abs(a.vx-b.vx)<.5&&Math.abs(a.vy-b.vy)<.5&&a.asp===b.asp;
+ if(!ZV.cur||ZV.cur.asp!==tg.asp||reduced()||GS.anim===0){ZV.cur=tg;ZV.tg=tg;ZV.from=null;return tg}
+ if(!same(ZV.tg,tg)){ZV.from=Object.assign({},ZV.cur);ZV.tg=tg;ZV.t0=now}
+ if(!ZV.from)return ZV.cur=tg;
+ const u=Math.min(1,(now-ZV.t0)/500),e=u*u*(3-2*u),f=ZV.from,lz=Math.exp(Math.log(f.z)+(Math.log(tg.z)-Math.log(f.z))*e),
+  v={z:lz,vx:f.vx+(tg.vx-f.vx)*e,vy:f.vy+(tg.vy-f.vy)*e,asp:tg.asp};
+ if(u>=1){ZV.from=null;ZV.cur=tg;return tg}
+ if(!ZV.raf)ZV.raf=requestAnimationFrame(()=>{ZV.raf=0;try{if(!S.an)map()}catch(e){}});return ZV.cur=v}
+function zoomButtons(cv){const par=cv.parentElement;if(!par)return;let zb=par.querySelector(':scope>.zmb');
+ if(!zb){par.insertAdjacentHTML('beforeend','<div class="zmb" role="group" aria-label="Map view"><button type="button" data-z="close" title="Zoom in on the ball and the pin">🔍 Close-up</button><button type="button" data-z="whole" title="See the whole hole">⛳ Whole hole</button></div>');zb=par.querySelector(':scope>.zmb');zb.onclick=e=>{const b=e.target.closest('[data-z]');if(b)zoomSet(b.dataset.z)}}
+ zb.hidden=S.ph!='play';const t=cv.offsetTop+8+'px',r=Math.max(8,par.clientWidth-cv.offsetLeft-cv.offsetWidth+8)+'px';if(zb.style.top!=t)zb.style.top=t;if(zb.style.right!=r)zb.style.right=r;
+ [...zb.children].forEach(b=>b.classList.toggle('on',b.dataset.z==ZV.mode))}
 function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)return;
  const xmin=t.x0,xmax=t.x0+t.rows[0].length-1,ymax=t.y1,ymin=t.y1-t.rows.length+1,ul=Math.min(A.cl,A.c0+4*(xmin-.5)),ur=Math.max(A.cl+A.w,A.c0+4*(xmax+.5)),vt=Math.min(A.ct,A.r0-4*(ymax+.5)),vb=Math.max(A.ct+A.h,A.r0-4*(ymin-.5)),RW=(ur-ul)*k,RH=(vb-vt)*k;
- const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*(window.devicePixelRatio||1))),bw=Math.round(W0*sc2),bh=Math.round(H0*sc2);
+ const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*(window.devicePixelRatio||1))),bw=Math.round(W0*sc2);
+ const X0=x=>ox+(A.c0+4*x-ul)*k,Y0=y=>oy+(A.r0-4*y-vt)*k,ZW=zoomView(W0,H0,X0,Y0,cssW),za=sc2*ZW.z,zm=Math.sqrt(ZW.z),bh=Math.round(bw*ZW.asp);ZW.m=zm;   // the view: zoom, top-left corner (map units), height/width
  if(cv.width!=bw)cv.width=bw;if(cv.height!=bh)cv.height=bh;
  const g0=cv.getContext('2d'),cs0=getComputedStyle(document.documentElement),cvar=(n,d)=>{try{return cs0.getPropertyValue(n).trim()||d}catch(e){return d}};
- const X=x=>ox+(A.c0+4*x-ul)*k,Y=y=>oy+(A.r0-4*y-vt)*k;S.mX=X;S.mY=Y;S.vzG={ox,oy,RW,RH,ul,vt,k,A,sc2,bw,bh,W0,H0,t};
- const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),szv('gro'),szv('grof'),szv('grn'),document.documentElement.hasAttribute('data-night')].join('|');
- if(!MC.cv||MC.key!==sk){const oc=MC.cv||(MC.cv=document.createElement('canvas'));if(oc.width!=bw)oc.width=bw;if(oc.height!=bh)oc.height=bh;const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(sc2,0,0,sc2,0,0);
+ let X=X0,Y=Y0;S.mX=X0;S.mY=Y0;S.vzG={ox,oy,RW,RH,ul,vt,k,A,sc2,bw,bh,W0,H0,t};
+ const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,ZW.z.toFixed(4),ZW.vx.toFixed(2),ZW.vy.toFixed(2),imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),szv('gro'),szv('grof'),szv('grn'),document.documentElement.hasAttribute('data-night')].join('|');
+ if(!MC.cv||MC.key!==sk){const oc=MC.cv||(MC.cv=document.createElement('canvas'));if(oc.width!=bw)oc.width=bw;if(oc.height!=bh)oc.height=bh;const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);
  g.fillStyle=cvar('--mapbg','#d9d9b0');if(document.documentElement.dataset.skin!='hd')g.fillRect(0,0,W0,H0);   // HD: no backing box, the map sits straight on its panel
 
  if(imOk){const sm=art!==t.im&&art.naturalWidth>A.w*4;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high';g.drawImage(art,ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k)}
  /* grid lines: drawn once on their own layer, then laid down twice - over the hole art (on-course) and outside it (off-course) - each with its own strength */
  {const pc=(k,d)=>{const v=szv(k);return v==null?d:v/100},aOn=pc('gro',.22),aOff=pc('grof',.22);
-  const lay=n=>{const c=MC[n]||(MC[n]=document.createElement('canvas'));if(c.width!=oc.width)c.width=oc.width;if(c.height!=oc.height)c.height=oc.height;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);x.setTransform(sc2,0,0,sc2,0,0);return [c,x]};
-  const [gl,gx]=lay('gl');gx.strokeStyle=cvar('--grid','#000000');gx.lineWidth=1;
+  const lay=n=>{const c=MC[n]||(MC[n]=document.createElement('canvas'));if(c.width!=oc.width)c.width=oc.width;if(c.height!=oc.height)c.height=oc.height;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);return [c,x]};
+  const [gl,gx]=lay('gl');gx.strokeStyle=cvar('--grid','#000000');gx.lineWidth=ZW.z>1?1.4/ZW.z:1;
   for(let x=xmin;x<=xmax+1;x++){const px=Math.round(X(x-.5))+.5;gx.beginPath();gx.moveTo(px,oy);gx.lineTo(px,oy+RH);gx.stroke()}
   for(let y=ymax;y>=ymin-1;y--){const py=Math.round(Y(y+.5))+.5;gx.beginPath();gx.moveTo(ox,py);gx.lineTo(ox+RW,py);gx.stroke()}
   const put=(c,a)=>{if(a<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.drawImage(c,0,0);g.restore()};
   const offW=document.documentElement.dataset.skin=='hd'&&document.documentElement.hasAttribute('data-night');   // HD at night: off-course lines are white so they show on the dark panel
   if(imOk&&(aOn!==aOff||offW)){const ar=[ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k];
-   for(const [n,op,a] of [['gon','destination-in',aOn],['gof','destination-out',aOff]]){const [c,x]=lay(n);x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0);x.setTransform(sc2,0,0,sc2,0,0);x.globalCompositeOperation=op;x.imageSmoothingEnabled=false;x.drawImage(art,...ar);if(offW&&n=='gof'){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.globalCompositeOperation='source-over';put(c,a)}}
+   for(const [n,op,a] of [['gon','destination-in',aOn],['gof','destination-out',aOff]]){const [c,x]=lay(n);x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);x.globalCompositeOperation=op;x.imageSmoothingEnabled=false;x.drawImage(art,...ar);if(offW&&n=='gof'){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.globalCompositeOperation='source-over';put(c,a)}}
   else put(gl,aOn)}
- {const v=szv('grn');g.globalAlpha=v==null?1:v/100}GC.draw(g,X,Y,ox,oy,RW,RH,cvar('--mapt','#222222'));g.globalAlpha=1; MC.key=sk}
- const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2,0,0,sc2,0,0);if(imOk)g.imageSmoothingEnabled=false;
+ {const v=szv('grn');g.globalAlpha=v==null?1:v/100}if(ZW.z<=1.001)GC.draw(g,X,Y,ox,oy,RW,RH,cvar('--mapt','#222222'));else{   // close-up: the grid numbers sit along the visible edges
+  const dp=window.devicePixelRatio||1,fs=Math.round(11*dp),pad=3*dp;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.font='700 '+fs+'px ui-monospace,Menlo,monospace';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const lab=(t,x,y)=>{const w=g.measureText(t).width+pad*2;g.fillStyle='rgba(255,255,255,.82)';g.fillRect(x-w/2,y-fs/2-pad/2,w,fs+pad);g.fillStyle='#1b2a4a';g.fillText(t,x,y+.5)};
+  for(let x=xmin;x<=xmax;x++){const px=(X(x)-ZW.vx)*za;if(px>14*dp&&px<bw-14*dp)lab(String(x),px,fs*.75)}for(let y=ymax;y>=ymin;y--){const py=(Y(y)-ZW.vy)*za;if(py>fs*1.6&&py<bh-fs)lab(String(y),12*dp,py)}}
+ g.globalAlpha=1; MC.key=sk}
+ const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
+ if(ZW.z>1.001){const f=ZW.z/zm;X=x=>(X0(x)-ZW.vx)*f;Y=y=>(Y0(y)-ZW.vy)*f}
  const h=hole(),cp=S.P[S.cur],now=performance.now(),an=S.an&&now-S.an.t0<S.an.dur?S.an:null;S.mg={w0:W0,h0:H0,sc:cssW/W0,bx:X(cp.x),by:Y(cp.y),hx:X(h[0]),hy:Y(h[1])};
  if(!S.dxHide){g.fillStyle=COL[cp.nm]||'#fff';g.strokeStyle='#000';g.lineWidth=2;g.fillRect(X(cp.sx)-11,Y(cp.sy)-11,22,22);g.strokeRect(X(cp.sx)-11,Y(cp.sy)-11,22,22);}
  {const wd=H[S.h][2],ws=H[S.h][3],hx=X(h[0]),hy=Y(h[1]),ty=hy-16,V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[wd]||[0,1],u=ws?V:[.3,.95],ln=ws?7+ws*4:6,q=[-u[1],u[0]],bw=ws?4:3,mx=hx+u[0]*ln*.5,my=ty+u[1]*ln*.5;
@@ -1524,7 +1566,11 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   if(gq&&gq.length>1){if(gq.includes(S.cur)){if(i!=S.cur)return}else if(i!=gq[0])return;else{achBall(g,p,px,py,null,now,X,Y);ballDraw(g,px,py,7,c,0,null);
    for(let k=1;k<gq.length;k++){const a0=-3*Math.PI/4+2*Math.PI*k/gq.length,a1=-3*Math.PI/4+2*Math.PI*(k+1)/gq.length;g.save();g.beginPath();g.moveTo(px,py);g.arc(px,py,16,a0,a1);g.closePath();g.clip();ballDraw(g,px,py,7,COL[S.P[gq[k]].nm]||'#fff',0,null);g.restore()}
    g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;for(let k=0;k<gq.length;k++){const a=-3*Math.PI/4+2*Math.PI*k/gq.length;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*7,py+Math.sin(a)*7);g.stroke()}return}}
-  achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})}
+  achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})
+ if(ZW.z>1.001){const vw=bw/(sc2*zm),vh=bh/(sc2*zm),hx=X(h[0]),hy=Y(h[1]);if(hx<0||hx>vw||hy<0||hy>vh){   // close-up with the pin out of view: a marker on the edge points to it
+  const r=14,ex=Math.max(r+4,Math.min(vw-r-4,hx)),ey=Math.max(r+4,Math.min(vh-r-4,hy)),an2=Math.atan2(hy-ey,hx-ex),n=Math.round(Math.hypot(h[0]-cp.x,h[1]-cp.y));
+  g.save();g.fillStyle='rgba(255,255,255,.92)';g.strokeStyle='#10235a';g.lineWidth=1.5;g.beginPath();g.arc(ex,ey,r,0,7);g.fill();g.stroke();g.translate(ex,ey);g.rotate(an2);g.fillStyle='#e00';g.beginPath();g.moveTo(r+7,0);g.lineTo(r-1,-6);g.lineTo(r-1,6);g.closePath();g.fill();g.restore();
+  g.font='700 11px Nunito,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#10235a';g.fillText('⛳'+n,ex,ey+.5)}}}
 function popup(){const p=S.P[S.cur],hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
  M={T:'No penalty',F:'No penalty (putter −1)',R:'−1 distance (putter −2)',S:'−2 distance (putter −3)',G:'No penalty'},
  st=[['Stroke',p.st+1],['Lie',LN[lie]],['Lie penalty',M[lie]],['Wind',w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]+' mph':'Calm'],['Distance to hole',cyd(dd)],['Aim to hole',nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'Dead straight']];
@@ -2386,7 +2432,7 @@ const LFX=(()=>{const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.r
    ()=>word(pick(['IN!','DROP!','CUP!','BOTTOM OF THE CUP!']),'#ffd84d')+many(4,i=>emo('✨','lfb',{z:.5,ox:[-.8,.8,-.5,.55][i],oy:[-.2,-.25,.4,.4][i],d:.08+i*.1,t:.9}))]}})();
 /* a grid square's spot on the map, in px from the map canvas's parent (where the effects are added): measured from the canvas's real on-screen box */
 function mapPt(gx,gy){const cv=$('#cv'),par=cv.parentElement,cr=cv.getBoundingClientRect(),pr=par.getBoundingClientRect(),s=cr.width/(S.mg.w0||1);
- return [cr.left-pr.left-par.clientLeft+par.scrollLeft+S.mX(gx)*s,cr.top-pr.top-par.clientTop+par.scrollTop+S.mY(gy)*s,s]}
+ const v=ZV.cur||{z:1,vx:0,vy:0};return [cr.left-pr.left-par.clientLeft+par.scrollLeft+(S.mX(gx)-v.vx)*v.z*s,cr.top-pr.top-par.clientTop+par.scrollTop+(S.mY(gy)-v.vy)*v.z*s,s*v.z]}
 function landFx(L){try{
  if(!GS.land||!L||!L.b||!S.lastKind||reduced())return;const cv=$('#cv');if(!cv||!S.mX||!S.mg)return;
  const t={fair:'fair',teefair:'fair',rough:'rough',teerough:'rough',sand:'sand',green:'green',putt:'green',water:'water',ob:'ob',brown:'brown',trees:'trees',hole:'cup',ace:'cup',gimme:'cup'}[S.lastKind];S.lastKind=null;if(!t)return;
@@ -2830,13 +2876,13 @@ function applyAnim(){document.documentElement.classList.toggle('noanim',GS.anim=
 applyAnim();
 /* the gold sparkle on a ball with the Birdie Bunch reward: four little stars orbiting it, animated by CSS (no canvas redraw) */
 const BSP={};let BSEEN=null;
-function bspPlace(el){const cv=$('#cv'),par=el.parentElement;if(!cv||!par||!S.mg)return;const cr=cv.getBoundingClientRect(),pr=par.getBoundingClientRect(),sx=cr.width/(S.mg.w0||1),sy=cr.height/(S.mg.h0||1),l=(cr.left-pr.left-par.clientLeft+par.scrollLeft+(+el.dataset.px)*sx).toFixed(1)+'px',t=(cr.top-pr.top-par.clientTop+par.scrollTop+(+el.dataset.py)*sy).toFixed(1)+'px';if(el.style.left!=l)el.style.left=l;if(el.style.top!=t)el.style.top=t}
+function bspPlace(el){const cv=$('#cv'),par=el.parentElement;if(!cv||!par||!S.mg)return;const cr=cv.getBoundingClientRect(),pr=par.getBoundingClientRect(),zm=(ZV.cur&&ZV.cur.m)||1,sx=cr.width/(S.mg.w0||1)*zm,sy=sx,l=(cr.left-pr.left-par.clientLeft+par.scrollLeft+(+el.dataset.px)*sx).toFixed(1)+'px',t=(cr.top-pr.top-par.clientTop+par.scrollTop+(+el.dataset.py)*sy).toFixed(1)+'px';if(el.style.left!=l)el.style.left=l;if(el.style.top!=t)el.style.top=t}
 let bspRaf=0;function bspLoop(){bspRaf=0;const ks=Object.keys(BSP);if(!ks.length)return;try{ks.forEach(k=>BSP[k].isConnected&&bspPlace(BSP[k]))}catch(e){}bspRaf=setTimeout(bspLoop,500)}
 function bspMark(p,px,py){try{const cv=$('#cv');if(!cv||!S.mg||!BSEEN)return;const par=cv.parentElement;let el=BSP[p.nm];
  if(!el||!el.isConnected||el.parentElement!==par){if(el)el.remove();el=document.createElement('div');el.className='bsp';el.innerHTML='<i></i><i></i><i></i><i></i>';if(getComputedStyle(par).position=='static')par.style.position='relative';par.appendChild(el);BSP[p.nm]=el}
  el.dataset.px=px;el.dataset.py=py;bspPlace(el);BSEEN.add(p.nm);if(!bspRaf)bspRaf=setTimeout(bspLoop,500)}catch(e){}}
 function bspClean(){for(const k in BSP){if(!BSEEN||!BSEEN.has(k)){BSP[k].remove();delete BSP[k]}}}
-{const m0=map;map=function(){BSEEN=new Set();try{return m0.apply(this,arguments)}finally{bspClean()}}}
+{const m0=map;map=function(){BSEEN=new Set();try{return m0.apply(this,arguments)}finally{bspClean();try{const c=$('#cv');if(c)zoomButtons(c)}catch(e){}}}}
 
 /* ============ POP-UP EXTRAS: fade-and-shrink on close, auto-continue after 5 seconds ============ */
 {
@@ -3097,11 +3143,11 @@ function vzFrame(now){requestAnimationFrame(vzFrame);if(now-VZ.last<33)return;co
  if(!VZ.cr&&!VZ.rings.length){if(VZ.dirty&&VZ.cv&&VZ.cv.isConnected){VZ.cv.getContext('2d').clearRect(0,0,VZ.cv.width,VZ.cv.height);VZ.dirty=0}return}   // nothing to draw: skip the layer work
  const o=vzLayer();if(!o)return;const f=o.getContext('2d');
  f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);VZ.dirty=1;
- f.setTransform(G.sc2,0,0,G.sc2,0,0);f.save();f.beginPath();f.rect(G.ox,G.oy,G.RW,G.RH);f.clip();f.translate(G.ox,G.oy);
+ {const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;f.setTransform(a,0,0,a,-a*v.vx,-a*v.vy)};f.save();f.beginPath();f.rect(G.ox,G.oy,G.RW,G.RH);f.clip();f.translate(G.ox,G.oy);
  VZ.rings=VZ.rings.filter(r=>{r.t+=dt;if(r.t>1)return false;f.strokeStyle='rgba(255,255,255,'+(.6*(1-r.t))+')';f.lineWidth=1;f.beginPath();f.ellipse(r.x,r.y,2+r.t*9,(2+r.t*9)*.55,0,0,7);f.stroke();return true});
  const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ);else{const M=vzMask();
   if(M&&M.tree){if(!VSC)VSC=document.createElement('canvas');if(VSC.width!=o.width)VSC.width=o.width;if(VSC.height!=o.height)VSC.height=o.height;const s2=VSC.getContext('2d'),A=G.A;
-   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);s2.setTransform(G.sc2,0,0,G.sc2,G.sc2*G.ox,G.sc2*G.oy);visDraw(s2,c,c.z*SZ);
+   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);{const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;s2.setTransform(a,0,0,a,a*(G.ox-v.vx),a*(G.oy-v.vy))};visDraw(s2,c,c.z*SZ);
    s2.globalCompositeOperation='destination-out';s2.imageSmoothingEnabled=true;s2.drawImage(M.tree,(A.cl-G.ul)*G.k,(A.ct-G.vt)*G.k,A.w*G.k,A.h*G.k);s2.globalCompositeOperation='source-over';   // trees cover the visitor
    f.save();f.setTransform(1,0,0,1,0,0);f.drawImage(VSC,0,0);f.restore()}
   else visDraw(f,c,c.z*SZ)}}f.restore()}
