@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v12-steady', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v13-calm', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -140,7 +140,7 @@
 
   /* ---------- shared helpers ---------- */
   MP.snapS = () => snapS();
-  const SKIP = ['an', 'res', 'tm', 'ct', 'mX', 'mY', 'mg', 'sn', 'rsKey', 'pkKey', 'pk', 'lastKind', 'lastMsg', 'finFx', 'hist', 'pop', 'intro', 'cf', 'dxHide', 'club', 'aim', 'tok'];   // per-device things that are never compared or copied
+  const SKIP = ['an', 'res', 'tm', 'ct', 'mX', 'mY', 'mg', 'sn', 'rsKey', 'pkKey', 'pk', 'lastKind', 'lastMsg', 'finFx', 'hist', 'pop', 'intro', 'cf', 'dxHide', 'club', 'aim', 'tok', 'vzG'];   // per-device things that are never compared or copied
   function snapS() { const o = {}; for (const k in S) { if (!SKIP.includes(k) && typeof S[k] != 'function') o[k] = S[k] } return JSON.parse(JSON.stringify(o)); }
   function snapAll() { return { S: snapS(), COL: Object.assign({}, COL), wind: H.map(h => [h[2], h[3]]), course: S.course || 0, owners: MP.owners.slice() }; }
   const dxBusy = () => typeof DX != 'undefined' && !!DX.busy;
@@ -355,7 +355,7 @@
   MP.copy = function () { const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code; try { navigator.clipboard.writeText(link); const el = $q('#mpe'); if (el) el.textContent = 'Link copied.' } catch (e) { } };
   function onConn(w) {
     w.onmsg = m => { try { const c = w._cl; if (c && c.w === w) { c.seen = Date.now(); if (!c.on) { c.on = true; S.ph == 'setup' ? setupCard() : banner(); roomPill() } } hostMsg(w, m) } catch (e) { console.error(e) } };
-    w.onclose = () => { const c = w._cl; if (!c || c.w !== w) return; c.on = false; if (!MP.started) { const k = MP.slots.indexOf(c.cid); if (k >= 0) MP.slots[k] = null; delete MP.clients[c.cid]; if (S.ph == 'setup') applyLobby() } bcastLobby(); S.ph == 'setup' ? setupCard() : banner() };
+    w.onclose = () => { const c = w._cl; if (!c || c.w !== w) return; c.on = false; c.off = Date.now(); bcastLobby(); S.ph == 'setup' ? setupCard() : banner(); roomPill() };
   }
   function hostMsg(w, m) {
     if (!m || typeof m != 'object') return;
@@ -371,7 +371,7 @@
   function onHello(w, m) {
     let name = clean(m.name) || 'Player', c = null;
     const bump = old => { if (old && old !== w) { try { old.send({ t: 'bye', dup: 1, why: 'You opened the game on another device or tab, so this one was disconnected.' }) } catch (e) { } setTimeout(() => { try { old.close() } catch (e) { } }, 300) } };   // only that one old screen is let go, never the room
-    if (m.cid && MP.clients[m.cid]) { c = MP.clients[m.cid]; bump(c.w); c.w = w; c.on = true; if (MP.started) giveBack(c.cid) }
+    if (m.cid && MP.clients[m.cid]) { c = MP.clients[m.cid]; bump(c.w); c.w = w; c.on = true; c.off = 0; if (MP.started) giveBack(c.cid) }
     else if (MP.started) {
       const took = MP.took || {}, free = j => took[j] ? !(MP.clients[took[j]] && MP.clients[took[j]].on) : MP.owners[j] != 'host' && !(MP.clients[MP.owners[j]] && MP.clients[MP.owners[j]].on);
       let i = S.P.findIndex((p, j) => p.nm.toLowerCase() == name.toLowerCase() && free(j));
@@ -464,7 +464,8 @@
 
   setInterval(() => { try {
     if (MP.role != 'host') return; const now = Date.now(); let ch = false;
-    Object.values(MP.clients).forEach(c => { if (c.on && c.w && now - (c.seen || now) > 20000) { c.on = false; ch = true } });   // nothing heard for 20 s: shown as offline until it speaks again
+    if (document.visibilityState == 'visible' && now - (MP.awake || 0) > 8000) Object.values(MP.clients).forEach(c => { if (c.on && c.w && now - (c.seen || now) > 30000) { c.on = false; ch = true } });   // nothing heard for 30 s: shown as offline until it speaks again (not while this screen has been asleep)
+    if (!MP.started) Object.values(MP.clients).forEach(c => { if (!c.on && c.off && now - c.off > 90000) { const k = MP.slots.indexOf(c.cid); if (k >= 0) MP.slots[k] = null; delete MP.clients[c.cid]; ch = true; if (S.ph == 'setup') { applyLobby(); setupCard() } bcastLobby() } });   // gone from the lobby for 90 s: their place is freed
     if (ch) { S.ph == 'setup' ? (updHostCard(), applyLobby()) : banner(); roomPill() }
     bcast(MP.started ? { t: 'hb', n: MP.seq, cur: S.cur, h: S.h, ph: S.ph } : { t: 'hb' });
   } catch (e) { } }, 4000);
@@ -508,7 +509,7 @@
   }
   setInterval(() => { try {
     if (MP.role != 'guest') return;
-    if (MP.connected && MP.w) { MP.w.send({ t: 'hb' }); if (Date.now() - (MP.heard || Date.now()) > 16000) { const w = MP.w; MP.heard = Date.now(); try { w.close() } catch (e) { } if (MP.w === w && w.onclose) w.onclose() } }   // the host has gone quiet: drop the dead link and reconnect
+    if (MP.connected && MP.w) { MP.w.send({ t: 'hb' }); if (document.visibilityState == 'visible' && Date.now() - (MP.heard || Date.now()) > 30000) { const w = MP.w; MP.heard = Date.now(); try { w.close() } catch (e) { } if (MP.w === w && w.onclose) w.onclose() } }   // the host has gone quiet: drop the dead link and reconnect
   } catch (e) { } }, 4000);
   function turnCheck(m) {   // the host's heartbeat says whose turn it is; if this screen disagrees, fetch the official state, and if that keeps failing, refresh the page
     if (!MP.started || m.n == null || MP.busy || MP.q.length || S.an || dxBusy() || m.n !== MP.lastN) { MP.tm = 0; return }
@@ -590,7 +591,9 @@
   guestWrap('next', () => S.ph == 'holedone' ? {} : null);
   if (typeof window.caddy == 'function') guestWrap('caddy', i => (mine(i) && !MP.pending) ? { args: [i] } : null);
 
-  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState != 'visible' || MP.role != 'guest') return; if (MP.connected) { if (MP.started) { MP.lastRs = 0; resync() } } else if (MP.rjWake) MP.rjWake(); else autoRejoin() } catch (e) { } });   // phone woken up: check in straight away
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState != 'visible') return; const now = Date.now();
+    if (MP.role == 'host') { MP.awake = now; Object.values(MP.clients).forEach(c => { if (c.on) c.seen = now }); bcast(MP.started ? { t: 'hb', n: MP.seq, cur: S.cur, h: S.h, ph: S.ph } : { t: 'hb' }); return }   // this screen was asleep: say hello straight away, and don't count the sleep against anyone
+    if (MP.role != 'guest') return; if (MP.connected) { MP.heard = now; try { MP.w.send({ t: 'hb' }) } catch (e) { } if (MP.started) { MP.lastRs = 0; resync() } } else if (MP.rjWake) MP.rjWake(); else autoRejoin() } catch (e) { } });   // phone woken up: check in straight away
 
   /* a shared link like ...?join=ABCD opens the join box once. The code is then taken out of the address, so refreshing,
      or a bookmark or home-screen icon made afterwards, opens the normal start screen; and a code that has already been
