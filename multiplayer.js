@@ -86,8 +86,10 @@
     async host(code, onconn) {
       await loadMqtt(); const P = 'ttgolf/v1/' + code, conns = [], guests = {};
       const pubAll = (topic, o) => conns.forEach(c => { try { c.publish(topic, JSON.stringify(o), { qos: 1 }) } catch (e) { } });
-      await Promise.all(BROKERS.map(u => mqttOpen(u, 5000).then(c => {
-        conns.push(c); c.subscribe(P + '/h', { qos: 1 });
+      let closed = false;
+      await new Promise((ok, no) => { let left = BROKERS.length; BROKERS.forEach(u => mqttOpen(u, 5000).then(c => {
+        if (closed) { try { c.end(true) } catch (e) { } return }
+        conns.push(c); MP.relayUp = conns.length; c.subscribe(P + '/h', { qos: 1 });
         c.on('message', (tp, pl) => {
           let o; try { o = JSON.parse(pl.toString()) } catch (e) { return } if (!o || !o.g) return;
           if (o.k == 'probe') { pubAll(P + '/g/' + o.g, { k: 'ack' }); return }
@@ -95,10 +97,9 @@
           if (!w) { if (o.k == 'ping' || o.k == 'bye') return; w = guests[o.g] = relayWrap(x => pubAll(P + '/g/' + o.g, x), () => { delete guests[o.g] }); onconn(w); }
           w._in(o);
         });
-      }).catch(() => { })));
-      if (!conns.length) throw new Error('no relay server could be reached from this network');
-      MP.relayUp = conns.length;
-      return { close: () => { Object.values(guests).forEach(w => { try { w.close() } catch (e) { } }); conns.forEach(c => { try { c.end(true) } catch (e) { } }) } };
+        ok();
+      }).catch(() => { if (--left == 0 && !conns.length) no(new Error('no relay server could be reached from this network')) })) });   // ready at the first server that answers
+      return { close: () => { closed = true; Object.values(guests).forEach(w => { try { w.close() } catch (e) { } }); conns.forEach(c => { try { c.end(true) } catch (e) { } }) } };
     },
     async join(code) {
       await loadMqtt(); const P = 'ttgolf/v1/' + code, gid = 'g' + Math.random().toString(36).slice(2, 10); let reached = false;
@@ -117,7 +118,15 @@
   };
   /* host listens on both routes; a guest tries the direct route first and starts the relay route if it is slow */
   const BothNet = {
-    async host(code, onconn) {
+    async host(code, onconn, fresh) {
+      if (fresh) {   // a new random code: nobody else can be using it, so no need to check the relay for an old room first
+        const pP = PeerNet.host(code, onconn).catch(e => ({ err: e })), rP = RelayNet.host(code, onconn).catch(() => null);
+        const p = await pP;
+        if (p && p.err && p.err.type == 'unavailable-id') { rP.then(r => r && r.close()); throw p.err }
+        if (p && p.err) { const r = await rP; if (!r) throw p.err; MP.directUp = false; return { close: () => r.close() } }
+        MP.directUp = true; let r = null, shut = false; rP.then(x => { r = x; if (shut && x) x.close() });
+        return { close: () => { shut = true; try { p.close() } catch (e) { } if (r) r.close() } };
+      }
       const p = await PeerNet.host(code, onconn).catch(e => ({ err: e }));
       if (p && p.err && p.err.type == 'unavailable-id') throw p.err;   // the room's name is still taken: by a live host, or the last one for a minute after it closed
       if (await RelayNet.live(code).catch(() => false)) { if (!p.err) p.close(); const e = new Error('Room ' + code + ' is already open on another device or tab.'); e.type = 'in-use'; throw e }
@@ -136,6 +145,7 @@
     }
   };
   MP.nets = { Peer: PeerNet, Relay: RelayNet, Both: BothNet };
+  setTimeout(() => { if (MP.net === BothNet) { loadPeer().catch(() => { }); loadMqtt().catch(() => { }) } }, 1500);
   MP.net = BothNet;
 
   /* ---------- shared helpers ---------- */
@@ -206,7 +216,7 @@
       const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code;
       h += '<p>Share this code or link. Friends open the game, tap <b>Join a game</b> and type the code.</p><div class="mpcode">' + MP.code + '</div><p><small>' + esc(link) + '</small></p><p><button onclick="TTG_MP.copy()">Copy link</button><button onclick="TTG_MP.close()">Close room</button></p><div class="mpl">' + hostNames() + '</div><div class="mpvt" id="mpvt">' + hostTally() + '</div><p><small>' + esc(MP.info) + ' · version ' + MP.ver + '</small></p><p><small>Each friend takes the next free name slot below. Fill the rest yourself for anyone sharing your device. Everyone, you included, votes for a course: the course you pick below is your vote. Press Start when everyone is ready.</small></p>';
     } else {
-      h += '<p>Everyone plays on their own phone or tablet. One person hosts, everyone else joins with a room code.</p><button class="on" onclick="TTG_MP.host()">Host a game</button><button onclick="TTG_MP.joinDlg()">Join a game</button>';
+      h += '<p>Everyone plays on their own phone or tablet. One person hosts, everyone else joins with a room code.</p><button class="on" id="mphost" onclick="TTG_MP.host()"' + (MP.opening ? ' disabled>⏳ Opening a room…' : '>Host a game') + '</button><button onclick="TTG_MP.joinDlg()">Join a game</button>';
     }
     app.insertAdjacentHTML('afterbegin', h + '<div class="mpe" id="mpe"></div></div>');
   }
@@ -339,16 +349,18 @@
   function bcast(m, except) { Object.values(MP.clients).forEach(c => { if (c.on && c.w && c.cid != except) c.w.send(m) }) }
   const sendTo = (c, m) => { if (c.on && c.w) c.w.send(m) };
   MP.host = async function () {
-    if (MP.role) return;
-    MP.relayUp = 0;
+    if (MP.role || MP.opening) return;
+    MP.opening = true; MP.relayUp = 0;
+    { const b = $q('#mphost'); if (b) { b.disabled = true; b.textContent = '⏳ Opening a room…' } const el = $q('#mpe'); if (el) el.textContent = 'Opening a room. This takes a few seconds.' }
     try {
       for (let tries = 0; tries < 5; tries++) {
         const code = randCode();
-        try { MP.srv = await MP.net.host(code, onConn); MP.code = code; break } catch (e) { if (!(e && (e.type == 'unavailable-id' || e.type == 'in-use'))) throw e }
+        try { MP.srv = await MP.net.host(code, onConn, true); MP.code = code; break } catch (e) { if (!(e && (e.type == 'unavailable-id' || e.type == 'in-use'))) throw e }
       }
       if (!MP.code) throw new Error('Could not open a room. Try again.');
-      MP.info = 'Direct: ready · Relay: ' + (MP.relayUp ? MP.relayUp + ' of 3 servers connected' : 'not connected (this network blocks it)'); MP.role = 'host'; MP.owners = []; MP.clients = {}; MP.slots = []; MP.started = false; S.ph == 'setup' && render();
-    } catch (e) { const el = $q('#mpe'); if (el) el.textContent = (e && e.message) || 'Could not open a room.'; }
+      MP.info = 'Direct: ' + (MP.directUp === false ? 'not available' : 'ready') + ' · Relay: ' + (MP.relayUp ? 'connected' : 'connecting'); MP.role = 'host'; MP.owners = []; MP.clients = {}; MP.slots = []; MP.started = false; MP.opening = false; S.ph == 'setup' && render();
+    } catch (e) { MP.opening = false; const b = $q('#mphost'); if (b) { b.disabled = false; b.textContent = 'Host a game' } const el = $q('#mpe'); if (el) el.textContent = (e && e.message) || 'Could not open a room.'; }
+    finally { MP.opening = false }
   };
   MP.close = function () { try { MP.srv && MP.srv.close() } catch (e) { } Object.values(MP.clients).forEach(c => { try { c.w.send({ t: 'bye', why: 'The host closed the room.' }); c.w.close() } catch (e) { } }); MP.role = null; MP.clients = {}; MP.slots = []; MP.owners = []; MP.started = false; MP.code = ''; document.documentElement.classList.remove('mpon', 'mpguest'); const a = $q('#app'); if (a) a.classList.remove('mpwait'); render(); roomPill() };
   MP.copy = function () { const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code; try { navigator.clipboard.writeText(link); const el = $q('#mpe'); if (el) el.textContent = 'Link copied.' } catch (e) { } };
@@ -479,7 +491,7 @@
      stops the dot at a random place. Results are matched to the shot by hole, player and stroke. */
   MP.tmIn = {}; MP.tmWait = null;
   const tmKey = () => S.h + ':' + S.cur + ':' + ((S.P[S.cur] || {}).st | 0);
-  const tmOk = r => r && typeof r == 'object' && Number.isInteger(r.sq) && Math.abs(r.sq) <= 6 ? { sq: r.sq, g: ['Perfect', 'Good', 'Early', 'Late'].includes(r.g) ? r.g : (r.sq ? (r.sq < 0 ? 'Early' : 'Late') : 'Perfect'), pos: Math.max(0, Math.min(100, +r.pos || 50)) } : null;
+  const tmOk = r => r && typeof r == 'object' && r.mull ? { mull: 1, sq: 0, g: 'Mulligan', pos: 50 } : r && typeof r == 'object' && Number.isInteger(r.sq) && Math.abs(r.sq) <= 6 ? { sq: r.sq, g: ['Perfect', 'Good', 'Early', 'Late'].includes(r.g) ? r.g : (r.sq ? (r.sq < 0 ? 'Early' : 'Late') : 'Perfect'), pos: Math.max(0, Math.min(100, +r.pos || 50)) } : null;
   function tmTake(key, r) { r = tmOk(r); if (!r || typeof key != 'string') return; if (MP.tmWait && MP.tmWait.key == key) { const f = MP.tmWait.f; MP.tmWait = null; f(r) } else MP.tmIn = { [key]: r } }
   function tmFor(key, ms) {
     if (MP.tmIn[key]) { const r = MP.tmIn[key]; MP.tmIn = {}; return Promise.resolve(r) }
