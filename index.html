@@ -1243,7 +1243,7 @@ function sb(){let s='<div class="w"><table class="scl"><tr><th>Player</th>'+H.ma
  S.P.forEach((p,i)=>{const d=tot(p)-par(p);s+='<tr><td style="color:'+(COL[p.nm]||'inherit')+';text-shadow:0 0 2px #000">'+p.nm+'</td>'+p.sc.map((v,i)=>'<td class="'+scCls(v,i)+'">'+(v??'')+'</td>').join('')+'<td>'+tot(p)+'</td><td class="'+(par(p)?scTot(d):'')+'">'+(par(p)?(d>0?'+':'')+d:'')+'</td></tr>'});return s+'</table></div>'}
 function render(){const a=$('#app');
  if(S.ph=='setup'){const n=['Gabe','Rick','Ken','Jim','Trevino'];a.innerHTML='<div class="p"><div class="big">Tee up!</div><p>Enter 1–5 players (clear a name to skip it). Players take turns, farthest from the hole first.</p><div class="row">'+n.map((x,i)=>'<input class="nm" value="'+(i<2?x:'')+'" placeholder="'+x+'">').join('')+'</div><p>Tees:</p><div class="row">'+[['B','Blues (back)'],['W','Whites'],['R','Reds (forward)']].map((t,i)=>'<button class="tee'+(i?'':' on')+'" data-t="'+t[0]+'" onclick="document.querySelectorAll(\'.tee\').forEach(b=>b.classList.remove(\'on\'));this.classList.add(\'on\')">'+t[1]+'</button>').join('')+'</div><p><button class="on" onclick="setup()">Start Round ▶</button></p></div>';return}
- if(S.ph=='end'){const r=[...S.P].sort((u,v)=>tot(u)-tot(v));a.innerHTML='<div class="p"><div class="big">'+avi(r[0])+'Final: '+r[0].nm+' wins with '+tot(r[0])+'! 🏆</div>'+sb()+'<button class="on" onclick="S.ph=\'setup\';render()">🏠 Return to Clubhouse</button></div>';return}
+ if(S.ph=='end'){const r=[...S.P].sort((u,v)=>tot(u)-tot(v));a.innerHTML='<div class="p"><div class="big">'+avi(r[0])+'Final: '+r[0].nm+' wins with '+tot(r[0])+'! 🏆</div>'+sb()+'<button class="on" onclick="clubhouse()">🏠 Return to Clubhouse</button></div>';return}
  const p=S.P[S.cur],h=H[S.h];
  let s='<div class="p row"><span class="big">HOLE '+(S.h+1)+'</span><span>PAR '+h[0]+'</span><span>'+h[1]+' YDS</span><span>WIND '+h[2]+' '+h[3]+'</span></div>'+sb();
  if(S.ph=='holedone'){s+='<div class="p"><div class="big">Hole complete ✔</div>'+(GS.pop.hole||S.h==H.length-1?'':'<p><button class="on" onclick="next()">Next hole ▶</button></p>')+'</div>'}
@@ -1311,7 +1311,7 @@ function rollToInfo(C,html){RINFO={h:S.h,html:html.replace(/<small>[\s\S]*?<\/sm
   const sc=1,tw=Math.min(cr.width,tr.width);tr={left:tr.left+(tr.width-tw)/2,top:tr.top,width:tw};
   cl.classList.add('rflat');cl.animate([{transform:'none',opacity:1},{transform:'translate('+(tr.left-cr.left)+'px,'+(tr.top-cr.top)+'px) scale('+sc+')',opacity:.6}],{duration:600,delay:i*70,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{cl.remove();if(--left===0)done()}});
  C.classList.add('gone')}
-function tb(){$('#top').innerHTML='<button onclick="openSet()">⚙ Settings</button>'+(S.ph=='setup'?'':'<button '+((S.hist||[]).length?'':'disabled ')+'onclick="undo()">↶ Undo</button>'+(S.cf?'<span>Start a new game? All progress will be lost.</span><button class="on" onclick="S.cf=0;S.ph=\'setup\';clr();render()">Yes, new game</button><button onclick="S.cf=0;render()">Cancel</button>':'<button onclick="S.cf=1;render()">⟲ New Game</button>'))}
+function tb(){$('#top').innerHTML='<button onclick="openSet()">⚙ Settings</button>'+(S.ph=='setup'?'':'<button '+((S.hist||[]).length?'':'disabled ')+'onclick="undo()">↶ Undo</button>'+(S.cf?'<span>Return to the clubhouse? This round will end'+(window.TTG_MP&&TTG_MP.started?' for everyone':'')+'.</span><button class="on" onclick="clubhouse()">Yes, return</button><button onclick="S.cf=0;render()">Cancel</button>':'<button onclick="S.cf=1;render()">🏠 Return to Clubhouse</button>'))}
 /* lies, measured from each square's pixels in the artwork: a hazard (trees, water, grandstands, brown ground, off the course) only counts when hazards cover 60% or more of the square. Otherwise the square plays as the best lie that covers at least a quarter of it (green, then fairway, rough, sand). Tree squares: +1 penalty, next shot from the rough */
 let TREES=[["19,0","22,-1","6,0"],[],[],[],[],[],[],[],[]].map(a=>new Set(a));
 
@@ -1537,7 +1537,7 @@ function artFail(el){const p=(el.dataset.k||el.dataset.ah||'0:0').split(':'),png
    The whole hole shows while a hole's welcome card is up, between holes, and whenever the Whole hole button is chosen
    (remembered on this device). On narrow screens the close-up is taller, so it fills more of a phone.
    Only the picture changes: the game, its squares and its numbers are exactly the same. */
-const ZV={mode:'close',cur:null,tg:null,from:null,t0:0,raf:0};
+const ZV={mode:'close',cur:null,tg:null,from:null,t0:0,raf:0,ms:750};   // ms: how long each zoom glide takes
 try{ZV.mode=localStorage.getItem('ttg_zoom')=='whole'?'whole':'close'}catch(e){}
 function zoomSet(m){ZV.mode=m=='whole'?'whole':'close';try{localStorage.setItem('ttg_zoom',ZV.mode)}catch(e){}try{map()}catch(e){}}
 function zoomTarget(W0,H0,X,Y,cssW){const whole={z:1,vx:0,vy:0,asp:H0/W0};
@@ -1554,12 +1554,12 @@ function zoomTarget(W0,H0,X,Y,cssW){const whole={z:1,vx:0,vy:0,asp:H0/W0};
  if(narrow&&z<2.2&&!cp.done&&!S.an){z=2.2;asp=.72;const bx=cx(X(cp.x)),Vw=W0/z,hx=cx(X(h[0]));mx=hx>=bx?bx+Vw*.25:bx-Vw*.25;my=(cy(Y(cp.y))*2+cy(Y(h[1])))/3}   // phones, long way to go: stay close on the ball, looking toward the pin (an arrow points to it)
  z=Math.max(1,z);if(z<1.15)return whole;   // nearly the whole hole anyway
  const Vw=W0/z,Vh=Math.min(H0,Vw*asp);asp=Vh/Vw;return {z,vx:Math.max(0,Math.min(W0-Vw,mx-Vw/2)),vy:Math.max(0,Math.min(H0-Vh,my-Vh/2)),asp:Math.round(asp*1000)/1000}}
-function zoomView(W0,H0,X,Y,cssW){const tg=zoomTarget(W0,H0,X,Y,cssW),now=performance.now(),same=(a,b)=>a&&b&&Math.abs(a.z-b.z)<1e-3&&Math.abs(a.vx-b.vx)<.5&&Math.abs(a.vy-b.vy)<.5&&a.asp===b.asp;
- if(!ZV.cur||ZV.cur.asp!==tg.asp||reduced()||GS.anim===0){ZV.cur=tg;ZV.tg=tg;ZV.from=null;return tg}
+function zoomView(W0,H0,X,Y,cssW){const tg=zoomTarget(W0,H0,X,Y,cssW),now=performance.now(),same=(a,b)=>a&&b&&Math.abs(a.z-b.z)<1e-3&&Math.abs(a.vx-b.vx)<.5&&Math.abs(a.vy-b.vy)<.5&&Math.abs(a.asp-b.asp)<.002;
+ if(!ZV.cur||reduced()||GS.anim===0){ZV.cur=tg;ZV.tg=tg;ZV.from=null;return tg}
  if(!same(ZV.tg,tg)){ZV.from=Object.assign({},ZV.cur);ZV.tg=tg;ZV.t0=now}
  if(!ZV.from)return ZV.cur=tg;
- const u=Math.min(1,(now-ZV.t0)/500),e=u*u*(3-2*u),f=ZV.from,lz=Math.exp(Math.log(f.z)+(Math.log(tg.z)-Math.log(f.z))*e),
-  v={z:lz,vx:f.vx+(tg.vx-f.vx)*e,vy:f.vy+(tg.vy-f.vy)*e,asp:tg.asp};
+ const u=Math.min(1,(now-ZV.t0)/ZV.ms),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,f=ZV.from,lz=Math.exp(Math.log(f.z)+(Math.log(tg.z)-Math.log(f.z))*e),   // ease in and out
+  asp=f.asp+(tg.asp-f.asp)*e,Vw=W0/lz,Vh=Math.min(H0,Vw*asp),v={z:lz,vx:Math.max(0,Math.min(W0-Vw,f.vx+(tg.vx-f.vx)*e)),vy:Math.max(0,Math.min(H0-Vh,f.vy+(tg.vy-f.vy)*e)),asp:Vh/Vw};
  if(u>=1){ZV.from=null;ZV.cur=tg;return tg}
  if(!ZV.raf)ZV.raf=requestAnimationFrame(()=>{ZV.raf=0;try{if(!S.an)map()}catch(e){}});return ZV.cur=v}
 function zoomButtons(cv){const par=cv.parentElement;if(!par)return;let zb=par.querySelector(':scope>.zmb');
@@ -1668,7 +1668,7 @@ function fpop(){const pr=H.map(h=>h[0]),R=S.P.map(p=>({p,t:tot(p),d:tot(p)-par(p
  const bt=best?bl.slice(0,3).map(x=>x[0]+' (hole '+(x[1]+1)+')').join(', ')+(bl.length>3?' +'+(bl.length-3)+' more':'')+': '+best.v+' on a par '+pr[bl[0][1]]+' = <b>'+nmf(best.rel,best.v)+'</b>':'—';
  const rows=R.map(r=>'<tr class="'+(r.rk==1?'win':'')+'"><td>'+(M[r.rk-1]||r.rk)+'</td><td>'+avi(r.p)+gn(r.p)+bdg(r.p)+'</td>'+r.p.sc.map((v,i)=>{const d=v==null?0:v-pr[i];return '<td class="'+(v==null?'':d<=-2?'e':d==-1?'b':d==1?'o':d>=2?'d':'')+'">'+(v==1?'⛳':v??'')+'</td>'}).join('')+'<td><b>'+r.t+'</b></td><td>'+sg(r.d)+'</td></tr>').join('');
  return '<div class="ov"><div class="p hp fp"><div class="hh">🏆 Round Complete: '+cName()+' Open 🏆</div><div class="tro">🏆</div>'+cbBan()+'<div class="hg"><div class="wide"><span>'+(tie?'Winners (tie)':'Winner')+'</span><b>'+W.map(r=>gn(r.p)).join(' & ')+' 🎉</b></div><div><span>Winning score</span><b>'+W[0].t+' ('+sg(W[0].d)+')</b></div><div><span>Course par</span><b>'+cPar()+' · '+cYds()+' yds</b></div><div class="wide"><span>Best hole of the round</span><b style="font-size:13px">'+bt+'</b></div></div>'
- +'<div class="w">'+finTab()+'</div>'+achList()+'<button class="on" onclick="next()">See final results</button><button onclick="S.ph=\'setup\';clr();render()">⟲ New Game</button></div></div>'}
+ +'<div class="w">'+finTab()+'</div>'+achList()+'<button class="on" onclick="next()">See final results</button><button onclick="clubhouse()">🏠 Return to Clubhouse</button></div></div>'}
 function aimTxt(x,y){const hl=hole(),dx=hl[0]-x,dy=hl[1]-y,ax=Math.abs(dx)>=Math.abs(dy),nd=ax?dy:dx;return nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'dead straight'}
 function hpop(){const h=H[S.h],NM={'-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey'};
  const rows=[...S.P].sort((a,b)=>a.st-b.st).map(p=>{const d=p.st-h[0];return '<tr><td>'+avi(p)+gn(p)+bdg(p)+'</td><td>'+p.st+'</td><td>'+(p.st==1?'Hole in one! 🎉':d<-2?'Albatross':d>2?'+'+d:NM[d])+'</td><td>'+(p.earn||(p.under?'none (slots full)':'—'))+'</td></tr>'}).join('');
@@ -2466,6 +2466,9 @@ function tmDock(o,K,r){tmUndock(1);const t=tmTarget();if(!t||!r)return;const src
 function tmPlace(){if(!TMK)return;if(S.ph=='setup'||!$('#cv')){tmUndock(1);return}if(document.querySelector('#app .ov:not(.rpo)')){tmUndock();return}
  const t=tmTarget();if(!t){tmUndock(1);return}if(!TMK.classList.contains('fly'))Object.assign(TMK.style,{left:Math.round(t.left)+'px',top:Math.round(t.top)+'px',width:Math.round(t.width)+'px',height:Math.round(t.height)+'px'})}
 addEventListener('resize',()=>{try{tmPlace()}catch(e){}});
+/* Return to Clubhouse: ends the round (online, multiplayer.js sends it to everyone). goClubhouse also closes an open timing bar cleanly. */
+function goClubhouse(){S.cf=0;document.querySelectorAll('.tmov').forEach(o=>o._abort?o._abort():o.remove());try{tmUndock(1)}catch(e){}DX.busy=false;S.an=null;S.res=null;S.ph='setup';clr();render()}
+function clubhouse(){goClubhouse()}
 function tmBar(p,c,v,K,opt){opt=opt||{};tmUndock(1);return new Promise(res=>{const o=tmOv();
  o.innerHTML=tmHTML(p,c,v,K,'Stop the dot in the green. Dark green is perfect.',1);
  document.body.appendChild(o);
@@ -2478,7 +2481,7 @@ function tmBar(p,c,v,K,opt){opt=opt||{};tmUndock(1);return new Promise(res=>{con
   const hit=()=>{if(done||performance.now()<t0)return;done=true;run=false;clearTimeout(lim);const bw=bar.clientWidth||1,r=tmScore(K,pos,dot.offsetWidth/bw*100);r.pos=Math.round(pos*10)/10;
    msg.textContent=(msg.dataset.late?"Time's up. ":'')+tmSay(r)+(opt.practice?' (practice)':'');o.classList.add('tm-'+r.g.toLowerCase());btn.disabled=true;
    setTimeout(()=>{removeEventListener('keydown',kd,true);if(opt.practice){o.remove();res(r);return}tmDock(o,K,r);tmFade(o);res(r)},opt.practice?1600:GS.anim===0?250:650)};
- addEventListener('keydown',kd,true);btn.onclick=hit;bar.onpointerdown=e=>{e.preventDefault();hit()};try{btn.focus()}catch(e){}})}
+ o._abort=()=>{if(done)return;done=true;run=false;clearTimeout(lim);removeEventListener('keydown',kd,true);o.remove();res({sq:0,g:'Perfect',pos:50})};addEventListener('keydown',kd,true);btn.onclick=hit;bar.onpointerdown=e=>{e.preventDefault();hit()};try{btn.focus()}catch(e){}})}
 swing=async function(){if(S.ph!='play'||DX.busy)return;if(S.res){S.res=null;render()}
  if(S.club==5&&puttOff(S.P[S.cur]))S.club=4;
  const p=S.P[S.cur],c=C[S.club],k=S.tok,pf=k[3]||k[4],vals=[r1(c[1])];if(c[2])for(let i=0;i<c[2];i++)vals.push(r1(c[3]));else vals.push(r1(4));

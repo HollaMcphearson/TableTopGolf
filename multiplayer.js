@@ -161,7 +161,7 @@
 .mpd .mpcin{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:26px}.mpd .mpe{color:var(--pen,#c00);font-weight:800;min-height:1.2em;white-space:pre-line}
 .mpbn{margin:0 0 8px;padding:8px 12px;border-radius:12px;border:3px dashed var(--ln,#333);background:color-mix(in srgb,var(--act,#ffd200) 35%,var(--pn,#fff));color:var(--ink,#000);font-weight:800;text-align:center}
 #app.mpwait .swb{pointer-events:none;opacity:.5;filter:grayscale(.4)}
-.mpguest #top button[onclick^="S.cf"],.mpguest #top button[onclick="undo()"],.mpguest .rmp{display:none!important}
+.mpguest #top button[onclick="undo()"],.mpguest .rmp{display:none!important}
 .mpon #top .mpst{font-weight:800;padding:0 6px}\n.mprd{margin:12px 0}.mprd button{display:block;width:100%;min-height:64px;font-weight:900!important;font-size:22px!important;line-height:1.15!important;letter-spacing:.5px;padding:16px!important;border-radius:16px!important;border:4px solid #0d5e2a!important;background:#1fa34a!important;color:#fff!important;box-shadow:0 6px 0 #0d5e2a,0 0 0 6px rgba(31,163,74,.25)!important;animation:mprdp 1.4s ease-in-out infinite}.mprd button.on{background:#e8f6ec!important;color:#0d5e2a!important;animation:none;box-shadow:0 3px 0 #0d5e2a!important}@keyframes mprdp{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}@media (prefers-reduced-motion:reduce){.mprd button{animation:none}}.mprd small{display:block;text-align:center;margin-top:6px}.mprd button{width:100%;font-size:18px;padding:10px}.mpvo{margin:8px 0}.mpvb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.mpvb button{display:flex;justify-content:space-between;gap:6px;padding:8px}.mpvb button span{font-weight:900;opacity:.8}.mpvt{margin:6px 0}.mpvt span{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:rgba(128,128,128,.22);font-size:12px}.mpvt span.on{background:var(--ac,#2a8);color:var(--onac,#fff);font-weight:800}`;
     document.head.appendChild(st);
   }
@@ -257,10 +257,9 @@
     try {
       css();
       if (S.ph == 'setup') {
-        if (MP.role && MP.started) { MP.started = false; MP.rd = false; MP.mv = null; Object.values(MP.clients).forEach(c => { c.ready = false; c.vote = null }); if (MP.role == 'host') bcastLobby() }
+        if (MP.role && MP.started) { MP.started = false; MP.rd = false; MP.mv = null; Object.values(MP.clients).forEach(c => { c.ready = false; c.vote = null }); if (MP.role == 'host') { bcast({ t: 'home' }); bcastLobby() } }
         if (MP.role == 'host') { setupCard(); applyLobby() } else setupCard();
       } else banner();
-      if (MP.role == 'guest' && S.ph != 'setup') document.querySelectorAll('#app button').forEach(b => { if (/New Game|New Round|Return to Clubhouse/.test(b.textContent)) b.style.display = 'none' });
       roomPill();
     } catch (e) { console.error(e) }
   };
@@ -401,6 +400,7 @@
       if (dxBusy() || S.an) { const cur = S.cur, st = (S.P[cur] || {}).st; idle().then(() => { if (S.cur == cur && (S.P[cur] || {}).st == st) onReq(c, m) }); return }
       const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).map(v => v ? 1 : 0); S.pk = 1; MP.force = true; try { window.swing() } finally { MP.force = false } return;
     }
+    if (m.name == 'home') { if (S.ph != 'setup') window.goClubhouse(); return }
     if (m.name == 'tm') { if (MP.owners[S.cur] == c.cid) tmTake(m.key, m.r); return }
     if (m.name == 'mull') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid) { MP.force = true; try { window.mull(i) } finally { MP.force = false } } }
     if (m.name == 'caddy') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid && typeof window.caddy == 'function') { MP.force = true; try { window.caddy(i) } finally { MP.force = false } } }
@@ -501,6 +501,9 @@
     return r || { sq: 0, g: 'Perfect', pos: 50 };   // a guest that heard nothing: the host's next update puts the ball where it really went
   };
 
+  /* Return to Clubhouse from a guest's device: the host ends the round for everyone */
+  { const ch0 = window.clubhouse; window.clubhouse = function () { if (MP.role == 'guest' && MP.started && S.ph != 'end') { S.cf = 0; if (MP.connected) MP.w.send({ t: 'req', name: 'home' }); render(); return } return ch0.apply(this, arguments) } }
+
   /* ---------- guest ---------- */
   MP.joinDlg = function (code) {
     css(); let sv = {}; try { sv = JSON.parse(localStorage.getItem(SAVEJ) || '{}') } catch (e) { }
@@ -557,6 +560,7 @@
     MP.heard = Date.now();
     if (m.t == 'hb') { turnCheck(m); return }
     if (m.t == 'tm') { tmTake(m.key, m.r); return }
+    if (m.t == 'home') { if (S.ph != 'setup') { MP.gen = (MP.gen || 0) + 1; MP.q.length = 0; MP.busy = false; window.MPQ = null; MP.replay = false; MP.pending = false; MP.tmIn = {}; window.goClubhouse() } return }   // the round was ended: everyone back to the clubhouse
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
     if (m.t == 'lobby') { MP.names = m.names || []; MP.me = m.me || MP.me; MP.taken = m.taken || { av: [], col: [] }; MP.rd = !!m.ready; MP.mv = Number.isInteger(m.mv) ? m.mv : null; MP.votes = m.votes || []; if (MP.started && S.ph == 'end') { MP.started = false; S.ph = 'setup'; render() } else if (!MP.started) guestLobby(); return }
     if (m.t == 'owners') { MP.owners = m.owners || []; if (m.removed && m.removed === MP.cid) MP.hostMsg = 'The host removed your player from this round. You can keep watching.'; if (MP.started) render(); return }
