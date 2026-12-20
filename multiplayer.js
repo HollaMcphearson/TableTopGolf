@@ -163,14 +163,14 @@
   /* ---------- UI ---------- */
   function css() {
     if ($q('#mpcss')) return; const st = document.createElement('style'); st.id = 'mpcss';
-    st.textContent = `#mppill{position:fixed;right:10px;bottom:10px;z-index:60;font:700 13px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:0;background:rgba(20,30,40,.82);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#mppill.off{background:#b4462e}
+    st.textContent = `#mppill{position:fixed;right:10px;bottom:10px;z-index:40;font:700 13px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:0;background:rgba(20,30,40,.82);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#mppill.off{background:#b4462e}
 .mpc small,.mpd small{opacity:.8}.mpc .mpcode{font:900 34px/1 ui-monospace,monospace;letter-spacing:6px;padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac,#e52521) 14%,transparent);display:inline-block;margin:4px 0}
 .mpc .mpl{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.mpc .mpl span{padding:3px 10px;border-radius:999px;border:2px solid var(--ln,#333);font-weight:800}.mpc .mpl span.off{opacity:.45}
 .mpd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}.mpd .p{max-width:420px;width:100%;box-sizing:border-box;margin:0}.mpd input{width:100%;box-sizing:border-box;margin:3px 0 8px;font-size:18px}
 .mplk{margin:8px 0}.mplk .avg{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:230px;overflow:auto}.mplk .avg button.on{outline:3px solid var(--ac,#e52521)}.mplk .avg span{font-size:11px}.mpsw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mpsw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ln,#333);padding:0;margin:0}.mpsw button.on{outline:3px solid var(--ac,#e52521);outline-offset:2px}.mpsw button:disabled{opacity:.25}
 .mpd .mpcin{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:26px}.mpd .mpe{color:var(--pen,#c00);font-weight:800;min-height:1.2em;white-space:pre-line}
 .mpbn{margin:0 0 8px;padding:8px 12px;border-radius:12px;border:3px dashed var(--ln,#333);background:color-mix(in srgb,var(--act,#ffd200) 35%,var(--pn,#fff));color:var(--ink,#000);font-weight:800;text-align:center}
-#app.mpwait .swb{pointer-events:none;opacity:.5;filter:grayscale(.4)}
+#app.mpwait .swb{pointer-events:none;opacity:.5;filter:grayscale(.4)}\n.swb button.mpplw{opacity:.55;filter:grayscale(.6);cursor:not-allowed;animation:none!important}.swb .mppl{font-size:.7em;opacity:.8;margin-right:6px;text-transform:uppercase;letter-spacing:.5px}
 .mpguest #top button[onclick="undo()"],.mpguest .rmp{display:none!important}
 .mpon #top .mpst{font-weight:800;padding:0 6px}\n.mprd{margin:12px 0}.mprd button{display:block;width:100%;min-height:64px;font-weight:900!important;font-size:22px!important;line-height:1.15!important;letter-spacing:.5px;padding:16px!important;border-radius:16px!important;border:4px solid #0d5e2a!important;background:#1fa34a!important;color:#fff!important;box-shadow:0 6px 0 #0d5e2a,0 0 0 6px rgba(31,163,74,.25)!important;animation:mprdp 1.4s ease-in-out infinite}.mprd button.on{background:#e8f6ec!important;color:#0d5e2a!important;animation:none;box-shadow:0 3px 0 #0d5e2a!important}@keyframes mprdp{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}@media (prefers-reduced-motion:reduce){.mprd button{animation:none}}.mprd small{display:block;text-align:center;margin-top:6px}.mprd button{width:100%;font-size:18px;padding:10px}.mpvo{margin:8px 0}.mpvb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.mpvb button{display:flex;justify-content:space-between;gap:6px;padding:8px}.mpvb button span{font-weight:900;opacity:.8}.mpvt{margin:6px 0}.mpvt span{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:rgba(128,128,128,.22);font-size:12px}.mpvt span.on{background:var(--ac,#2a8);color:var(--onac,#fff);font-weight:800}`;
     document.head.appendChild(st);
@@ -246,12 +246,15 @@
     });
   }
   function banner() {
-    const app = $q('#app'); if (!app) return; const old = $q('#app .mpbn'); if (old) old.remove();
+    const app = $q('#app'); if (!app) return; app.querySelectorAll('.mpbn').forEach(e => e.remove());   // every old banner, so none doubles up
     app.classList.remove('mpwait'); document.documentElement.classList.toggle('mpon', !!MP.role); document.documentElement.classList.toggle('mpguest', MP.role == 'guest');
     if (MP.started && MP.hostMsg) app.insertAdjacentHTML('afterbegin', '<div class="mpbn">' + esc(MP.hostMsg) + '</div>');
     if (!MP.role || !MP.started || (S.ph != 'play')) return;
     const locked = !mine(), p = S.P[S.cur]; if (!p) return;
-    if (locked) {
+    if (locked && planIdx() != null) {   // you can plan your own next shot below; only SWING waits
+      const cl = MP.clients[MP.owners[S.cur]];
+      app.insertAdjacentHTML('afterbegin', '<div class="mpbn">⏳ Waiting for ' + esc(p.nm) + (cl ? ' (' + esc(cl.name) + ')' : '') + '… Plan your next shot below: pick your club, aim and tokens, and SWING when it is your turn.' + (MP.role == 'host' ? ' <button onclick="TTG_MP.takeover()">Take over this player</button>' : '') + '</div>');
+    } else if (locked) {
       app.classList.add('mpwait');
       const cl = MP.clients[MP.owners[S.cur]], off = MP.role == 'host' && cl && !cl.on;
       app.insertAdjacentHTML('afterbegin', '<div class="mpbn">⏳ Waiting for ' + esc(p.nm) + (cl ? ' (' + esc(cl.name) + ')' : '') + (off ? ' — their device is offline' : '') + '…' + (MP.role == 'host' ? ' <button onclick="TTG_MP.takeover()">Take over this player</button>' : '') + '</div>');
@@ -259,6 +262,49 @@
       app.classList.add('mpwait');
     }
   }
+  /* ---------- plan your next shot (20 Dec 2026) ----------
+     While someone else is playing, the swing card shows your own ball: pick a club, aim and tokens for your next shot. They are
+     kept (on this device only) and ready when your turn comes; SWING stays grey until then. During someone's shot (dice, timing
+     bar, ball flying) the card shows their shot as before. */
+  let PLAN = null, lastSw = false;
+  const pkey = i => { const p = S.P[i]; return S.h + '|' + i + '|' + p.st + '|' + p.x + ',' + p.y + '|' + p.path.length };
+  function planIdx() {
+    if (!MP.role || !MP.started || S.ph != 'play' || !S.P || !S.P[S.cur] || mine(S.cur) || MP.replay || dxBusy() || S.an) return null;
+    let j = null, d = -1; S.P.forEach((p, i) => { if (MP.owners[i] === me() && !p.done) { const v = dist(p); if (v > d) { d = v; j = i } } }); return j;
+  }
+  MP.planIdx = planIdx;
+  const planDef = j => { const p = S.P[j]; return { key: pkey(j), club: onTee(p) ? 0 : (dist(p) <= 2 && terr(S.h, p.x, p.y) == 'G' && !puttOff(p) ? 5 : 1), aim: 0, tok: [0, 0, 0, 0, 0], pk: 0 } };
+  const planGet = k => ({ key: k, club: S.club, aim: S.aim, tok: (S.tok || [0, 0, 0, 0, 0]).slice(), pk: S.pk });
+  const planPut = (P, i) => { const p = S.P[i]; S.club = P.club; S.aim = P.aim; S.tok = P.tok.map((v, k) => v && p.tk && p.tk[k] ? 1 : 0); S.pk = P.pk; S.pkKey = P.key };
+  function withPlan(fn, self, args) { const j = MP.inPlan ? null : planIdx(); if (j == null) return fn.apply(self, args); const c = S.cur; MP.inPlan = true; MP.planRender = false; S.cur = j;
+    try { return fn.apply(self, args) } finally { S.cur = c; MP.inPlan = false; if (MP.planRender) { MP.planRender = false; render() } } }
+  // the card's own buttons work on your ball while you plan
+  { const m0 = window.map; if (typeof m0 == 'function') window.map = function () { if (MP.inPlan) return; return m0.apply(this, arguments) } }   // the map always shows the player who is playing
+  ['aimSnap', 'auto', 'aimStep', 'tokTog'].forEach(n => { const f = window[n]; if (typeof f == 'function') window[n] = function () { return withPlan(f, this, arguments) } });
+  function planMark() {
+    const a = $q('#app'); if (!a) return; const sw = a.querySelector('button[onclick="swing()"]');
+    if (sw) { sw.disabled = true; sw.classList.remove('rdy'); sw.classList.add('mpplw'); sw.textContent = '⏳ Waiting for ' + S.P[S.cur].nm }
+    a.querySelectorAll('.cadb').forEach(b => { b.disabled = true; b.title = 'Ask the caddy when it is your turn' });
+    const w = a.querySelector('.swb .who'); if (w && !w.querySelector('.mppl')) w.insertAdjacentHTML('afterbegin', '<span class="mppl">Your next shot:</span>');
+  }
+  const render_plan = render;
+  render = function () {
+    if (MP.inPlan) { MP.planRender = true; return }   // a button on the planning card: drawn once the card's ball is put back
+    const j = planIdx();
+    if (j == null) {
+      lastSw = false;
+      if (PLAN && S.ph == 'play' && S.P && S.P[S.cur] && mine(S.cur) && !MP.replay && !dxBusy() && !S.an) { if (PLAN.key == pkey(S.cur)) planPut(PLAN, S.cur); PLAN = null }   // your turn: the shot you planned is ready
+      else if (PLAN && S.ph != 'play') PLAN = null;
+      return render_plan.apply(this, arguments);
+    }
+    const k = pkey(j);
+    if (!PLAN || PLAN.key != k) { PLAN = planDef(j); planPut(PLAN, j) } else if (!lastSw) planPut(PLAN, j);   // back from someone's shot: your plan as you left it
+    S.pkKey = k;
+    const c = S.cur, t0 = (typeof GS != 'undefined' && GS.pop) ? GS.pop.turn : null; MP.inPlan = true; S.cur = j; if (t0 != null) GS.pop.turn = false;
+    try { render_plan.apply(this, arguments) } finally { S.cur = c; MP.inPlan = false; MP.planRender = false; if (t0 != null) GS.pop.turn = t0; PLAN = planGet(k); lastSw = true }
+    try { map() } catch (e) { }
+    try { banner(); planMark() } catch (e) { }
+  };
   const render_mp = render;
   render = function () {
     // the "your turn" card is only for the player whose turn it is
