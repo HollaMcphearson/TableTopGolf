@@ -435,7 +435,7 @@
       const args = [...arguments], ctx = ctxNow(); window.MPL = []; MP.hb = (MP.hb || 0) + 1;
       let r; try { r = f.apply(this, args) } finally {
         const rolls = (window.MPL || []).slice(); window.MPL = null;
-        bcast({ t: 'act', name, args, rolls, ctx, n: ++MP.seq });
+        bcast({ t: 'act', name, args, rolls, ctx, tms: window.TMS, n: ++MP.seq });
       }
       Promise.resolve(r).then(() => idle(name == 'next' ? () => S.ph != 'holedone' : null)).then(() => { bcast({ t: 'snap', snap: snapAll(), n: ++MP.seq }); MP.hb--; }, () => { MP.hb-- });
       return r;
@@ -583,7 +583,7 @@
         else if (m.t == 'act') {
           if (!MP.started) continue; MP.pending = false;
           if (!Array.isArray(S.hist)) S.hist = [];
-          if (m.name == 'swing') { const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).slice(); S.pk = 1 }
+          if (typeof window.tmHost == 'function') window.tmHost(m.tms); if (m.name == 'swing') { const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).slice(); S.pk = 1 }
           window.MPQ = (m.rolls || []).slice(); MP.replay = true; let r;
           try { r = window[m.name].apply(null, m.args || []) } catch (e) { console.error(e) } finally { MP.replay = false }
           try { await upTo(r, 30000) } catch (e) { }
