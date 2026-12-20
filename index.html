@@ -590,7 +590,49 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 #crd .kq-scw{overflow-x:auto;margin:10px auto 28px;max-width:min(720px,96vw);background:rgba(255,255,255,.94);color:#222;border-radius:12px;padding:8px;box-sizing:border-box}#crd .kq-scw table{margin:0 auto;font-size:13px}#crd .kq-scw td,#crd .kq-scw th{padding:3px 4px}</style>
 <style>/* close-up map buttons */ #app .p.mp>.zmb{position:absolute;z-index:4;display:flex;gap:6px}#app .p.mp>.zmb[hidden]{display:none}#app .p.mp>.zmb button{margin:0;padding:5px 11px;font-size:13px;line-height:1.2;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}@media (max-width:600px){#app .p.mp>.zmb button{padding:4px 9px;font-size:12px}}</style>
 <style>/* course designer & sharing */ #ttgpv{position:sticky;top:0;z-index:140;background:#ffd23f;color:#1b1b1b;font:700 14px/1.35 system-ui,sans-serif;padding:8px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}#ttgpv a{color:#0b4bb3;margin-left:6px}
-.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}</style>
+.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}.ov.tmov{z-index:75}.dvr.tmtry{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dvr.tmtry button{white-space:nowrap;flex:0 0 auto;width:auto}.ov.tmov .p.tmp{max-width:460px;width:100%;text-align:center}
+.tmw{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+.tmt{position:relative;height:40px;border:2px solid var(--ln);border-radius:10px;background:color-mix(in srgb,var(--ln) 14%,var(--pp));overflow:hidden;cursor:pointer;touch-action:manipulation;margin:6px 0 4px}
+.tmz{position:absolute;top:0;bottom:0;background:rgba(62,224,106,.45);box-shadow:inset 2px 0 0 #1f9e47,inset -2px 0 0 #1f9e47}
+.tmpf{position:absolute;top:0;bottom:0;background:#1f9e47}
+.tmm{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.tmd{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe5ea 60%,#9aa5b0);box-shadow:0 0 0 2px var(--ln),0 2px 4px rgba(0,0,0,.4)}
+.tme{display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+.tmr{font-weight:bold;min-height:1.4em;margin:8px 0}.tmb{font-size:18px;padding:8px 28px}
+.tm-perfect .tmr,.tm-good .tmr{color:#1f9e47}.tm-early .tmr,.tm-late .tmr{color:var(--pen)}
+
+/* timing bar, per skin */
+.tmt,.tmz,.tmpf,.tmd{transition:none}.tm-perfect .tmpf,.tm-good .tmz{animation:tmflash .32s ease-in-out 3}
+@keyframes tmflash{50%{filter:brightness(1.5) saturate(1.3)}}
+:root[data-skin="8"] .tmt{height:44px;border:4px solid var(--ln);border-radius:0;background:var(--bt);box-shadow:inset 0 0 0 3px var(--bt),inset 0 0 0 5px color-mix(in srgb,var(--ln) 40%,transparent),5px 5px 0 rgba(0,0,0,.55)}
+:root[data-skin="8"] .tmz{background:repeating-linear-gradient(90deg,#58d854 0 6px,#80d010 6px 12px);box-shadow:inset 3px 0 0 #000,inset -3px 0 0 #000}
+:root[data-skin="8"] .tmpf{background:#00a800;box-shadow:inset 3px 0 0 #000,inset -3px 0 0 #000}
+:root[data-skin="8"] .tmm{border-left:3px dotted var(--ln)}
+:root[data-skin="8"] .tmd{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:0;background:#fcfcfc;box-shadow:0 0 0 3px #000,4px 4px 0 3px rgba(0,0,0,.45)}
+:root[data-skin="8"] .tme{font:18px "VT323",monospace;opacity:1}:root[data-skin="8"] .tmr{font:22px/1.1 "VT323",monospace}
+:root[data-skin="8"] .tm-perfect .tmpf,:root[data-skin="8"] .tm-good .tmz{animation:tmblink8 .2s steps(1) 5}@keyframes tmblink8{50%{filter:invert(1)}}
+:root[data-skin="16"] .tmt{height:42px;border:2px solid #10102a;border-radius:6px;background:linear-gradient(color-mix(in srgb,var(--bt) 70%,#fff) 0 45%,var(--bt) 45%);box-shadow:inset 0 0 0 2px var(--ln),inset 0 0 0 4px color-mix(in srgb,var(--ln) 35%,#fff),0 3px 0 rgba(0,0,0,.35)}
+:root[data-skin="16"] .tmz{background:linear-gradient(#9cf08a 0 45%,#4cc23c 45%);box-shadow:inset 2px 0 0 #10102a,inset -2px 0 0 #10102a}
+:root[data-skin="16"] .tmpf{background:linear-gradient(#3fb04a 0 45%,#1f7a2c 45%);box-shadow:inset 2px 0 0 #10102a,inset -2px 0 0 #10102a}
+:root[data-skin="16"] .tmm{border-left:2px dashed #10102a;opacity:.5}
+:root[data-skin="16"] .tmd{background:radial-gradient(circle at 35% 30%,#fff 0 30%,#d8dcf0 30% 65%,#9aa0c0 65%);box-shadow:0 0 0 2px #10102a,0 2px 0 2px rgba(0,0,0,.3)}
+:root[data-skin="16"] .tme{font:14px "DotGothic16",sans-serif}:root[data-skin="16"] .tmr{font:700 18px "Pixelify Sans",sans-serif}
+:root[data-skin="16"] .tm-perfect .tmpf,:root[data-skin="16"] .tm-good .tmz{animation:tmflash .3s steps(2) 3}
+:root[data-skin="64"] .tmt{height:46px;border:3px solid var(--ln);border-radius:999px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bt) 80%,#000),var(--bt) 40%,color-mix(in srgb,var(--bt) 85%,#fff));box-shadow:inset 0 4px 0 rgba(0,0,0,.15),0 4px 0 color-mix(in srgb,var(--ln) 75%,#000)}
+:root[data-skin="64"] .tmz{background:linear-gradient(#a6f28f,#4fd16a 55%,#2fa64c);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 3px 0 0 #1b7a35,inset -3px 0 0 #1b7a35}
+:root[data-skin="64"] .tmpf{background:linear-gradient(#5fe07a,#1f9e47 55%,#14743a);box-shadow:inset 0 3px 0 rgba(255,255,255,.45)}
+:root[data-skin="64"] .tmm{border-left:3px dashed color-mix(in srgb,var(--ln) 55%,transparent)}
+:root[data-skin="64"] .tmd{width:30px;height:30px;margin:-15px 0 0 -15px;box-shadow:0 0 0 3px var(--ln),0 4px 0 3px rgba(0,0,0,.3)}
+:root[data-skin="64"] .tme{font:600 13px "Baloo 2",sans-serif}:root[data-skin="64"] .tmr{font:400 21px "Lilita One",sans-serif;letter-spacing:.5px}
+:root[data-skin="64"] .tm-perfect .tmr,:root[data-skin="64"] .tm-good .tmr{animation:boxpop .35s cubic-bezier(.2,1.6,.4,1) both}
+:root[data-skin="hd"] .tmt{height:44px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,var(--pp));box-shadow:inset 0 2px 6px rgba(0,0,0,.18)}
+:root[data-skin="hd"] .tmz{background:linear-gradient(180deg,rgba(74,222,128,.6),rgba(34,197,94,.45));box-shadow:none}
+:root[data-skin="hd"] .tmpf{background:linear-gradient(180deg,#34d399,#16a34a);box-shadow:0 0 14px rgba(34,197,94,.65)}
+:root[data-skin="hd"] .tmm{border-left:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+:root[data-skin="hd"] .tmd{width:28px;height:28px;margin:-14px 0 0 -14px;box-shadow:0 4px 10px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.08)}
+:root[data-skin="hd"] .tme{font:700 12px "Nunito",sans-serif}:root[data-skin="hd"] .tmr{font:900 18px "Nunito",sans-serif}
+@media (prefers-reduced-motion:reduce){.tm-perfect .tmpf,.tm-good .tmz,.tm-perfect .tmr,.tm-good .tmr{animation:none!important}}
+</style>
 </head><body><header id="hdr"><h1>⛳ Table Top Golf</h1><div id="top" class="row" style="justify-content:flex-end"></div></header><div id="app"></div><div id="cel"></div><div id="set"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -1080,6 +1122,10 @@ let T=[{"x0":-4,"y1":3,"rows":["..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",".RRRRRRRROORR
 let H=[[4,460,'S',3,[2,-2],[6,-4],[23,-5]],[4,380,'E',1,[3,-1],[6,-1],[19,7]],[3,320,'S',1,[2,1],[5,0],[16,0]],[5,540,'W',3,[2,-1],[3,-1],[27,4]],[4,480,'S',2,[2,2],[4,5],[24,-1]],[4,460,'S',3,[2,2],[4,4],[23,5]],[3,340,'N',0,[1,3],[4,4],[17,4]],[5,560,'N',3,[2,1],[5,1],[28,-1]],[4,480,'E',2,[2,0],[3,3],[24,5]]];
 // club: name, die, fade dice count, fade sides, min roll, fade impact
 const C=[['Driver',20,2,6,10,-6],['Wood',12,2,6,6,-6],['Long Iron',10,2,4,5,-4],['Short Iron',8,2,4,4,-4],['Wedge',6,0,0,0,0],['Putter',4,0,0,0,0]];
+// fade/draw (20 Dec 2026): on every club the fade/draw roll sets how hard the TIMING BAR is; where the player stops the dot sets the sideways squares
+const CVR=c=>c[2]?[c[2]+c[5],c[2]*c[3]+c[5]]:null;   // lowest and highest fade/draw roll for a club (Driver/Wood -4..+6, irons -2..+4)
+const SD4=r=>r==1?-1:r==4?1:0;                       // Wedge & Putter: 1D4 fade/draw, 2 or 3 = 0 (like a 6 on the Driver's 2D6), 1 = -1, 4 = +1; it sets their timing bar too
+let SKC=null;                                        // timing bar result for the shot being played: {sq, g}
 const TK=[['♻️','Mulligan: do-over, no stroke counted'],['☄️','Power Shot: +6 distance'],['🫣','Ignore lie penalty'],['💯','Perfect fade/draw, ignores wind'],['👑','+6 distance and perfect fade/draw']];
 const COL={Gabe:'#ffffff',Rick:'#e03030',Ken:'#8a2be2',Jim:'#ff9020',Trevino:'#f2d82b'};
 const LN={G:'GREEN',F:'FAIRWAY',R:'ROUGH',S:'SAND TRAP',T:'TEE BOX'};
@@ -1202,7 +1248,7 @@ function render(){const a=$('#app');
  let s='<div class="p row"><span class="big">HOLE '+(S.h+1)+'</span><span>PAR '+h[0]+'</span><span>'+h[1]+' YDS</span><span>WIND '+h[2]+' '+h[3]+'</span></div>'+sb();
  if(S.ph=='holedone'){s+='<div class="p"><div class="big">Hole complete ✔</div>'+(GS.pop.hole||S.h==H.length-1?'':'<p><button class="on" onclick="next()">Next hole ▶</button></p>')+'</div>'}
  else{const lie=onTee(p)?'T':terr(S.h,p.x,p.y),ax=axisX(p);
-  s+='<div class="p"><div class="big who">'+avi(p)+''+p.nm+'&ensp;—&ensp;Stroke '+(p.st+1)+'</div><div>Ball at ('+p.x+', '+p.y+') · '+LN[lie]+lieTag(lie)+' · '+sq(dist(p))+' to the hole (about '+dist(p)*20+' yds)</div><div class="row">Club: '+C.map((c,i)=>'<button class="'+(S.club==i&&S.pk!==0?'on':'')+'"'+(i==5&&puttOff(p)?' disabled title="Every putting line from here crosses sand"':'')+' onclick="S.club='+i+';S.aim=Math.max(-C[S.club][1],Math.min(C[S.club][1],S.aim));aimSnap();render()">'+c[0]+'<br>D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:'')+'</button>').join('')+'</div>'
+  s+='<div class="p"><div class="big who">'+avi(p)+''+p.nm+'&ensp;—&ensp;Stroke '+(p.st+1)+'</div><div>Ball at ('+p.x+', '+p.y+') · '+LN[lie]+lieTag(lie)+' · '+sq(dist(p))+' to the hole (about '+dist(p)*20+' yds)</div><div class="row">Club: '+C.map((c,i)=>'<button class="'+(S.club==i&&S.pk!==0?'on':'')+'"'+(i==5&&puttOff(p)?' disabled title="Every putting line from here crosses sand"':'')+' onclick="S.club='+i+';S.aim=Math.max(-C[S.club][1],Math.min(C[S.club][1],S.aim));aimSnap();render()">'+c[0]+'<br>D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:' / D4')+'</button>').join('')+'</div>'
   +'<div class="row">Aim ('+(ax?'up / down':'left / right')+'): <input type="range" min="-'+C[S.club][1]+'" max="'+C[S.club][1]+'" value="'+S.aim+'" oninput="S.aim=+this.value;const v=this.parentElement.querySelector(\'.aimv\');if(v)v.textContent=this.value" onchange="aimSnap();render()"><button onclick="aimStep(-1)">−</button><b class="aimv">'+S.aim+'</b><button onclick="aimStep(1)">+</button><button onclick="auto()">Auto-aim</button>'+cadBtn(p)+'</div>'+cadUI(p)+(S.club==5&&puttAims(p).length<2*C[5][1]+1?'<div class="row sandnote">⛱️ The putter can\'t aim through sand. Aims that would cross a bunker are skipped.</div>':'')
   +'<div class="row">Tokens: '+TK.map((t,i)=>'<button title="'+t[1]+'" class="'+(S.tok[i]?'on':'')+'" '+(p.tk[i]&&i?'':'disabled')+' onclick="tokTog('+i+')">'+t[0]+'</button>').join('')+'<button '+(p.tk[0]&&p.undo?'':'disabled')+' onclick="mull()">♻️ Reshoot last</button></div>'
   +'<p><button class="on big" onclick="swing()">🏌️ SWING!</button></p></div>'}
@@ -1450,13 +1496,13 @@ function swing(){if(S.ph!='play')return;S.res=null;if(S.club==5&&puttOff(S.P[S.c
  S.hist.push(JSON.stringify({P:S.P,cur:S.cur,ph:S.ph,last:S.last,club:S.club,aim:S.aim}));
  p.undo={x:p.x,y:p.y,pl:p.path.length,st:p.st,tk:[...p.tk],sh:p.shots.length,tu:[...k]};S.last=idx;p.ob=[];
  const lie=tee?'T':terr(S.h,p.x,p.y),roll=rd(c[1]),pw=k[1]||k[4],pf=k[3]||k[4];let d=Math.max(roll,c[4]);if(pw)d+=6;
- let fr=0,fd=0;if(c[2]){for(let i=0;i<c[2];i++)fr+=rd(c[3]);fd=pf?0:fr+c[5]}
+ let fr=0,fd=0;const tg=pf?null:SKC;if(c[2]){for(let i=0;i<c[2];i++)fr+=rd(c[3]);fd=pf?0:tg?tg.sq:fr+c[5]}else{fr=rd(4);fd=pf?0:tg?tg.sq:SD4(fr)}
  let imp=0;if(!k[2]&&lie!='T')imp=c[0]=='Putter'?puttPen(p,lie,S.aim,d):{F:0,R:-1,S:-2,G:0}[lie];
  const mag=Math.max(0,d+imp);let wx=0,wy=0;if(c[2]&&!k[3]&&!k[4]){const n=h[3];if(h[2]=='E')wx=n;if(h[2]=='W')wx=-n;if(h[2]=='N')wy=n;if(h[2]=='S')wy=-n}
  let nx,ny;if(axisX(p)){nx=p.x+(p.x>=hl[0]?-1:1)*mag+wx;ny=p.y+S.aim+fd+wy}else{ny=p.y+(p.y>=hl[1]?-1:1)*mag+wy;nx=p.x+S.aim+fd+wx}
  const tks=k.map((v,i)=>v?TK[i][0]:'').join('');k.forEach((v,i)=>{if(v&&i){p.tk[i]=0;p.used[i]=1}});S.tok=[0,0,0,0,0];p.st++;
- p.shots.push({t:tks,l:LN[lie],c:c[0],r:'D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:' / -'),a:S.aim,d:roll,f:c[2]?fr:''});
- let m=p.nm+' hits '+c[0]+' from '+LN[lie]+': rolled '+roll+(c[4]&&roll<c[4]?' (min '+c[4]+')':'')+(c[2]?', fade/draw '+fr+' → '+(fd>=0?'+':'')+fd:'')+(imp?', lie '+imp+(c[0]=='Putter'&&imp==-2&&lie!='R'?' (putting across rough)':''):'')+(wx||wy?', wind pushes '+(wx||wy):'')+'. ';
+ p.shots.push({t:tks,l:LN[lie],c:c[0],r:'D'+c[1]+(c[2]?' / '+c[2]+'D'+c[3]:' / D4'),a:S.aim,d:roll,f:fr,g:tg?tg.g:''});
+ let m=p.nm+' hits '+c[0]+' from '+LN[lie]+': rolled '+roll+(c[4]&&roll<c[4]?' (min '+c[4]+')':'')+', fade/draw '+fr+(tg?', timing '+tg.g:'')+' → '+(fd>=0?'+':'')+fd+(imp?', lie '+imp+(c[0]=='Putter'&&imp==-2&&lie!='R'?' (putting across rough)':''):'')+(wx||wy?', wind pushes '+(wx||wy):'')+'. ';
  if(mag==0&&raw(S.h,nx,ny)=='W'){nx=p.x;ny=p.y}
  const rw=raw(S.h,nx,ny);let pen=false;const rl=c[0]=='Putter',len=Math.hypot(nx-p.x,ny-p.y);S.an={i:idx,a:[p.x,p.y],b:[nx,ny],base:p.path.length,t0:performance.now(),dur:(GS.anim===0?.3:1)*(rl?Math.min(1400,500+len*160):1450),roll:rl,fire:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')&&GS.anim!==0&&rw!='X'&&rw!='O'};
  if(rw=='X'||rw=='W'||rw=='O'){p.st++;p.shots.push({c:'Penalty',l:rw=='W'?'Water':rw=='O'?'Unplayable':'OB',pen:1});pen=true;p.ob=[[[p.x,p.y],[nx,ny]]];if(rw!='X'){const dp=hazDrop(p.x,p.y,nx,ny);if(dp[0]!=p.x||dp[1]!=p.y){p.x=dp[0];p.y=dp[1];p.path.push(dp)}m+=(rw=='W'?'Splash! Water hazard':'Out of Bounds')+' at ('+nx+', '+ny+'). +1 penalty. Ball dropped at ('+p.x+', '+p.y+'); play on from there.'}else m+='Off the course! +1 penalty, reshoot from the same spot.'}
@@ -1465,7 +1511,7 @@ function swing(){if(S.ph!='play')return;S.res=null;if(S.club==5&&puttOff(S.P[S.c
   if(nx==hl[0]&&ny==hl[1]){p.done=true;m+=' HOLED OUT! 🎉'}else if(t=='G'&&Math.max(Math.abs(nx-hl[0]),Math.abs(ny-hl[1]))<=1){const g8=p.st<8;if(g8)p.st++;p.done=true;p.shots.push(g8?{c:'Gimme'}:{c:'Gimme',l:'(no stroke)',free:1});m+=g8?' Gimme! (+1 stroke)':' Gimme! (no extra stroke: 8 is the max)'}}
  if(p.st>8)p.st=8;if(!p.done&&p.st>=8){p.done=true;m+=' Picks up at 8 strokes.'}
  if(p.done){p.sc[S.h]=p.st;const e=Math.max(0,H[S.h][0]-p.st);let g=0,gt='';p.pend=[];for(let i=0;i<5&&g<e;i++)if(!p.tk[i]){p.pend.push(i);g++;gt+=TK[i][0]}p.earn=gt;p.under=e;if(e)m+=' 🎁 '+e+' under par → '+(gt?'earned '+gt:'no empty token slots')+(gt&&g<e?' (slots full)':'')+'.'}
- const res=mkRes(p,c,lie,roll,c[2]?fd:null,rw,nx,ny,fr,k);S.log=m;const n=pen&&!p.done&&rw!='W'&&rw!='O'?idx:pick();if(n<0){S.ph='holedone'}else{S.cur=n;S.aim=0;const q=S.P[n];S.club=onTee(q)?0:(dist(q)<=2&&terr(S.h,q.x,q.y)=='G'&&!puttOff(q)?5:S.club==5&&puttOff(q)?4:S.club)}
+ const res=mkRes(p,c,lie,roll,fd,rw,nx,ny,fr,k);S.log=m;const n=pen&&!p.done&&rw!='W'&&rw!='O'?idx:pick();if(n<0){S.ph='holedone'}else{S.cur=n;S.aim=0;const q=S.P[n];S.club=onTee(q)?0:(dist(q)<=2&&terr(S.h,q.x,q.y)=='G'&&!puttOff(q)?5:S.club==5&&puttOff(q)?4:S.club)}
  S.intro=0;const dur=S.an.dur,ace=p.done&&p.st==1&&nx==hl[0]&&ny==hl[1],bk=birdKind(p),un=h[0]-p.st,ov=p.done&&!ace&&!bk?p.st-h[0]:-1,fx=GS.fx&&(ace||bk)?celMs(ace,bk):(GS.fx&&ov>=0?SA[Math.min(5,ov)][4]:0);S.pop=0;clr();S.res=res;S.sn=(S.sn||0)+1;render();anim();try{achShot(p,{c,roll,k:[...k],lie,rw,pen,from:[p.undo.x,p.undo.y],to:[nx,ny],land:(rw=='X'||rw=='W'||rw=='O')?null:terr(S.h,nx,ny),dly:dur+(fx||0)+400,max:roll==c[1]&&(c[0]=='Driver'||c[0]=='Wood')&&rw!='X'&&rw!='O'})}catch(e){}if(fx)S.ct=setTimeout(()=>(ace||bk)?celebrate(p.nm,bk,ace,un):scoreAnim(p.nm,ov),dur+100);S.tm=setTimeout(()=>{S.tm=0;if(S.ph=='play'||S.ph=='holedone'){S.pop=1;render()}},fx?dur+fx+300:3000)}
 let MC={};try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>{MC.key=null})}catch(e){}
 /* the map box keeps one size for every hole on every course: it is sized for the biggest hole, and each hole is drawn
@@ -1661,7 +1707,7 @@ function mkRes(p,c,lie,roll,fd,rw,nx,ny,fr,k){const hl=hole(),u=p.undo,holed=p.d
  let kind=holed?(p.st==1?'ace':'hole'):gim?'gimme':p.done?'pickup':rw=='W'?'water':rw=='X'?'ob':rw=='O'?'brown':rw=='K'&&u&&(nx!=u.x||ny!=u.y)?'trees':{G:'green',F:'fair',R:'rough',S:'sand'}[terr(S.h,p.x,p.y)]||'rough';
  if(kind=='green'&&c[0]=='Putter')kind='putt';else if(lie=='T'){if(kind=='fair')kind='teefair';else if(kind=='rough')kind='teerough'}
  const L=['<b>Shot:</b> '+c[0]+' from '+LN[lie],'<b>Roll:</b> '+roll+(c[4]&&roll<c[4]?' (min. '+c[4]+')':'')];
- if(fd!==null)L.push('<b>Fade/draw:</b> rolled '+fr+' → '+(fd>=0?'+':'')+fd);
+ if(fd!==null)L.push('<b>Fade/draw:</b> rolled '+fr+(SKC&&SKC.g?' · timing: '+SKC.g:'')+' → '+(fd>=0?'+':'')+fd);
  const tu=k.map((v,i)=>v&&i?TK[i][0]+' '+TK[i][1].split(':')[0]:'').filter(Boolean);if(tu.length)L.push('<b>Token used:</b> '+tu.join(', '));
  L.push('<b>Ball traveled:</b> '+cyd(mxd([nx,ny],[u.x,u.y])));
  if(p.done){const dv=p.st-H[S.h][0],TN={'-4':'Condor','-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey','3':'Triple bogey','4':'Quadruple bogey'},tm=p.st==1?'Hole in one':(TN[dv]||(dv>0?'+'+dv:dv)),vs=dv==0?'even':Math.abs(dv)+(dv<0?' under':' over');L.push('<b>Score:</b> '+p.st+' stroke'+(p.st==1?'':'s')+' (par '+H[S.h][0]+') · <span class="gterm">'+tm+'</span>'+(dv?', '+vs:''))}else{L.push('<b>To the hole:</b> '+cyd(dist(p)));L.push('<b>Strokes so far:</b> '+p.st)}
@@ -1876,7 +1922,7 @@ function devSavePreset(){const n=($('#dvpn').value||'').trim().slice(0,40);if(!n
 function devLoadPreset(n){const P=devPresets();if(!P[n])return;devSnap(1);DEV=devClean(P[n]);devSave();Object.values(DEV).forEach(r=>r&&r.f&&devLoad(r.f,1));devCSS();openSet()}
 function devDelPreset(n){const P=devPresets();delete P[n];try{localStorage.setItem('ccco_devp',JSON.stringify(P))}catch(e){}openSet()}
 function devCustom(){DEVX=$('#devxa').value;devSaveX();devCSS();const s=$('#devxs');if(s)s.textContent='✓ Applied'}
-function devBody(){let h=dvHeader()+ttgDevHTML();h+='<div class="dvgrp">🌓 Day & night colors</div><p class="dvd">Colors you pick change only the mode you are looking at, so day and night can each have their own. A ☀ or 🌙 next to a color means day and night differ there.</p><div class="dvr dvdnm"><button class="'+(curDark()?'':'on')+'" aria-pressed="'+!curDark()+'" onclick="dnMode(\'day\')">☀ Day colors</button><button class="'+(curDark()?'on':'')+'" aria-pressed="'+curDark()+'" onclick="dnMode(\'night\')">🌙 Night colors</button></div>';h+='<div class="dvgrp">🎞 Animations</div>'+tgl(GS.anim!==0,"setGS(()=>GS.anim=GS.anim===0?1:0)",'Animations','Master switch. Off: no pop-up, banner, sparkle or fireball effects, no 3D dice, and shots fly quickly. The game plays the same.');h+='<div class="dvgrp">📏 Sizes</div>'+szSecs();
+function devBody(){let h=dvHeader()+ttgDevHTML();h+='<div class="dvgrp">🌓 Day & night colors</div><p class="dvd">Colors you pick change only the mode you are looking at, so day and night can each have their own. A ☀ or 🌙 next to a color means day and night differ there.</p><div class="dvr dvdnm"><button class="'+(curDark()?'':'on')+'" aria-pressed="'+!curDark()+'" onclick="dnMode(\'day\')">☀ Day colors</button><button class="'+(curDark()?'on':'')+'" aria-pressed="'+curDark()+'" onclick="dnMode(\'night\')">🌙 Night colors</button></div>';h+='<div class="dvgrp">🎯 Timing bar</div><p class="dvd">How the timing bar plays on this device. 100% is the normal setting. Dot needed in the green: how much of the dot has to be inside a zone for it to count (50% is the middle of the dot). Online, each player\'s own device uses its own settings for their shots.</p>'+tmSecs();h+='<div class="dvgrp">🎞 Animations</div>'+tgl(GS.anim!==0,"setGS(()=>GS.anim=GS.anim===0?1:0)",'Animations','Master switch. Off: no pop-up, banner, sparkle or fireball effects, no 3D dice, and shots fly quickly. The game plays the same.');h+='<div class="dvgrp">📏 Sizes</div>'+szSecs();
  if(DMODE=='box'){h+='<div class="dvgrp">▣ Box design</div>'+boxSecs();if(BROLE!='back')h+='<div class="dvgrp">🅰 Text</div><p class="dvd">'+(txMap()?'The course map’s text is the grid numbers around its edge (the same settings for every hole).':'Text settings for '+BOXR[BROLE].n.toLowerCase()+' and everything written inside it. Parts you style separately keep their own text settings.')+'</p>'+txSecs()}
  else h+='<div class="dvgrp">🅰 Text</div>'+txSecs();
  h+=txTools();
@@ -2336,18 +2382,76 @@ const chip=p=>''+avi(p)+'';
 const swing0=swing;
 /* where these dice will send the ball, worked out the same way swing() does: max power is not shown for a shot that goes out of bounds or off the course */
 function goesOB(vals){try{const p=S.P[S.cur],c=C[S.club],h=H[S.h],hl=hole(),k=S.tok,lie=onTee(p)?'T':terr(S.h,p.x,p.y),roll=vals[0],pw=k[1]||k[4],pf=k[3]||k[4];let d=Math.max(roll,c[4]);if(pw)d+=6;
- let fr=0,fd=0;if(c[2]){for(let i=1;i<=c[2];i++)fr+=vals[i]||0;fd=pf?0:fr+c[5]}let imp=0;if(!k[2]&&lie!='T')imp=c[0]=='Putter'?puttPen(p,lie,S.aim,d):{F:0,R:-1,S:-2,G:0}[lie];
+ let fr=0,fd=0;if(c[2]){for(let i=1;i<=c[2];i++)fr+=vals[i]||0;fd=pf?0:SKC?SKC.sq:fr+c[5]}else fd=pf?0:SKC?SKC.sq:SD4(vals[1]||2);let imp=0;if(!k[2]&&lie!='T')imp=c[0]=='Putter'?puttPen(p,lie,S.aim,d):{F:0,R:-1,S:-2,G:0}[lie];
  const mag=Math.max(0,d+imp);let wx=0,wy=0;if(c[2]&&!k[3]&&!k[4]){const n=h[3];if(h[2]=='E')wx=n;if(h[2]=='W')wx=-n;if(h[2]=='N')wy=n;if(h[2]=='S')wy=-n}
  let nx,ny;if(axisX(p)){nx=p.x+(p.x>=hl[0]?-1:1)*mag+wx;ny=p.y+S.aim+fd+wy}else{ny=p.y+(p.y>=hl[1]?-1:1)*mag+wy;nx=p.x+S.aim+fd+wx}const rw=raw(S.h,nx,ny);return rw=='X'||rw=='O'}catch(e){return false}}
+/* ============ TIMING BAR ============
+   Every club: the fade/draw roll sets how hard the timing is (Wedge & Putter roll 1D4, scored on the Driver's scale). The further the roll is from 0
+   (measured against that side's own limit, so both sides can reach Very hard) the narrower the green zone and the
+   further it sits toward the side the roll points. The dot's speed is fixed per club (TSP). Where the player stops the dot sets the
+   sideways squares: dark green 0, the rest of the green 1, outside it 2 up to 6 (Driver/Wood), 4 (irons) or 2 (Wedge/Putter).
+   The 💯 and 👑 tokens skip the bar. In an online game the result travels with the dice (MPL / MPQ). */
+function tmFrac(c,v){const R=CVR(c)||CVR(C[0]);return v>0?v/R[1]:v<0?v/R[0]:0}   // Wedge & Putter use the Driver's scale: a 2 or 3 plays like a 6 on 2D6 (Easy), a 1 or 4 like a 5 or 7 (Moderate)
+function tmTier(c,v){const f=tmFrac(c,v);return f==0?'Easy':f<=.34?'Moderate':f<=.67?'Hard':'Very hard'}
+const TSP=[500,550,600,650,725,800];   // dot speed, ms for one sweep end to end: fixed per club (Driver fastest, Putter slowest)
+function tmZone(f){const L=(a,b,lo,hi)=>a+(b-a)*(f-lo)/(hi-lo);   // green zone, % of the bar: biggest for a perfect roll, smallest for the most-off roll
+ return f==0?46:f<=.34?L(38,32,0,.34):f<=.67?L(22,14,.34,.67):L(10,5,.67,1)}   // Easy 46 · Moderate 38-32 (kept close to Easy) · Hard 22-14 · Very hard 10-5
+/* Timing bar settings (Developer tab), kept on this device. 100% plays as designed.
+   sp: dot speed · lt: light green (whole green zone) width · dk: dark green width · need: how much of the dot must be inside a zone for it to count */
+const TMZ={sp:{lab:'Dot speed',min:50,max:200,step:5,d:100},lt:{lab:'Light green width',min:50,max:200,step:5,d:100},dk:{lab:'Dark green width',min:50,max:300,step:5,d:100},need:{lab:'Dot needed in the green',min:10,max:100,step:5,d:50}};
+const TMS={};Object.keys(TMZ).forEach(k=>TMS[k]=TMZ[k].d);
+try{const o=JSON.parse(localStorage.getItem('ttg_tm')||'null');if(o&&typeof o=='object')Object.keys(TMZ).forEach(k=>{const z=TMZ[k],v=+o[k];if(Number.isFinite(v))TMS[k]=Math.max(z.min,Math.min(z.max,Math.round(v)))})}catch(e){}
+function tmSet(k,v,live){const z=TMZ[k];v=Math.max(z.min,Math.min(z.max,Math.round(+v||z.d)));TMS[k]=v;try{localStorage.setItem('ttg_tm',JSON.stringify(TMS))}catch(e){}
+ const r=document.querySelector('.dvtm[data-k="'+k+'"]');if(r){const i=r.querySelector('input'),o=r.querySelector('output');if(!live&&i)i.value=v;if(o)o.textContent=v+'%'}}
+function tmSecs(){return Object.keys(TMZ).map(k=>{const z=TMZ[k],v=TMS[k];return '<div class="dvr dvs dvsz dvtm" data-k="'+k+'"><label for="tm_'+k+'">'+z.lab+'</label><button class="dvst" aria-label="Less" onclick="tmSet(\''+k+'\',TMS.'+k+'-'+z.step+')">−</button><input id="tm_'+k+'" type="range" min="'+z.min+'" max="'+z.max+'" step="'+z.step+'" value="'+v+'" oninput="tmSet(\''+k+'\',this.value,1)" onchange="tmSet(\''+k+'\',this.value)"><button class="dvst" aria-label="More" onclick="tmSet(\''+k+'\',TMS.'+k+'+'+z.step+')">+</button><output>'+v+'%</output><button class="dvrs" title="Back to the default ('+z.d+'%)" onclick="tmSet(\''+k+'\','+z.d+')">↺</button></div>'}).join('')
+ +'<div class="dvr tmtry"><span>Try it:</span><button onclick="tmTry(0,0)">Driver · Easy</button> <button onclick="tmTry(0,6)">Driver · Very hard</button> <button onclick="tmTry(5,1)">Putter · Moderate</button></div>'}
+function tmTry(ci,v){if(document.querySelector('.tmov'))return;const c=C[ci],p=(S.P&&S.P[S.cur])||{nm:'Practice',av:0};tmBar(p,c,v,tmCfg(c,v),{practice:1})}
+function tmCfg(c,v){const f=tmFrac(c,v),w=Math.min(96,tmZone(f)*TMS.lt/100),off=Math.sign(v)*20*f,ci=C.indexOf(c);
+ return {f,w,p:Math.min(w,Math.max(w*.3,2)*TMS.dk/100),sp:(TSP[ci]||1200)*100/TMS.sp,need:TMS.need,c:Math.max(w/2,Math.min(100-w/2,50+off)),hi:c[2]?CVR(c)[1]:2}}   // biggest miss: 6 Driver/Wood, 4 irons, 2 Wedge/Putter
+function tmGrade(sq){return sq==0?'Perfect':Math.abs(sq)==1?'Good':sq<0?'Early':'Late'}
+function tmIn(pos,dw,c,w,need){const ov=Math.max(0,Math.min(c+w/2,pos+dw/2)-Math.max(c-w/2,pos-dw/2));return ov>=need/100*Math.min(dw,w)-1e-9}
+function tmScore(K,pos,dw){const d=pos-K.c,a=Math.abs(d),sg=d<0?-1:1;dw=dw||3;const need=K.need==null?50:K.need;
+ if(tmIn(pos,dw,K.c,K.p,need))return {sq:0,g:'Perfect'};if(tmIn(pos,dw,K.c,K.w,need))return {sq:sg,g:'Good'};
+ const room=sg<0?K.c-K.w/2:100-(K.c+K.w/2),e=Math.max(0,a-K.w/2);return {sq:sg*Math.min(K.hi,2+Math.round(e/Math.max(room,1)*(K.hi-2))),g:sg<0?'Early':'Late'}}
+function tmGet(p,c,v){const K=tmCfg(c,v);
+ if(typeof window.TMNET=='function')return TMNET(K,{bar:o=>tmBar(p,c,v,K,o),watch:()=>tmWatch(p,c,v,K),auto:()=>Object.assign(tmScore(K,Math.random()*100),{pos:50,auto:1})});
+ return tmBar(p,c,v,K)}
+function tmHTML(p,c,v,K,msg,btn){return '<div class="p tmp"><div class="hh">Timing: '+tmTier(c,v)+'</div>'
+   +'<div class="tmw">'+chip(p)+'<b>'+p.nm+'</b>&nbsp;· '+c[0]+' · fade/draw '+(v>0?'+':'')+v+'</div>'
+   +'<div class="tmt"'+(btn?' role="button" tabindex="-1" aria-label="Stop the dot"':'')+'><div class="tmz" style="left:'+(K.c-K.w/2)+'%;width:'+K.w+'%"></div><div class="tmpf" style="left:'+(K.c-K.p/2)+'%;width:'+K.p+'%"></div><div class="tmm"></div><div class="tmd"'+(btn?'':' hidden')+'></div></div>'
+   +'<div class="tme"><span>−'+K.hi+'</span><span>0</span><span>+'+K.hi+'</span></div>'
+   +'<p class="tmr" aria-live="polite" aria-atomic="true">'+msg+'</p>'+(btn?'<button class="on tmb">HIT! <small>(Space)</small></button>':'')+'</div>'}
+const tmSay=r=>r.g+(r.sq?': '+(r.sq>0?'+':'')+r.sq+' square'+(Math.abs(r.sq)>1?'s':'')+' sideways':': the ball goes where you aimed');
+function tmOv(){const o=document.createElement('div');o.className='ov tmov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Timing bar');return o}
+function tmWatch(p,c,v,K){const o=tmOv();o.innerHTML=tmHTML(p,c,v,K,p.nm+' is timing the shot…',0);document.body.appendChild(o);   // online: someone else's shot
+ return {show:r=>new Promise(res=>{if(!r){o.remove();return res()}const d=o.querySelector('.tmd');d.hidden=false;d.style.left=Math.max(0,Math.min(100,+r.pos||50))+'%';
+  o.querySelector('.tmr').textContent=tmSay(r);o.classList.add('tm-'+String(r.g).toLowerCase());setTimeout(()=>{o.remove();res()},GS.anim===0?400:1100)})}}
+function tmBar(p,c,v,K,opt){opt=opt||{};return new Promise(res=>{const o=tmOv();
+ o.innerHTML=tmHTML(p,c,v,K,'Stop the dot in the green. Dark green is perfect.',1);
+ document.body.appendChild(o);
+ const dot=o.querySelector('.tmd'),msg=o.querySelector('.tmr'),btn=o.querySelector('.tmb');let t0=performance.now()+450;
+ let pos=0,dir=1,last=0,run=true,done=false;
+ const tick=t=>{if(!run)return;if(t>=t0){const dt=last?t-last:0;last=t;pos+=dir*100/K.sp*dt;if(pos>=100){pos=200-pos;dir=-1}if(pos<=0){pos=-pos;dir=1}}dot.style.left=pos+'%';requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ const kd=e=>{if(e.code=='Space'||e.key==' '||e.key=='Enter'){e.preventDefault();e.stopImmediatePropagation();hit()}};
+  const bar=o.querySelector('.tmt'),lim=opt.limit?setTimeout(()=>{if(!done){t0=0;msg.dataset.late=1;hit()}},opt.limit):0;   // online: the dot stops by itself after opt.limit ms
+  const hit=()=>{if(done||performance.now()<t0)return;done=true;run=false;clearTimeout(lim);const bw=bar.clientWidth||1,r=tmScore(K,pos,dot.offsetWidth/bw*100);r.pos=Math.round(pos*10)/10;
+   msg.textContent=(msg.dataset.late?"Time's up. ":'')+tmSay(r)+(opt.practice?' (practice)':'');o.classList.add('tm-'+r.g.toLowerCase());btn.disabled=true;
+   setTimeout(()=>{removeEventListener('keydown',kd,true);o.remove();res(r)},opt.practice?1600:GS.anim===0?400:1100)};
+ addEventListener('keydown',kd,true);btn.onclick=hit;bar.onpointerdown=e=>{e.preventDefault();hit()};try{btn.focus()}catch(e){}})}
 swing=async function(){if(S.ph!='play'||DX.busy)return;if(S.res){S.res=null;render()}
- const p=S.P[S.cur],c=C[S.club],k=S.tok,vals=[r1(c[1])];for(let i=0;i<c[2];i++)vals.push(r1(c[3]));
- const dice=DX.on&&GS.anim!==0&&getDice()&&$('#cv'),mp=GS.mp&&GS.anim!==0&&(c[0]=='Driver'||c[0]=='Wood')&&vals[0]==c[1]&&!goesOB(vals);
- if(!dice&&!mp){RQ=vals.slice();try{return swing0()}finally{RQ=[]}}
- const spec='1d'+c[1]+(c[2]?'+'+c[2]+'d'+c[3]:''),f=vals.slice(1),fs=f.reduce((a,b)=>a+b,0),pf=k[3]||k[4];
- const dur=chip(p)+p.nm+' swings the '+c[0]+'…<small>Rolling D'+c[1]+(c[2]?' for distance + '+c[2]+'D'+c[3]+' for fade/draw':' for distance')+'</small>';
- const aft=chip(p)+p.nm+' · '+c[0]+': distance D'+c[1]+' = <b>'+vals[0]+'</b>'+(c[4]&&vals[0]<c[4]?' (min '+c[4]+')':'')+(c[2]?' · fade/draw '+f.join('+')+' = <b>'+fs+'</b>'+(pf?' (token: perfect, ignored)':' → '+(fs+c[5]>=0?'+':'')+(fs+c[5])):'');
- DX.busy=true;try{if(dice)await showRoll(spec,vals,dur,aft);if(mp)await maxPower(p,c[1])}finally{DX.busy=false}
- if(S.ph!='play')return;RQ=vals.slice();try{swing0()}finally{RQ=[]}};
+ if(S.club==5&&puttOff(S.P[S.cur]))S.club=4;
+ const p=S.P[S.cur],c=C[S.club],k=S.tok,pf=k[3]||k[4],vals=[r1(c[1])];if(c[2])for(let i=0;i<c[2];i++)vals.push(r1(c[3]));else vals.push(r1(4));
+ const dice=DX.on&&GS.anim!==0&&getDice()&&$('#cv'),f=vals.slice(1),fs=f.reduce((a,b)=>a+b,0),cv=c[2]?fs+c[5]:SD4(fs);
+ const spec='1d'+c[1]+'+'+(c[2]?c[2]+'d'+c[3]:'1d4');
+ const dur=chip(p)+p.nm+' swings the '+c[0]+'…<small>Rolling D'+c[1]+' for distance + '+(c[2]?c[2]+'D'+c[3]:'D4')+' for fade/draw</small>';
+ const aft=chip(p)+p.nm+' · '+c[0]+': distance D'+c[1]+' = <b>'+vals[0]+'</b>'+(c[4]&&vals[0]<c[4]?' (min '+c[4]+')':'')+' · fade/draw '+f.join('+')+' = <b>'+fs+'</b>'
+  +(pf?' (token: perfect, ignored)':' → '+(cv>=0?'+':'')+cv+': '+tmTier(c,cv).toLowerCase()+' timing');
+ let go=false;SKC=null;DX.busy=true;try{if(dice)await showRoll(spec,vals,dur,aft);
+  if(S.ph=='play'){if(!pf)SKC=await tmGet(p,c,cv);
+   if(GS.mp&&GS.anim!==0&&(c[0]=='Driver'||c[0]=='Wood')&&vals[0]==c[1]&&!goesOB(vals))await maxPower(p,c[1]);go=true}}finally{DX.busy=false}
+ if(!go||S.ph!='play'){SKC=null;return}
+ RQ=vals.slice();try{swing0()}finally{RQ=[];SKC=null}};
 /* Enter = OK on the open pop-up card */
 addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||e.isComposing)return;const a=document.activeElement;
  if(a&&/^(INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(a.tagName))return;if(document.querySelector('#set .ov')||document.getElementById('avp'))return;
@@ -2677,7 +2781,7 @@ const RB=[
 <li><b>Press SWING!</b> A result card shows the roll and where the ball landed. Hate it? Press <b>Use mulligan</b> if you have one.</li>
 <li><b>Press Continue.</b> Whoever is farthest from the hole plays next.</li>
 </ol>
-<div class="ex"><b>Example:</b> you are 23 squares from the hole. You take the Driver and Auto-aim says 2 up. The D20 rolls 14, so the ball flies 14 squares toward the hole. The curve dice roll 8, and 8 − 6 = +2, so it drifts 2 more squares up. You land 9 squares away.</div>
+<div class="ex"><b>Example:</b> you are 23 squares from the hole. You take the Driver and Auto-aim says 2 up. The D20 rolls 14, so the ball flies 14 squares toward the hole. The curve dice roll 8, and 8 − 6 = +2, a Moderate timing bar. You stop the dot in the dark green, so the ball doesn't drift. You land 9 squares short of the hole, right on line.</div>
 <p><b>Tip:</b> one square is 20 yards. The game always shows your distance to the hole.</p>`],
 ['Course & turns',`
 <h3>The course</h3>
@@ -2707,20 +2811,24 @@ const RB=[
 <h3>The six clubs</h3>
 <p>The four long clubs have a minimum distance (a lower roll counts as the minimum) and two curve dice.</p>
 <table><tr><th>Club</th><th>Distance</th><th>Curve</th><th>Wind?</th></tr>
-<tr><td>Driver</td><td>D20 · 10 to 20</td><td>2D6 − 6 (−4 to +6)</td><td>Yes · tee only</td></tr>
-<tr><td>Wood</td><td>D12 · 6 to 12</td><td>2D6 − 6 (−4 to +6)</td><td>Yes</td></tr>
-<tr><td>Long Iron</td><td>D10 · 5 to 10</td><td>2D4 − 4 (−2 to +4)</td><td>Yes</td></tr>
-<tr><td>Short Iron</td><td>D8 · 4 to 8</td><td>2D4 − 4 (−2 to +4)</td><td>Yes</td></tr>
-<tr><td>Wedge</td><td>D6 · 1 to 6</td><td>none</td><td>No</td></tr>
-<tr><td>Putter</td><td>D4 · 1 to 4</td><td>none</td><td>No</td></tr></table>
+<tr><td>Driver</td><td>D20 · 10 to 20</td><td>2D6 − 6 (−4 to +6): sets the timing bar, ±6</td><td>Yes · tee only</td></tr>
+<tr><td>Wood</td><td>D12 · 6 to 12</td><td>2D6 − 6 (−4 to +6): sets the timing bar, ±6</td><td>Yes</td></tr>
+<tr><td>Long Iron</td><td>D10 · 5 to 10</td><td>2D4 − 4 (−2 to +4): sets the timing bar, ±4</td><td>Yes</td></tr>
+<tr><td>Short Iron</td><td>D8 · 4 to 8</td><td>2D4 − 4 (−2 to +4): sets the timing bar, ±4</td><td>Yes</td></tr>
+<tr><td>Wedge</td><td>D6 · 1 to 6</td><td>D4: sets the timing bar (2 or 3 Easy, 1 or 4 Moderate), ±2</td><td>No</td></tr>
+<tr><td>Putter</td><td>D4 · 1 to 4</td><td>D4: sets the timing bar (2 or 3 Easy, 1 or 4 Moderate), ±2</td><td>No</td></tr></table>
 <p>Distances are in squares. Rolling the top number with the Driver or a Wood sets off MAX POWER: great show, no extra distance.</p>
+<h3>Timing bar</h3>
+<p>On every club the fade/draw roll doesn't move the ball by itself. It sets how hard the <b>timing bar</b> is: the further the roll is from 0, either way, the smaller the green zone and the further it slides toward the side the roll points (Easy, Moderate, Hard, Very hard). A perfect roll gets the biggest zone. Each club's dot always moves at the same speed: the Driver is fastest, then Wood, Long Iron, Short Iron and Wedge, and the Putter is slowest. The Wedge and Putter roll a D4: a 2 or 3 plays like a 6 on the Driver's 2D6 (Easy), and a 1 or 4 like a 5 or 7 (Moderate). Press <b>HIT</b>, Space or tap the bar to stop the dot.</p>
+<ul><li><b>Dark green:</b> perfect, no sideways move.</li><li><b>Light green:</b> 1 square toward the side you missed.</li><li><b>Outside the green:</b> 2 squares or more toward the side you missed, up to 6 with the Driver or Wood, 4 with an iron and 2 with the Wedge or Putter. Early is minus, late is plus.</li></ul>
+<p>The 💯 and 👑 tokens skip the timing bar: the shot is perfect.</p>
 <h3>How the ball moves</h3>
 <ol>
 <li><b>Forward:</b> the full distance roll, straight toward the hole along the longer direction (up/down or left/right). A big roll can fly past the hole.</li>
 <li><b>Sideways:</b> then it shifts by <b>aim + curve + wind</b>. Plus moves up or right; minus moves down or left.</li>
 </ol>
 <h3>Aim</h3>
-<p>You can aim up to your club's die size either way. <b>Auto-aim</b> lines you up with the hole. The curve dice average about +1, so with long clubs you may want to aim one square short of the line.</p>
+<p>You can aim up to your club's die size either way. <b>Auto-aim</b> lines you up with the hole. Good timing keeps the ball on that line, so aim where you want to land.</p>
 <h3>Wind</h3>
 <p>Wind moves the ball 0 to 3 squares in its direction, on the four long clubs only. Along your line it adds or takes away distance; across your line it pushes sideways.</p>
 <h3>Lie</h3>
@@ -2753,7 +2861,7 @@ const RB=[
 <tr><td>♻️ Mulligan</td><td>Retake your last shot; the stroke doesn't count. Use it on the result card right after your own shot.</td></tr>
 <tr><td>☄️ Power Shot</td><td>+6 squares of distance.</td></tr>
 <tr><td>🫣 Ignore Lie</td><td>No distance lost from rough, sand or fairway putts.</td></tr>
-<tr><td>💯 Perfect Shot</td><td>No curve and no wind: the ball goes exactly where you aim.</td></tr>
+<tr><td>💯 Perfect Shot</td><td>No curve, no wind and no timing bar: the ball goes exactly where you aim.</td></tr>
 <tr><td>👑 Crown</td><td>+6 distance and a perfect shot.</td></tr></table>
 <p><b>Start:</b> everyone begins with ♻️ and ☄️.</p>
 <p><b>Using:</b> only one token (☄️ 🫣 💯 👑) can be used per swing. Tapping a second one switches to it. ♻️ is separate: use a mulligan on any shot, even one that used a token (that token stays used).</p>
@@ -2772,7 +2880,7 @@ const RB=[
 <ul>
 <li><b>Do the club math.</b> 7 squares out? A Short Iron (4 to 8) or Wedge (1 to 6) fits; a Wood (6 to 12) may fly past.</li>
 <li><b>Aim for the green, not the cup.</b> Any green square touching the hole is a gimme: a 3-by-3 target.</li>
-<li><b>Use the Wedge to place the ball.</b> No curve, no wind.</li>
+<li><b>Use the Wedge to place the ball.</b> No wind, an easy timing bar, and a miss costs 2 squares at most.</li>
 <li><b>Check the wind</b> before long shots.</li>
 <li><b>Stay out of sand and rough:</b> they cost distance next shot.</li>
 <li><b>Save the Power Shot</b> for a long par 5 or a bad lie.</li>

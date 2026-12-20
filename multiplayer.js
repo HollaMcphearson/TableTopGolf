@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v13-calm', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v14-timing', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -401,6 +401,7 @@
       if (dxBusy() || S.an) { const cur = S.cur, st = (S.P[cur] || {}).st; idle().then(() => { if (S.cur == cur && (S.P[cur] || {}).st == st) onReq(c, m) }); return }
       const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).map(v => v ? 1 : 0); S.pk = 1; MP.force = true; try { window.swing() } finally { MP.force = false } return;
     }
+    if (m.name == 'tm') { if (MP.owners[S.cur] == c.cid) tmTake(m.key, m.r); return }
     if (m.name == 'mull') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid) { MP.force = true; try { window.mull(i) } finally { MP.force = false } } }
     if (m.name == 'caddy') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid && typeof window.caddy == 'function') { MP.force = true; try { window.caddy(i) } finally { MP.force = false } } }
   }
@@ -472,6 +473,34 @@
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
   setInterval(() => { try { if (MP.role == 'host' && MP.started && !MP.hb && !S.an && !dxBusy() && S.ph != 'setup') bcast({ t: 'ver', n: MP.seq, h: hash(JSON.stringify(snapS())) }) } catch (e) { } }, 5000);
 
+  /* ---------- timing bar (20 Dec 2026) ----------
+     The player whose shot it is stops the dot on their own device (it stops by itself after 20 s). A guest sends the result to the host,
+     the host sends it to everyone else, and everyone else sees where the dot stopped. If the guest never answers, the host's game
+     stops the dot at a random place. Results are matched to the shot by hole, player and stroke. */
+  MP.tmIn = {}; MP.tmWait = null;
+  const tmKey = () => S.h + ':' + S.cur + ':' + ((S.P[S.cur] || {}).st | 0);
+  const tmOk = r => r && typeof r == 'object' && Number.isInteger(r.sq) && Math.abs(r.sq) <= 6 ? { sq: r.sq, g: ['Perfect', 'Good', 'Early', 'Late'].includes(r.g) ? r.g : (r.sq ? (r.sq < 0 ? 'Early' : 'Late') : 'Perfect'), pos: Math.max(0, Math.min(100, +r.pos || 50)) } : null;
+  function tmTake(key, r) { r = tmOk(r); if (!r || typeof key != 'string') return; if (MP.tmWait && MP.tmWait.key == key) { const f = MP.tmWait.f; MP.tmWait = null; f(r) } else MP.tmIn = { [key]: r } }
+  function tmFor(key, ms) {
+    if (MP.tmIn[key]) { const r = MP.tmIn[key]; MP.tmIn = {}; return Promise.resolve(r) }
+    return new Promise(res => { const t = setTimeout(() => { if (MP.tmWait && MP.tmWait.key == key) MP.tmWait = null; res(null) }, ms); MP.tmWait = { key, f: r => { clearTimeout(t); res(r) } } });
+  }
+  window.TMNET = async function (K, f) {
+    if (!MP.role || !MP.started) return f.bar();
+    const key = tmKey();
+    if (mine()) {
+      const r = await f.bar({ limit: 20000 });
+      if (MP.role == 'host') bcast({ t: 'tm', key, r }); else if (MP.connected) MP.w.send({ t: 'req', name: 'tm', key, r });
+      return r;
+    }
+    const w = f.watch();
+    let r = await tmFor(key, MP.role == 'host' ? 26000 : 32000);
+    if (!r && MP.role == 'host') r = tmOk(f.auto());
+    if (MP.role == 'host') bcast({ t: 'tm', key, r }, MP.owners[S.cur]);
+    await w.show(r);
+    return r || { sq: 0, g: 'Perfect', pos: 50 };   // a guest that heard nothing: the host's next update puts the ball where it really went
+  };
+
   /* ---------- guest ---------- */
   MP.joinDlg = function (code) {
     css(); let sv = {}; try { sv = JSON.parse(localStorage.getItem(SAVEJ) || '{}') } catch (e) { }
@@ -527,6 +556,7 @@
     if (!m || typeof m != 'object') return;
     MP.heard = Date.now();
     if (m.t == 'hb') { turnCheck(m); return }
+    if (m.t == 'tm') { tmTake(m.key, m.r); return }
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
     if (m.t == 'lobby') { MP.names = m.names || []; MP.me = m.me || MP.me; MP.taken = m.taken || { av: [], col: [] }; MP.rd = !!m.ready; MP.mv = Number.isInteger(m.mv) ? m.mv : null; MP.votes = m.votes || []; if (MP.started && S.ph == 'end') { MP.started = false; S.ph = 'setup'; render() } else if (!MP.started) guestLobby(); return }
     if (m.t == 'owners') { MP.owners = m.owners || []; if (m.removed && m.removed === MP.cid) MP.hostMsg = 'The host removed your player from this round. You can keep watching.'; if (MP.started) render(); return }
@@ -537,7 +567,7 @@
       const bad = m.n !== MP.lastN || hash(JSON.stringify(snapS())) !== m.h;
       if (bad) { if (++MP.mm >= 2) { MP.mm = 0; resync() } } else MP.mm = 0; return;
     }
-    if (m.t == 'snap' && m.force) { MP.gen = (MP.gen || 0) + 1; MP.busy = false; MP.q.length = 0; window.MPQ = null; MP.replay = false; S.an = null; if (m.clr) { S.res = null; window.CADPOP = null; S.pk = 0 } MP.lastN = m.n; MP.pending = false; applySnap(m.snap, false); banner(); return }
+    if (m.t == 'snap' && m.force) { MP.tmIn = {}; MP.gen = (MP.gen || 0) + 1; MP.busy = false; MP.q.length = 0; window.MPQ = null; MP.replay = false; S.an = null; if (m.clr) { S.res = null; window.CADPOP = null; S.pk = 0 } MP.lastN = m.n; MP.pending = false; applySnap(m.snap, false); banner(); return }
     if ((m.t == 'act' || m.t == 'snap') && MP.started) { if (MP.lastN != null && m.n !== MP.lastN + 1) resync(); MP.lastN = m.n }
     if (m.t == 'begin') MP.lastN = m.n;
     if (m.t == 'begin' || m.t == 'act' || m.t == 'snap' || m.t == 'resdone') { MP.q.push(m); drain() }
