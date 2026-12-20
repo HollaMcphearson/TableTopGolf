@@ -274,7 +274,7 @@ input[type=range]{width:100%;accent-color:var(--sand);height:28px}
   <div class="card" style="width:min(520px,100%)">
     <h2 id="pushTitle">Push to the game</h2>
     <p id="pushWhat"></p>
-    <div id="ghFields" hidden><label class="ncf">Your name <input id="ghWho" maxlength="30" autocomplete="name"></label><label class="ncf">Course code (from the course owner) <input id="ghCode" maxlength="60" autocomplete="off"></label><label class="ncf">Note for the owner (optional) <textarea id="ghNote" rows="2" maxlength="400"></textarea></label></div>
+    <div id="ghFields" hidden><label class="ncf">Your name <input id="ghWho" maxlength="30" autocomplete="name"></label><label class="ncf">Course code (from the course owner) <input id="ghCode" maxlength="60" autocomplete="off"></label><label class="ncf">Note for the owner (optional) <textarea id="ghNote" rows="2" maxlength="400"></textarea></label><label class="ncf" id="ghTmL"><input type="checkbox" id="ghTm"> Include my timing bar settings</label></div>
     <p class="hint">The game draws its own flag, so the pin here only sets where the hole is. Each changed hole goes in with its 8-bit art, the 16-bit, 64-bit and HD pictures made from it, and its game squares. A round already being played keeps the holes it started with.</p>
     <div class="mrow"><span id="pushSt" class="hint" role="status" aria-live="polite"></span><button class="btn" id="pushCancel">Close</button><button class="btn pri" id="pushGo">Push to game</button></div>
     <h3 class="svh">In the game now</h3><div id="pushList" class="hint"></div>
@@ -1439,7 +1439,7 @@ $('bGame').addEventListener('click',async()=>{const box=$('gmApr');if(!box)retur
 function ghBytes(cv){return cv.toDataURL('image/png').split(',')[1]}
 async function ghSend(removeId){const st=$('pushSt'),say=t=>{st.textContent=t};const cf=await ghCfg();
  if(!cf.relay)return say('Sending is not switched on yet: the course owner still has to set up the relay.');
- const who=$('ghWho').value.trim(),code=$('ghCode').value.trim(),note=$('ghNote').value.trim();if(!who)return say('Type your name first.');if(!code)return say('Type the course code first.');
+ const who=$('ghWho').value.trim(),code=$('ghCode').value.trim();let note=$('ghNote').value.trim();if(!who)return say('Type your name first.');if(!code)return say('Type the course code first.');
  try{localStorage.setItem('ttg_sender',JSON.stringify({who,code}))}catch(e){}
  const relay=cf.relay.replace(/\/$/,''),site=location.href.split('?')[0].replace(/designer\/[^\/]*$/,''),post=async(p,body,json)=>{const r=await fetch(relay+p,{method:'POST',headers:{'X-TTG-Code':code,'Content-Type':json?'application/json':'text/plain'},body});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('the relay answered '+r.status));return j};
  $('pushGo').disabled=true;
@@ -1459,6 +1459,7 @@ async function ghSend(removeId){const st=$('pushSt'),say=t=>{st.textContent=t};c
     if(v.startsWith('data:')){const p='courses/src-img/'+id+'-'+sid+'-h'+(i+1)+'-'+(k=='img8'?'8':'hd')+'.png';files.push({path:p,data:v.split(',')[1]});H.art[k]=p}
     else if(v.startsWith('../courses/src-img/'))H.art[k]=v.slice(3)}});
    title=newc?e.n:(e.n||GAMES[g][0]);sub={course:{id,entry:e,src:j}};
+   {const tm=$('ghTm')&&$('ghTm').checked?ghTiming():null;if(tm){sub.course.timing=tm;note=(note?note+'\n':'')+'⏱ Includes timing bar settings.'}}
    if(!newc&&!Object.keys(e.holes).length&&!e.n)throw new Error('nothing here differs from the game’s own course');
   }
   const up=[];for(let k=0;k<files.length;k++){say('Sending picture '+(k+1)+' of '+files.length+'…');const r=await post('/blob',files[k].data);up.push({path:files[k].path,sha:r.sha})}
@@ -1468,8 +1469,11 @@ async function ghSend(removeId){const st=$('pushSt'),say=t=>{st.textContent=t};c
   toast(r.merged?'Sent and saved':'Sent for approval')}
  catch(err){say('Not sent: '+(err&&err.message||err))}
  $('pushGo').disabled=false}
+/* the game's timing bar settings saved on this device (the game and the designer share the website's storage); sent with the course if ticked */
+function ghTiming(){try{const o=JSON.parse(localStorage.getItem('ttg_tm')||'null');return o&&typeof o=='object'?o:null}catch(e){return null}}
 async function ghOpen(){$('pushModal').hidden=false;$('pushSt').textContent='';let sv={};try{sv=JSON.parse(localStorage.getItem('ttg_sender')||'{}')||{}}catch(e){}
  if(!$('ghWho').value)$('ghWho').value=sv.who||'';if(!$('ghCode').value)$('ghCode').value=sv.code||'';
+ {const tm=ghTiming(),b=$('ghTm');if(b){b.disabled=!tm;b.checked=!!tm;$('ghTmL').lastChild.textContent=tm?' Include my timing bar settings':' Include my timing bar settings (this device uses the shared ones, so there is nothing to send)'}}
  $('pushWhat').textContent=course.game==null||!course.holes.every(h=>h.art&&h.play)?'This course is not a game course, so it cannot go into the game.':course.newc?'“'+course.name+'” goes to the course owner as a new 9-hole course. Once approved, everyone can play it.':'Your changes to '+GAMES[course.game][0]+' go to the course owner. Once approved, each hole you changed replaces the game’s version; the others stay as they are.';
  const L=$('pushList');L.textContent='Checking what is in the game…';const p=await ghPack(),cs=p&&p.courses?Object.values(p.courses):[];L.textContent='';
  if(!cs.length){L.textContent='The game plays its own four courses.';return}

@@ -9,6 +9,13 @@ if (!subs.length) { console.log('no submissions'); process.exit(0) }
 const pack = rd(PACK, { courses: {} }); pack.courses = pack.courses || {};
 const lay = rd(LAY, { skins: {}, css: {} }); lay.skins = lay.skins || {}; lay.css = lay.css || {};
 const ID = /^[A-Za-z0-9_-]{1,60}$/, done = [];
+// timing bar settings (sent with a course or a design when the sender ticks the box): kept whole, checked against the game's limits
+const TMZ = { sp: [50, 200, 100], lt: [50, 200, 100], dk: [50, 300, 100], need: [10, 100, 50] }, NCLUB = 6, NTIER = 4;
+const tmOne = o => { const t = {}; for (const [k, [lo, hi, d]] of Object.entries(TMZ)) { const v = Number((o || {})[k]); t[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d } return t };
+const tmClub = o => ({ t: Array.from({ length: NTIER }, (_, i) => tmOne(o && Array.isArray(o.t) ? o.t[i] : o)) });
+const tmAll = o => ({ c: Array.from({ length: NCLUB }, (_, i) => tmClub(o && Array.isArray(o.c) ? o.c[i] : o)) });
+let timing = false;
+const takeTiming = (t, who) => { if (t && typeof t == 'object') { lay.timing = tmAll(t); timing = true; done.push('timing bar settings from ' + who) } };
 // a design change is kept as the difference from the game's built-in design; null means "back to automatic" and is kept, so the game removes that setting too
 const merge = (a, d) => { const o = a && typeof a == 'object' && !Array.isArray(a) ? a : {}; for (const k of Object.keys(d || {})) { const v = d[k]; if (v && typeof v == 'object' && !Array.isArray(v)) o[k] = merge(o[k], v); else o[k] = v } return o };
 // submissions are applied oldest first, so a later one wins where two change the same thing
@@ -18,16 +25,16 @@ subs.map(f => ({ f, s: rd(path.join(SUB, f), null) })).filter(x => x.s).sort((a,
       const c = s.course, id = c.id;
       if (c.remove) { delete pack.courses[id]; try { fs.unlinkSync('courses/src/' + id + '.json') } catch (e) { } }
       else { const e = c.entry || {}; e.id = id; e.at = Date.parse(s.at) || Date.now(); e.by = s.who; pack.courses[id] = e; if (c.src) wr('courses/src/' + id + '.json', c.src) }
-      done.push((c.remove ? 'restored ' : '') + (c.entry && c.entry.n || id) + ' from ' + s.who);
+      done.push((c.remove ? 'restored ' : '') + (c.entry && c.entry.n || id) + ' from ' + s.who); takeTiming(c.timing, s.who);
     } else if (s.kind === 'layout' && s.layout && /^[\w-]{1,10}$/.test(s.layout.skin || '')) {
       const L = s.layout; lay.skins[L.skin] = merge(lay.skins[L.skin], L.diff || {}); if (typeof L.css === 'string') lay.css[L.skin] = L.css.slice(0, 50000);
-      done.push(L.skin + ' design from ' + s.who);
+      if (Object.keys(L.diff || {}).length || typeof L.css === 'string') done.push(L.skin + ' design from ' + s.who); takeTiming(L.timing, s.who);
     }
   } catch (e) { console.log('skipped', f, e.message) }
   fs.unlinkSync(path.join(SUB, f));
 });
 pack.v = Date.now(); wr(PACK, pack);
-if (subs.some(f => /^layout-/.test(f)) || fs.existsSync(LAY)) { lay.v = Date.now(); wr(LAY, lay) }
+if (timing || subs.some(f => /^layout-/.test(f)) || fs.existsSync(LAY)) { lay.v = Date.now(); wr(LAY, lay) }
 // pictures that no course uses any more are removed
 const used = new Set(); const scan = o => JSON.stringify(o).replace(/courses\/(?:img|src-img)\/[A-Za-z0-9._-]+\.png/g, m => (used.add(m), m));
 scan(pack); if (fs.existsSync('courses/src')) for (const f of fs.readdirSync('courses/src')) scan(rd('courses/src/' + f, {}));
