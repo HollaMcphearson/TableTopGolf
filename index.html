@@ -590,7 +590,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 #crd .kq-scw{overflow-x:auto;margin:10px auto 28px;max-width:min(720px,96vw);background:rgba(255,255,255,.94);color:#222;border-radius:12px;padding:8px;box-sizing:border-box}#crd .kq-scw table{margin:0 auto;font-size:13px}#crd .kq-scw td,#crd .kq-scw th{padding:3px 4px}</style>
 <style>/* close-up map buttons */ #app .p.mp>.zmb{position:absolute;z-index:4;display:flex;gap:6px}#app .p.mp>.zmb[hidden]{display:none}#app .p.mp>.zmb button{margin:0;padding:5px 11px;font-size:13px;line-height:1.2;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}@media (max-width:600px){#app .p.mp>.zmb button{padding:4px 9px;font-size:12px}}</style>
 <style>/* course designer & sharing */ #ttgpv{position:sticky;top:0;z-index:140;background:#ffd23f;color:#1b1b1b;font:700 14px/1.35 system-ui,sans-serif;padding:8px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}#ttgpv a{color:#0b4bb3;margin-left:6px}
-.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}.ov.tmov{z-index:75}
+.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}.ov.tmov{z-index:75}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
  #app .mp>#cv{width:auto!important;max-width:100%;max-height:calc(100vh - 78px);max-height:calc(100svh - 78px)}
@@ -1774,7 +1774,7 @@ function applyTheme(){const R=document.documentElement,r=R.style,p=pal(),dk=curD
    Mode: auto follows the device / viewer theme, or force day / night. Custom colours (Colors tab) sit on top. */
 const SKINS={
  '8':{n:'8 Bit',d:'Blocky pixel letters, hard black outlines, CRT scanlines',f:'"Press Start 2P",monospace',
-  day:{bg:'#5c94fc',pn:'#fcfcfc',ink:'#000000',ln:'#000000',ac:'#d82800',onac:'#fcfcfc',bt:'#fcfcfc',btx:'#000000',pp:'#fcfcfc',dim:'#000000',cur:'#fcd8a8',pen:'#d82800',act:'#f8b800',glow:'#f8b800',mapbg:'#fcfcfc',grid:'#000000',mapt:'#000000',flag:'#d82800'},
+  day:{bg:'#5c94fc',pn:'#fcfcfc',ink:'#000000',ln:'#000000',ac:'#d82800',onac:'#fcfcfc',bt:'#fcfcfc',btx:'#000000',pp:'#fcfcfc',dim:'#000000',cur:'#fcd8a8',pen:'#d82800',act:'#f8b800',glow:'#f8b800',mapbg:'#5c94fc',grid:'#000000',mapt:'#000000',flag:'#d82800'},
   night:{bg:'#000000',pn:'#000000',ink:'#fcfcfc',ln:'#444444',ac:'#f83800',onac:'#fcfcfc',bt:'#000000',btx:'#fcfcfc',pp:'#000000',dim:'#000000',cur:'#887000',pen:'#f87858',act:'#f8b800',glow:'#f8b800',mapbg:'#000000',grid:'#000000',mapt:'#fcfcfc',flag:'#f83800'}},
  '16':{n:'16 Bit',d:'Banded skies, framed RPG-style windows, smooth pixel type',f:'"Pixelify Sans",sans-serif',
   day:{bg:'#6cb4ff',pn:'#f4f1ff',ink:'#241c4a',ln:'#3b2f7a',ac:'#6a4fc9',onac:'#ffffff',bt:'#e7e3f5',btx:'#241c4a',pp:'#f4f1ff',dim:'#0b0b3a',cur:'#ffe08a',pen:'#d8323a',act:'#ffcc33',glow:'#ffcc33',mapbg:'#a8d8ff',grid:'#000000',mapt:'#241c4a',flag:'#d8323a'},
