@@ -1609,9 +1609,16 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
    for(const [n,op,a] of [['gon','destination-in',aOn],['gof','destination-out',aOff]]){const [c,x]=lay(n);x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);x.globalCompositeOperation=op;x.imageSmoothingEnabled=false;x.drawImage(art,...ar);if(offW&&n=='gof'){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.globalCompositeOperation='source-over';put(c,a)}}
   else put(gl,aOn)}
  {const v=szv('grn');g.globalAlpha=v==null?1:v/100}if(ZW.z<=1.001)GC.draw(g,X,Y,ox,oy,RW,RH,cvar('--mapt','#222222'));else{   // close-up: the grid numbers sit along the visible edges
-  const dp=window.devicePixelRatio||1,fs=Math.round(11*dp),pad=3*dp;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.font='700 '+fs+'px ui-monospace,Menlo,monospace';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  const lab=(t,x,y)=>{const w=g.measureText(t).width+pad*2;g.fillStyle='rgba(255,255,255,.82)';g.fillRect(x-w/2,y-fs/2-pad/2,w,fs+pad);g.fillStyle='#1b2a4a';g.fillText(t,x,y+.5)};
-  for(let x=xmin;x<=xmax;x++){const px=(X(x)-ZW.vx)*za;if(px>14*dp&&px<bw-14*dp)lab(String(x),px,fs*.75)}for(let y=ymax;y>=ymin;y--){const py=(Y(y)-ZW.vy)*za;if(py>fs*1.6&&py<bh-fs)lab(String(y),12*dp,py)}}
+  // the same font, size, colour, outline, numbering and hidden sides as the whole-hole numbers (Developer > Grid), on a backing in the map's background colour
+  const L=GC.lab,dp=window.devicePixelRatio||1,fs=Math.max(6,Math.round(L.s*sc2)),pad=3*dp,a0=g.globalAlpha,col=L.c||cvar('--mapt','#222222'),bk=cvar('--mapbg','#ffffff');
+  g.setTransform(1,0,0,1,0,0);g.font=(L.it?'italic ':'')+L.w+' '+fs+'px '+L.fm;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const lab=(t,x,y)=>{if(!t)return;const w=g.measureText(t).width+pad*2;g.globalAlpha=.82*L.o*a0;g.fillStyle=bk;g.fillRect(x-w/2,y-fs/2-pad/2,w,fs+pad);g.globalAlpha=L.o*a0;
+   if(L.sw>0){g.lineWidth=L.sw*2*sc2;g.strokeStyle=L.sc;g.strokeText(t,x,y+.5)}g.fillStyle=col;g.fillText(t,x,y+.5)};
+  let mw=0;for(let y=ymin;y<=ymax;y++)mw=Math.max(mw,g.measureText(L.rowL(y)).width);const lx=mw/2+pad+4*dp,ty=fs*.75+2*dp;
+  const xy=L.ht?(L.hb?null:bh-ty):ty,yx=L.hl?(L.hr?null:bw-lx):lx;
+  if(xy!=null)for(let x=xmin;x<=xmax;x++){const px=(X(x)-ZW.vx)*za;if(px>lx+mw/2+pad&&px<bw-14*dp)lab(L.colL(x),px,xy)}
+  if(yx!=null)for(let y=ymax;y>=ymin;y--){const py=(Y(y)-ZW.vy)*za;if(py>fs*1.6+2*dp&&py<bh-fs)lab(L.rowL(y),yx,py)}
+  g.globalAlpha=a0;L.load()}
  g.globalAlpha=1; MC.key=sk}
  const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
  if(ZW.z>1.001){const f=ZW.z/zm;X=x=>(X0(x)-ZW.vx)*f;Y=y=>(Y0(y)-ZW.vy)*f}
@@ -2086,7 +2093,9 @@ function gridCfg(t){const r=(typeof DEV=='object'&&DEV&&DEV.grid)||{},s=+r.s||10
  const rowL=y=>{const i=ymax-y;if(i%ev)return '';if(CY&&CY[i]!=null&&CY[i].trim())return CY[i].trim();return r.gys=='from1'?String(i+1):r.gys=='letters'?let_(i):String(y)};
  if(!GMC)GMC=document.createElement('canvas').getContext('2d');GMC.font=font;let mw=0;for(let y=ymin;y<=ymax;y++)mw=Math.max(mw,GMC.measureText(rowL(y)).width);
  const side=Math.ceil(mw+gd+8+sw),tb=Math.ceil(s+gd+5+sw);
- return {ml:r.hl?10:Math.max(14,side),mr:r.hr?10:Math.max(14,side),mt:r.ht?10:tb,mb:r.hb?10:tb+2,
+ const load=()=>{if(r.f&&!SYSF.includes(r.f))devLoad(r.f,1);if(document.fonts&&!GFL[font]&&!document.fonts.check(font)){GFL[font]=1;document.fonts.load(font).then(()=>{MC.key=null;if($('#cv'))map()},()=>{})}};
+ return {lab:{s,w,fm,it:!!r.i,c:r.c,o:r.o!=null&&r.o!==''?(+r.o)/100:1,sw,sc:r.sc||'#000000',colL,rowL,ht:!!r.ht,hb:!!r.hb,hl:!!r.hl,hr:!!r.hr,load},   // the same settings, for the close-up's numbers
+  ml:r.hl?10:Math.max(14,side),mr:r.hr?10:Math.max(14,side),mt:r.ht?10:tb,mb:r.hb?10:tb+2,
   draw(g,X,Y,ox,oy,RW,RH,def){const ga0=g.globalAlpha;g.save();g.font=font;g.globalAlpha=(r.o!=null&&r.o!==''?(+r.o)/100:1)*ga0;g.fillStyle=r.c||def;g.lineJoin='round';
    const T=(txt,x,y)=>{if(!txt)return;if(sw>0){g.lineWidth=sw*2;g.strokeStyle=r.sc||'#000000';g.strokeText(txt,x,y)}g.fillText(txt,x,y)};
    g.textAlign='center';for(let x=xmin;x<=xmax;x++){const L=colL(x);if(!r.ht){g.textBaseline='bottom';T(L,X(x),oy-gd)}if(!r.hb){g.textBaseline='top';T(L,X(x),oy+RH+gd)}}
