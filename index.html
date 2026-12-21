@@ -2513,7 +2513,9 @@ const setOpen=()=>{const e=document.getElementById('set');return !!(e&&e.firstEl
 /* phones: the course and the dice rolling on it come into view when a swing starts (for whoever is swinging and everyone watching) */
 function phoneShow(){try{const cv=$('#cv');if(!cv||!(innerWidth<760||innerHeight<520))return;const r=cv.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight)return;
  cv.closest('.mp')?.scrollIntoView({block:r.height>innerHeight-40?'start':'center',behavior:reduced()?'auto':'smooth'})}catch(e){}}
-function goClubhouse(){S.cf=0;document.querySelectorAll('.tmov').forEach(o=>o._abort?o._abort():o.remove());try{tmUndock(1)}catch(e){}DX.busy=false;S.an=null;S.res=null;S.ph='setup';clr();render()}
+/* closes any timing bar (one's own is ended cleanly) and the bar resting in the corner, and frees the swing: used whenever a round ends */
+function tmClear(){document.querySelectorAll('.tmov').forEach(o=>o._abort?o._abort():o.remove());try{tmUndock(1)}catch(e){}DX.busy=false;S.an=null}
+function goClubhouse(){S.cf=0;tmClear();S.res=null;S.ph='setup';clr();render()}
 function clubhouse(){goClubhouse()}
 function tmBar(p,c,v,K,opt){opt=opt||{};tmUndock(1);return new Promise(res=>{const o=tmOv();
  o.innerHTML=tmHTML(p,c,v,K,'Stop the dot in the green. Dark green is perfect.',1,opt.mull&&!opt.practice);
