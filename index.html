@@ -1977,7 +1977,7 @@ function devRst(k){devSnap(1);const r=txObj(true),d0=dvTxDef();const d=dvSame(r,
 function boxRst(k){devSnap(1);const B=DEV.box||(DEV.box={}),r=B[BROLE]||(B[BROLE]={}),d0=(dvD().box||{})[BROLE]||{};dvRstPair(r,dvSame(r,d0,k,BCOL.includes(k))?{}:d0,k,BCOL.includes(k));if(!Object.keys(r).length)delete B[BROLE];if(!Object.keys(B).length)delete DEV.box;devSave();devCSS();openSet()}
 function szRst(k){const d=(dvD().sz||{})[k],v=DEV.sz&&DEV.sz[k];szSet(k,d!=null&&v!==d?d:'')}
 function dvBuiltIn(){devSnap(1);DEV=devDef(SK.s);DEVX=devDefX(SK.s);delete DEVS[SK.s];delete DEVXS[SK.s];try{localStorage.setItem('ccco_devs',JSON.stringify(DEVS));localStorage.setItem('ccco_devxs',JSON.stringify(DEVXS))}catch(e){}Object.values(DEV).forEach(r=>r&&r.f&&devLoad(r.f,1));devCSS();openSet()}
-function devAllJSON(){devSave();devSaveX();return JSON.stringify({ttg:'design',skins:DEVS,css:DEVXS})}
+function devAllJSON(){devSave();devSaveX();const o={ttg:'design',skins:DEVS,css:DEVXS};if(TS&&TS.ov&&Object.keys(TS.ov).length)o.colors={[SK.s]:TS.ov};return JSON.stringify(o)}   // colors: the Colors tab's picks for the skin in use (day keys, and night keys ending in N)
 /* ---- sizes: golfer pictures and the tee-up hole preview ---- */
 const SZ={card:{lab:'Player cards',sel:'.p:has(.mg)>.big .avi',d:46,min:20,max:140},swing:{lab:'Swing box',sel:'.who .avi',d:52,min:20,max:140},turn:{lab:'Your-shot card',sel:'.tph .tpa',d:84,min:30,max:200},
  setup:{lab:'Tee-up screen buttons',sel:'#app .sul .avb',d:54,min:30,max:140},table:{lab:'Scorecards & tables',sel:'.sc td .avi,.hs td .avi,.fc td .avi',d:24,min:12,max:80},
