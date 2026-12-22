@@ -2358,7 +2358,9 @@ Object.values(DEV).forEach(r=>r&&r.f&&devLoad(r.f,1));devCSS();
 /* ============ END DEVELOPER SETTINGS ============ */
 function loadTheme(){try{const o=JSON.parse(localStorage.getItem('ccco_theme')||'{}');if(o&&typeof o=='object')Object.keys(o).forEach(k=>{if(k in BASE.light&&/^#[0-9a-f]{6}$/i.test(o[k]))TS.ov[k]=o[k];else if(k.endsWith('N')&&k.slice(0,-1) in BASE.light&&(o[k]==='skin'||/^#[0-9a-f]{6}$/i.test(o[k])))TS.ov[k]=o[k]});}catch(e){}applyTheme()}
 /* Colors tab: like the developer colors, a color picked in day mode changes day only and one picked at night changes night only */
-function thv(k){const N=k+'N';if(curDark()&&N in TS.ov)return TS.ov[N]=='skin'?'':TS.ov[N];return TS.ov[k]||''}
+/* approved colours (layout.json, sent with Save & send everything) are the look's colours for everyone; a device's own picks sit on top */
+function thvS(k){let L=null;try{L=TTG_LAY&&TTG_LAY.colors&&TTG_LAY.colors[SK.s]}catch(e){}if(!L||typeof L!='object')return '';const N=k+'N',v=curDark()&&N in L?L[N]:L[k];return typeof v=='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:''}
+function thv(k){const N=k+'N';if(curDark()&&N in TS.ov)return TS.ov[N]=='skin'?thvS(k):TS.ov[N];return TS.ov[k]||thvS(k)}
 function setC(k,v){if(!(k in BASE.light)||!/^#[0-9a-f]{6}$/i.test(v))return;dnSet(TS.ov,k,v);saveTheme();applyTheme()}
 function preset(n){TS.ov=n=='default'?{}:{...PR[n]};saveTheme();applyTheme();openSet()}
 function closeSet(){if(typeof DXHL!='undefined'&&DXHL){DXHL=false;try{devCSS()}catch(e){}}$('#set').innerHTML='';DPV='';devPrevDraw();document.documentElement.classList.remove('dvopen')}
@@ -2825,7 +2827,7 @@ async function ttgSync(){const known=JSON.stringify(ttgMerged());
  try{const p=await ttgJSON('courses/pack.json');TTG_FILE=p&&p.courses?p:null;try{TTG_FILE?localStorage.setItem('ttg_pack_file',JSON.stringify(TTG_FILE)):localStorage.removeItem('ttg_pack_file')}catch(e){}}catch(e){}
  try{const u=window.claude&&window.claude.use;if(u){const db=await u('db');if(db){const s=await db.doc('game/pack').get();TTG_DB=s.exists?s.data():null;try{TTG_DB?localStorage.setItem('ttg_pack',JSON.stringify(TTG_DB)):localStorage.removeItem('ttg_pack')}catch(e){}}}}catch(e){}
  try{const L=await ttgJSON('layout.json');if(JSON.stringify(L)!==JSON.stringify(TTG_LAY)){const old={},oldx={};Object.keys(DEVDEF).forEach(k=>{old[k]=JSON.stringify(devDef(k));oldx[k]=devDefX(k)});
-   TTG_LAY=L&&typeof L=='object'?L:null;try{TTG_LAY?localStorage.setItem('ttg_layout',JSON.stringify(TTG_LAY)):localStorage.removeItem('ttg_layout')}catch(e){}ttgLaySet(TTG_LAY,TTG_LAYPV);try{tmShared()}catch(e){}
+   TTG_LAY=L&&typeof L=='object'?L:null;setTimeout(()=>{try{applyTheme()}catch(e){}},0);try{TTG_LAY?localStorage.setItem('ttg_layout',JSON.stringify(TTG_LAY)):localStorage.removeItem('ttg_layout')}catch(e){}ttgLaySet(TTG_LAY,TTG_LAYPV);try{tmShared()}catch(e){}
    let ch=0;for(const k of Object.keys(DEVS))if(old[k]!=null&&JSON.stringify(DEVS[k])===old[k]){delete DEVS[k];ch=1}for(const k of Object.keys(DEVXS))if(oldx[k]!=null&&DEVXS[k]===oldx[k]){delete DEVXS[k];ch=1}   // a device that only ever had the shared design follows it
    if(ch)try{localStorage.setItem('ccco_devs',JSON.stringify(DEVS));localStorage.setItem('ccco_devxs',JSON.stringify(DEVXS))}catch(e){}ttgUseDesign()}}catch(e){}
  if(TTG_PVB&&!TTG_PV)try{await ttgPreview()}catch(e){ttgBanner('Could not open that preview: '+(e&&e.message||'it may have been approved or turned down already.'))}
@@ -2849,6 +2851,48 @@ function ttgLayPreview(l){if(!l||!/^[\w-]{1,10}$/.test(l.skin||''))return;TTG_LA
 function ttgOpenDesigner(){location.href='designer/index.html'}
 function ttgDiff(a,b){const o={};for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const x=(a||{})[k],y=(b||{})[k];
   if(y===undefined){if(x!==undefined)o[k]=null}else if(x&&y&&typeof x=='object'&&typeof y=='object'&&!Array.isArray(x)&&!Array.isArray(y)){const d=ttgDiff(x,y);if(Object.keys(d).length)o[k]=d}else if(JSON.stringify(x)!==JSON.stringify(y))o[k]=y}return o}
+/* ===== Save & send everything (22 Dec 2026): the one button that sends every change straight into the game =====
+   Designs for all four looks (with custom CSS), colours for every look, timing bar settings, and the course open in the
+   course designer (plus any restore/remove requests made there). The Course_Push code is typed once and kept on this device. */
+function ttgSendBox(sv,esc){return '<div class="dvgrp">📨 Save & send everything</div><p class="dvd">One button sends everything you have changed <b>straight into the game for everyone</b>: your designs for all four looks (custom CSS included), your colors for every look, your timing bar settings, and the course open in the course designer if you changed it. Only what you changed is sent. It shows for everyone about a minute later.</p>'
+ +'<div class="ttgsf"><input id="ttgsw" maxlength="30" placeholder="Your name" value="'+esc(sv.who||'')+'" aria-label="Your name">'
+ +(sv.code?'<p class="dvd" id="ttgcs">✓ Your push code is saved on this device. <button onclick="ttgCodeEdit()">Change it</button></p>':'<input id="ttgsc" maxlength="60" placeholder="Your Course_Push code (asked once on this device)" autocomplete="off" aria-label="Course_Push code">')
+ +'<textarea id="ttgsn" rows="2" maxlength="400" placeholder="A note for the change history (optional)" aria-label="Note"></textarea><button class="on" id="ttgsb" onclick="ttgSendAll()">💾 Save & send everything</button><p class="dvd" id="ttgss" role="status" aria-live="polite"></p></div>'
+ +'<p class="dvd">Want this device to match what everyone else sees? <button onclick="ttgShared()" title="Drop your own design for this look and use the shared one">Use the shared design for this look</button></p>'}
+function ttgCodeEdit(){const p=$('#ttgcs');if(!p)return;const i=document.createElement('input');i.id='ttgsc';i.maxLength=60;i.placeholder='Your Course_Push code';i.autocomplete='off';i.setAttribute('aria-label','Course_Push code');p.replaceWith(i);i.focus()}
+const ttgHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'-'+h.toString(36)};
+function ttgBundle(){devSave();devSaveX();tsStore();const all={skins:{},css:{},colors:{}},looks=[];
+ Object.keys(SKINS).forEach(k=>{const D=k==SK.s?DEV:DEVS[k],X=k==SK.s?DEVX:DEVXS[k],C=k==SK.s?TS.ov:TSS[k];let any=false;
+  if(D){const d=ttgDiff(devDef(k),D);if(Object.keys(d).length){all.skins[k]=d;any=true}}
+  if(X!=null&&X!==devDefX(k)){all.css[k]=X;any=true}
+  if(C&&Object.keys(C).length){all.colors[k]=C;any=true}
+  if(any)looks.push(SKINS[k].n)});
+ const L={skin:'all',all},tm=tmOwnSaved();if(tm)L.timing=tm;return {L,looks,tm:!!tm,any:looks.length>0||!!tm}}
+/* the course designer packs and sends its course itself (same website, so it runs hidden inside the game) */
+function ttgCourseSend(o){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.src='designer/index.html?pack=1';f.setAttribute('aria-hidden','true');f.tabIndex=-1;Object.assign(f.style,{position:'fixed',left:'-3000px',top:'0',width:'1200px',height:'800px',border:'0',opacity:'0',pointerEvents:'none'});
+ let n=0;const done=(e,r)=>{clearInterval(t);setTimeout(()=>f.remove(),50);e?no(e):ok(r)};
+ const t=setInterval(()=>{n++;let w=null;try{w=f.contentWindow}catch(e){}if(w&&typeof w.TTG_SENDCOURSE=='function'){clearInterval(t);w.TTG_SENDCOURSE(o).then(r=>done(null,r),e=>done(e))}else if(n>120)done(new Error('the course designer did not open'))},250);
+ document.body.appendChild(f)})}
+async function ttgSendAll(){const b=$('#ttgsb'),say=t=>{const e=$('#ttgss');if(e)e.textContent=t};const cf=await ttgCfg();
+ if(!cf.relay)return say('Sending is not switched on yet: the relay is not set up.');
+ let sv={};try{sv=JSON.parse(localStorage.getItem('ttg_sender')||'{}')||{}}catch(e){}
+ const who=(($('#ttgsw')||{}).value||'').trim(),ci=$('#ttgsc'),code=ci?ci.value.trim():String(sv.code||''),note=(($('#ttgsn')||{}).value||'').trim();
+ if(!who)return say('Type your name first.');if(!code)return say('Type your Course_Push code first. This device keeps it after the first send.');
+ const relay=cf.relay.replace(/\/$/,''),site=location.origin+location.pathname,post=async(p,body,json)=>{const r=await fetch(relay+p,{method:'POST',headers:{'X-TTG-Code':code,'Content-Type':json?'application/json':'text/plain'},body});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('the relay answered '+r.status));return j};
+ if(b)b.disabled=true;const out=[];
+ try{say('Checking your code…');const ck=await post('/check','',0);
+  if(!ck.trusted)throw new Error('that code sends changes for review instead of straight into the game. Use your Course_Push code.');
+  try{localStorage.setItem('ttg_sender',JSON.stringify({who,code}))}catch(e){}
+  const B=ttgBundle(),fp=ttgHash(JSON.stringify(B.L));
+  if(B.any&&localStorage.getItem('ttg_sent_lay')!==fp){say('Sending your designs, colors and timing…');
+   const r=await post('/submit',JSON.stringify({kind:'layout',who,note,title:'Design: '+(B.looks.join(', ')||'timing')+(B.tm&&B.looks.length?' and timing':''),site,files:[],submission:{layout:B.L}}),1);
+   if(!r.merged)throw new Error('GitHub did not put the designs straight in'+(r.pr?': see '+r.pr:''));try{localStorage.setItem('ttg_sent_lay',fp)}catch(e){}
+   out.push((B.looks.length?'designs and colors for '+B.looks.join(', '):'')+(B.tm?(B.looks.length?', ':'')+'timing bar settings':''))}
+  say('Checking the course designer…');let cr=null;try{cr=await ttgCourseSend({who,code,note,say})}catch(e){throw new Error('the course could not be sent: '+(e&&e.message||e))}
+  if(cr&&cr.sent&&cr.sent.length)out.push(cr.sent.join(', '));
+  if(out.length){if(ci)openSet();const n=$('#ttgsn');if(n)n.value='';say('✓ Sent straight into the game: '+out.join('; ')+'. Everyone sees it in about a minute.')}
+  else say('Nothing new to send: everything already matches what you sent last time.'+(cr&&cr.why?' ('+cr.why+')':''))}
+ catch(err){say('Not sent: '+(err&&err.message||err))}finally{if(b)b.disabled=false}}
 async function ttgSendDesign(){const st=$('#ttgss'),say=t=>{if(st)st.textContent=t};const cf=await ttgCfg();
  if(!cf.relay)return say('Sending is not switched on yet: the course owner still has to set up the relay.');
  const who=($('#ttgsw')||{}).value||'',code=($('#ttgsc')||{}).value||'',note=($('#ttgsn')||{}).value||'';if(!who.trim())return say('Type your name first.');if(!code.trim())return say('Type the course code first.');
@@ -2888,7 +2932,7 @@ function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{if(BOXR[k].st)return
  DRP.forEach(p=>{const G=p.g=='course'?'Drawn on the course':'Dice and effects';o.push({t:p.n,q:p.n+' '+(p.d||'')+' '+p.f.map(f=>f[1]).join(' '),go:"dvGo('part','dr:"+p.k+"')",g:G});p.f.forEach(f=>o.push({t:p.n+' › '+f[1],q:f[1]+' '+p.n,go:"dvGo('part','dr:"+p.k+"')",g:G}))});
  Object.keys(DEVR).forEach(k=>o.push({t:DEVR[k].n,q:DEVR[k].n+' text font '+(DEVR[k].d||''),go:"dvGo('tx','"+k+"')",g:'Text across the game'}));
  TH.forEach(g=>g[1].forEach(x=>o.push({t:x[1],q:x[1]+' '+g[0]+' color colour',go:"dvGo('col','"+x[0]+"')",g:'Color ('+g[0]+')'})));
- [['Color presets (Ocean, Sunset…)','color colour presets theme '+Object.keys(PR).join(' '),'look'],['Sizes','sizes size spacing scale','look'],['Animations','animations motion effects','motion'],['Timing settings (speed, zones, dot)','timing speed zone dot club difficulty','timing'],['Course designer','course designer holes tees pins','course'],['Custom CSS, presets, copy to another look, page zoom','custom css presets copy zoom tools backup','share'],['Send my design for approval','share send approval github','share'],['Changes I have made','changes list reset','share']].forEach(a=>o.push({t:a[0],q:a[1],go:"dvGo('tab','"+a[2]+"')",g:'Setting'}));
+ [['Color presets (Ocean, Sunset…)','color colour presets theme '+Object.keys(PR).join(' '),'look'],['Sizes','sizes size spacing scale','look'],['Animations','animations motion effects','motion'],['Timing settings (speed, zones, dot)','timing speed zone dot club difficulty','timing'],['Course designer','course designer holes tees pins','course'],['Custom CSS, presets, copy to another look, page zoom','custom css presets copy zoom tools backup','share'],['Save & send everything','save send share push github course design colors approval','share'],['Changes I have made','changes list reset','share']].forEach(a=>o.push({t:a[0],q:a[1],go:"dvGo('tab','"+a[2]+"')",g:'Setting'}));
  return o}
 function dvSearch(v){DVQ=v;const r=document.getElementById('dvres');if(!r)return;const q=v.trim().toLowerCase();if(!q){r.innerHTML='';return}
  const w=q.split(/\s+/),hits=dvIndex().filter(x=>w.every(p=>(x.t+' '+x.q).toLowerCase().includes(p))).slice(0,14);
@@ -2987,10 +3031,9 @@ function dvForce(){dvUnforce();const R=BOXR[BROLE];if(!R||!R.st||STAB!='dev'||DV
 {const c0=closeSet;closeSet=function(){dvUnforce();return c0.apply(this,arguments)}}
 function ttgDevHTML(){const cs=TTG_CUR&&TTG_CUR.courses?Object.values(TTG_CUR.courses):[],esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let sv={};try{sv=JSON.parse(localStorage.getItem('ttg_sender')||'{}')||{}}catch(e){}
  const site=!(window.claude&&window.claude.use);   // the game's website (GitHub); inside Claude the designer pushes straight in
- return '<div class="dvgrp">⛳ Course designer</div><p class="dvd">Reshape the four courses or build new 9-hole ones in 8-bit and HD, set the lie of every square, move tees and pins'+(site?', then send them for approval. Once approved they are in the game for everyone.':', then push them straight into the game.')+' Your round in progress is saved and waits for you here.</p><p><button onclick="ttgOpenDesigner()">Open course designer</button></p>'
+ return '<div class="dvgrp">⛳ Course designer</div><p class="dvd">Reshape the four courses or build new 9-hole ones in 8-bit and HD, set the lie of every square, move tees and pins'+(site?', then send them with 💾 Save & send everything in the Save & share tab. They go straight into the game for everyone.':', then push them straight into the game.')+' Your round in progress is saved and waits for you here.</p><p><button onclick="ttgOpenDesigner()">Open course designer</button></p>'
   +(cs.length?'<p class="dvd">Changed courses in the game: '+cs.map(e=>esc(e.idx!=null?(e.n||TTG_ORIG[e.idx].n)+' ('+(n=>n+' hole'+(n==1?'':'s'))(Object.keys(e.holes||{}).length)+')':(e.n||'New course')+' (new course)')).join(', ')+'.</p>':'')
-  +(site?'<div class="dvgrp">📨 Share your design</div><p class="dvd">Send your design for the skin you are on (just what you changed from the shared design), and your timing bar settings if you tick the box, to the course owner. Once approved, everyone sees it, unless they have made their own design for that skin.</p>'
-   +'<div class="ttgsf"><input id="ttgsw" maxlength="30" placeholder="Your name" value="'+esc(sv.who||'')+'"><input id="ttgsc" maxlength="60" placeholder="Course code" value="'+esc(sv.code||'')+'" autocomplete="off"><textarea id="ttgsn" rows="2" maxlength="400" placeholder="A note for the owner (optional)"></textarea><label><input type="checkbox" id="ttgst"'+(tmOwnSaved()?' checked':' disabled')+'> Include my timing bar settings'+(tmOwnSaved()?'':' (you are using the shared ones, so there is nothing to send)')+'</label></div><p><button class="on" onclick="ttgSendDesign()">📨 Send my design for approval</button> <button onclick="ttgShared()" title="Drop your own design for this skin and use the shared one">Use the shared design</button></p><p class="dvd" id="ttgss"></p>':'')}
+  +(site?ttgSendBox(sv,esc):'')}
 
 loadTheme();
 COURSES.forEach((c,ci)=>c.T.forEach((t,hi)=>{t.f='c'+ci+'_h'+(hi+1);t.im=new Image();t.im.onload=()=>{if($('#cv')&&S.P&&S.P.length)map()};t.im.src=t.png}));

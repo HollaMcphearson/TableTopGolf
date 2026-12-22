@@ -1439,11 +1439,23 @@ $('bGame').addEventListener('click',async()=>{const box=$('gmApr');if(!box)retur
 function ghBytes(cv){return cv.toDataURL('image/png').split(',')[1]}
 async function ghSend(removeId){const st=$('pushSt'),say=t=>{st.textContent=t};const cf=await ghCfg();
  if(!cf.relay)return say('Sending is not switched on yet: the course owner still has to set up the relay.');
- const who=$('ghWho').value.trim(),code=$('ghCode').value.trim();let note=$('ghNote').value.trim();if(!who)return say('Type your name first.');if(!code)return say('Type the course code first.');
- try{localStorage.setItem('ttg_sender',JSON.stringify({who,code}))}catch(e){}
+ return ghCore({who:$('ghWho').value.trim(),code:$('ghCode').value.trim(),note:$('ghNote').value.trim(),say,removeId,cf})}
+/* Save & send everything (22 Dec 2026): the game opens the designer hidden and calls this. It sends the restore/remove requests made here,
+   then the open course if it is a game course that changed since it was last sent. Returns {sent:[...], why}. */
+function ghFP(){try{return (course&&course.cid||'')+'|'+(s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+'-'+h.toString(36)})(JSON.stringify(serialize()))}catch(e){return ''}}
+function ghRmQ(){try{const a=JSON.parse(localStorage.getItem('ttg_send_rm')||'[]');return Array.isArray(a)?a.filter(x=>/^[A-Za-z0-9_-]{1,60}$/.test(x)):[]}catch(e){return []}}
+function ghRmSet(a){try{a.length?localStorage.setItem('ttg_send_rm',JSON.stringify(a)):localStorage.removeItem('ttg_send_rm')}catch(e){}}
+function ghUnsent(){return ON_SITE&&!!course&&course.game!=null&&(course.editedAt||0)>0&&localStorage.getItem('ttg_sent_course')!==ghFP()}
+window.TTG_SENDCOURSE=async function(o){const cf=await ghCfg(),sent=[];let why='';
+ for(const id of ghRmQ()){const r=await ghCore({...o,removeId:id,cf});if(r&&r.title)sent.push((r.restore?'restored ':'removed ')+r.title);ghRmSet(ghRmQ().filter(x=>x!==id))}
+ const ok=course&&course.game!=null&&course.holes.every(h=>h.art&&h.play)&&!(course.newc&&course.holes.length!==9);
+ if(!ok)why='the course open in the designer is not a game course';
+ else if(localStorage.getItem('ttg_sent_course')===ghFP())why='the course in the designer has not changed since it was sent';
+ else{const r=await ghCore({...o,cf});if(r&&r.none)why=r.none;else if(r&&r.title){sent.push('course “'+r.title+'”');try{localStorage.setItem('ttg_sent_course',ghFP())}catch(e){}}}
+ return {sent,why}};
+async function ghCore(o){const {who,code,cf}=o,removeId=o.removeId,say=o.say||(()=>{});let note=o.note||'';
  const relay=cf.relay.replace(/\/$/,''),site=location.href.split('?')[0].replace(/designer\/[^\/]*$/,''),post=async(p,body,json)=>{const r=await fetch(relay+p,{method:'POST',headers:{'X-TTG-Code':code,'Content-Type':json?'application/json':'text/plain'},body});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('the relay answered '+r.status));return j};
- $('pushGo').disabled=true;
- try{let sub,title,files=[];
+ {try{let sub,title,files=[];
   if(removeId){const p=await ghPack(),e=p&&p.courses&&p.courses[removeId];title=(e&&(e.n||(e.idx!=null?GAMES[e.idx][0]:'')))||'Course';sub={course:{id:removeId,remove:true,entry:{n:title,idx:e?e.idx:null}}}}
   else{
    if(course.game==null||!course.holes.every(h=>h.art&&h.play))throw new Error('only game courses can go into the game: open one from Game courses, or make a new game course');
@@ -1459,16 +1471,13 @@ async function ghSend(removeId){const st=$('pushSt'),say=t=>{st.textContent=t};c
     if(v.startsWith('data:')){const p='courses/src-img/'+id+'-'+sid+'-h'+(i+1)+'-'+(k=='img8'?'8':'hd')+'.png';files.push({path:p,data:v.split(',')[1]});H.art[k]=p}
     else if(v.startsWith('../courses/src-img/'))H.art[k]=v.slice(3)}});
    title=newc?e.n:(e.n||GAMES[g][0]);sub={course:{id,entry:e,src:j}};
-   {const tm=$('ghTm')&&$('ghTm').checked?ghTiming():null;if(tm){sub.course.timing=tm;note=(note?note+'\n':'')+'⏱ Includes timing bar settings.'}}
-   if(!newc&&!Object.keys(e.holes).length&&!e.n)throw new Error('nothing here differs from the game’s own course');
+   if(!newc&&!Object.keys(e.holes).length&&!e.n)return {none:'the course in the designer is the same as the game’s own'};
   }
   const up=[];for(let k=0;k<files.length;k++){say('Sending picture '+(k+1)+' of '+files.length+'…');const r=await post('/blob',files[k].data);up.push({path:files[k].path,sha:r.sha})}
-  say('Sending…');const r=await post('/submit',JSON.stringify({kind:'course',who,note,title,site,files:up,submission:sub}),1);
-  st.textContent='';st.append(r.merged?'Sent and saved: it is in the game for everyone in about a minute. ':'Sent! It is waiting for approval. ');
-  if(r.pr){const a=document.createElement('a');a.href=r.pr;a.target='_blank';a.rel='noopener';a.textContent='See it on GitHub';st.append(a)}
-  toast(r.merged?'Sent and saved':'Sent for approval')}
- catch(err){say('Not sent: '+(err&&err.message||err))}
- $('pushGo').disabled=false}
+  say('Sending the course…');const r=await post('/submit',JSON.stringify({kind:'course',who,note,title,site,files:up,submission:sub}),1);
+  if(!r.merged)throw new Error('GitHub did not put the course straight in'+(r.pr?': see '+r.pr:''));
+  return {title,restore:!!(removeId&&sub.course.entry&&sub.course.entry.idx!=null)}}
+ catch(err){throw err}}}
 /* the game's timing bar settings saved on this device (the game and the designer share the website's storage); sent with the course if ticked */
 function ghTiming(){try{const o=JSON.parse(localStorage.getItem('ttg_tm')||'null');return o&&typeof o=='object'?o:null}catch(e){return null}}
 async function ghOpen(){$('pushModal').hidden=false;$('pushSt').textContent='';let sv={};try{sv=JSON.parse(localStorage.getItem('ttg_sender')||'{}')||{}}catch(e){}
@@ -1481,8 +1490,20 @@ async function ghOpen(){$('pushModal').hidden=false;$('pushSt').textContent='';l
   const s=document.createElement('span');s.textContent=Object.keys(e.holes||{}).length+' hole'+(Object.keys(e.holes||{}).length===1?'':'s')+(e.by?' · last from '+e.by:'');
   const x=document.createElement('button');x.className='btn';x.textContent=e.idx!=null?'Ask to restore original':'Ask to remove';x.onclick=()=>confirmBox(x.textContent+'?','This sends a request to the course owner to '+(e.idx!=null?'put the game back to its own '+GAMES[e.idx][0]:'take this course out of the game')+'. Fill in your name and the code above first.',()=>ghSend(e.id),'Send request');
   row.append(b,s,x);L.appendChild(row)}}
-if(ON_SITE){$('bPush').hidden=false;$('bBack').hidden=false;$('bPush').textContent='Send for approval';$('bPush').title='Send this course to the course owner, who approves it into the game';$('ghFields').hidden=false;
- $('pushTitle').textContent='Send for approval';$('pushGo').textContent='Send for approval';$('bPush').onclick=ghOpen;$('pushGo').onclick=()=>ghSend();$('pushCancel').onclick=()=>$('pushModal').hidden=true;$('bBack').onclick=()=>{location.href='../index.html'}}
+/* on the website the designer sends nothing itself: the game's one button (Developer > Save & share > Save & send everything) sends this course with everything else */
+async function ghInfo(){$('pushModal').hidden=false;$('pushSt').textContent='';$('ghFields').hidden=true;$('pushGo').hidden=true;$('pushCancel').textContent='Close';
+ const ok=course.game!=null&&course.holes.every(h=>h.art&&h.play)&&!(course.newc&&course.holes.length!==9);
+ $('pushWhat').textContent=!ok?'This course is not a game course, so it cannot go into the game. Open one from Game courses, or make a new game course.'
+  :(ghUnsent()?'Your changes to “'+course.name+'” are saved here and ready to send. ':'“'+course.name+'” has nothing new to send. ')+'To put it in the game, go back to the game and press 💾 Save & send everything (Developer › Save & share). It sends this course along with your designs, colors and timing, straight into the game. The designer keeps one course at a time on this website, so send before you open a different course.';
+ const L=$('pushList');L.textContent='Checking what is in the game…';const p=await ghPack(),cs=p&&p.courses?Object.values(p.courses):[];L.textContent='';
+ if(!cs.length){L.textContent='The game plays its own four courses.';return}
+ for(const e of cs){const row=document.createElement('div');row.className='pshr';const b=document.createElement('b');b.textContent=e.idx!=null?(e.n||GAMES[e.idx][0])+(e.n&&e.n!==GAMES[e.idx][0]?' (in place of '+GAMES[e.idx][0]+')':', changed'):(e.n||'New course')+' (new course)';
+  const s=document.createElement('span');s.textContent=Object.keys(e.holes||{}).length+' hole'+(Object.keys(e.holes||{}).length===1?'':'s')+(e.by?' · last from '+e.by:'');
+  const x=document.createElement('button');x.className='btn';const q=()=>ghRmQ().includes(e.id),lab=()=>{x.textContent=q()?'✓ '+(e.idx!=null?'Restores':'Removed')+' at the next send (undo)':(e.idx!=null?'Restore the original at the next send':'Remove at the next send')};lab();
+  x.onclick=()=>{const a=ghRmQ();ghRmSet(q()?a.filter(i=>i!==e.id):a.concat(e.id));lab()};row.append(b,s,x);L.appendChild(row)}}
+if(ON_SITE){$('bPush').hidden=false;$('bBack').hidden=false;$('bPush').textContent='📨 Sending';$('bPush').title='How this course gets into the game';
+ $('pushTitle').textContent='Sending this course';$('bPush').onclick=ghInfo;$('pushCancel').onclick=()=>$('pushModal').hidden=true;$('bBack').onclick=()=>{location.href='../index.html'};
+ {const lg=loadGame;let pass=0;loadGame=function(g,fresh){if(!pass&&ghUnsent())return confirmBox('Open another course?','Your changes to “'+course.name+'” have not been sent yet. The designer keeps one course at a time on this website, so opening another course replaces them. To keep them, go back to the game and press 💾 Save & send everything first.',()=>{pass=1;try{return lg(g,fresh)}finally{pass=0}},'Open anyway');return lg(g,fresh)}}}
 
 /* ================= UI ================= */
 const TOOLS=[

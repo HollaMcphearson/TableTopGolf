@@ -7,7 +7,7 @@ const SUB = 'submissions', PACK = 'courses/pack.json', LAY = 'layout.json';
 const subs = fs.existsSync(SUB) ? fs.readdirSync(SUB).filter(f => f.endsWith('.json')).sort() : [];
 if (!subs.length) { console.log('no submissions'); process.exit(0) }
 const pack = rd(PACK, { courses: {} }); pack.courses = pack.courses || {};
-const lay = rd(LAY, { skins: {}, css: {} }); lay.skins = lay.skins || {}; lay.css = lay.css || {};
+const lay = rd(LAY, { skins: {}, css: {} }); lay.skins = lay.skins || {}; lay.css = lay.css || {}; lay.colors = lay.colors || {};
 const ID = /^[A-Za-z0-9_-]{1,60}$/, done = [];
 // timing bar settings (sent with a course or a design when the sender ticks the box): kept whole, checked against the game's limits
 const TMZ = { sp: [50, 200, 100], lt: [50, 200, 100], dk: [50, 300, 100], need: [10, 100, 50] }, NCLUB = 6, NTIER = 4;
@@ -28,6 +28,15 @@ subs.map(f => ({ f, s: rd(path.join(SUB, f), null) })).filter(x => x.s).sort((a,
       if (c.remove) { delete pack.courses[id]; try { fs.unlinkSync('courses/src/' + id + '.json') } catch (e) { } }
       else { const e = c.entry || {}; e.id = id; e.at = Date.parse(s.at) || Date.now(); e.by = s.who; pack.courses[id] = e; if (c.src) wr('courses/src/' + id + '.json', c.src) }
       done.push((c.remove ? 'restored ' : '') + (c.entry && c.entry.n || id) + ' from ' + s.who); takeTiming(c.timing, s.who);
+    } else if (s.kind === 'layout' && s.layout && s.layout.skin === 'all' && s.layout.all && typeof s.layout.all == 'object') {
+      // Save & send everything: every look's design, custom CSS and colours in one change
+      const A = s.layout.all, SK = /^[\w-]{1,10}$/, looks = new Set();
+      for (const [k, d] of Object.entries(A.skins || {})) if (SK.test(k) && d && typeof d == 'object') { lay.skins[k] = merge(lay.skins[k], d); looks.add(k) }
+      for (const [k, c] of Object.entries(A.css || {})) if (SK.test(k) && typeof c == 'string') { lay.css[k] = c.slice(0, 50000); looks.add(k) }
+      for (const [k, c] of Object.entries(A.colors || {})) { if (!SK.test(k) || !c || typeof c != 'object') continue; const t = lay.colors[k] = lay.colors[k] || {};
+        for (const [q, v] of Object.entries(c)) if (/^[A-Za-z]{1,12}$/.test(q) && (v === 'skin' || /^#[0-9a-fA-F]{6}$/.test(v))) t[q] = v === 'skin' ? v : v.toLowerCase();
+        looks.add(k) }
+      if (looks.size) done.push([...looks].join(', ') + ' design from ' + s.who); takeTiming(s.layout.timing, s.who);
     } else if (s.kind === 'layout' && s.layout && /^[\w-]{1,10}$/.test(s.layout.skin || '')) {
       const L = s.layout; lay.skins[L.skin] = merge(lay.skins[L.skin], L.diff || {}); if (typeof L.css === 'string') lay.css[L.skin] = L.css.slice(0, 50000);
       if (Object.keys(L.diff || {}).length || typeof L.css === 'string') done.push(L.skin + ' design from ' + s.who); takeTiming(L.timing, s.who);
