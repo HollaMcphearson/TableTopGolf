@@ -598,7 +598,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 .dvti{display:flex;align-items:center;gap:6px;text-align:left;width:100%;padding:6px 10px!important;font-size:13px!important}.dvti small{margin-left:auto;opacity:.6;font-size:11px}.dvti i{font-style:normal;opacity:.8}.dvti.dvtk{margin-left:18px;width:calc(100% - 18px)}.dvtw{width:12px;display:inline-block}
 .dved{border-top:2px solid var(--ln);padding-top:8px}.dvcrumb{font-size:15px;margin:4px 0 6px}.dvcrumb i{font-style:normal;font-size:12px;opacity:.75}.dvcb{padding:2px 8px!important;font-size:13px!important}
 .dvchips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.dvchips button{font-size:12px;padding:4px 9px}.dvchl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.dvchl button{text-align:left}
-.dvskin .dvdnm{margin-left:auto}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
+.dvskin .dvdnm{margin-left:auto}.dvclip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dvbef.on{outline:3px solid var(--ac)}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
  #app .mp>#cv{width:auto!important;max-width:100%;max-height:calc(100vh - 78px);max-height:calc(100svh - 78px)}
@@ -819,14 +819,15 @@ class Dice3D {
     if (this.types[sides]) return this.types[sides];
     const {V, faces} = Dice3D.solid(sides), sc = SCALE[sides], S = 8, CW = 48 * S, TX = 256 * S;   // S: texture sharpness multiplier
     const cv = document.createElement('canvas'); cv.width = cv.height = TX;
+    const DC = (window.TTG_DC && window.TTG_DC()) || {b:['#fdfdfb','#f2f2ed','#e4e4de','#f8f8f4'], st:'#dc1428', nm:'#16233a', no:'#ffffff', sn:30};   // colours: Developer > Cards & parts > 3D dice
     const g = cv.getContext('2d');
     // golf-ball surface: one hex grid of dimples over the whole atlas (colour shading + a matching bump map)
     const sp = Math.round(CW / 6.5), th = Math.round(sp * Math.sqrt(3)), dr = sp * .43;
     const tile = shade => { const t = document.createElement('canvas'); t.width = sp; t.height = th; const q = t.getContext('2d');
-      q.fillStyle = shade ? '#f8f8f4' : '#ffffff'; q.fillRect(0, 0, sp, th);
+      q.fillStyle = shade ? DC.b[3] : '#ffffff'; q.fillRect(0, 0, sp, th);
       [[0,0],[sp,0],[0,th],[sp,th],[sp/2,th/2]].forEach(([x, y]) => {
         const rg = shade ? q.createRadialGradient(x + dr * .3, y + dr * .3, 0, x, y, dr) : q.createRadialGradient(x, y, 0, x, y, dr);
-        if (shade) { rg.addColorStop(0, '#fdfdfb'); rg.addColorStop(.6, '#f2f2ed'); rg.addColorStop(.9, '#e4e4de'); rg.addColorStop(1, '#f8f8f4'); }
+        if (shade) { rg.addColorStop(0, DC.b[0]); rg.addColorStop(.6, DC.b[1]); rg.addColorStop(.9, DC.b[2]); rg.addColorStop(1, DC.b[3]); }
         else { rg.addColorStop(0, '#7a7a7a'); rg.addColorStop(.7, '#c4c4c4'); rg.addColorStop(1, '#ffffff'); }
         q.fillStyle = rg; q.beginPath(); q.arc(x, y, dr, 0, 7); q.fill(); });
       return t; };
@@ -845,7 +846,7 @@ class Dice3D {
       const ua = e1.clone().cross(n), pts = W.map(w => { const d = w.clone().sub(c); return [d.dot(ua), d.dot(e1)]; });
       const s = .4 * CW / Math.max(...pts.map(p => Math.hypot(...p)));
       const px = pts.map(p => [cx + p[0] * s, cy - p[1] * s]);
-            g.strokeStyle = '#dc1428'; g.lineWidth = S * .8; g.lineCap = 'round';
+            g.strokeStyle = DC.st; g.lineWidth = S * .8; g.lineCap = 'round';
       px.forEach((a, i) => {   // red V stitches: this face's arm runs from the seam point X into the face; the neighbouring face draws the matching arm, so the pair forms a V whose point sits on the edge
         const m = px.length, b = px[(i + 1) % m];
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -854,7 +855,7 @@ class Dice3D {
         (f.OF = f.OF || [])[i] = {o:[ox, oy], d};
       });
       f.PX = px;
-      g.fillStyle = '#16233a'; g.strokeStyle = '#ffffff'; g.lineWidth = 1.2 * S; g.lineJoin = 'miter';
+      g.fillStyle = DC.nm; g.strokeStyle = DC.no; g.lineWidth = 1.2 * S; g.lineJoin = 'miter';
       const label = (t, x, y, fs, rot = 0) => { g.save(); g.translate(x, y); g.rotate(rot); g.font = `${fs * S}px ${this.numFont},monospace`; g.strokeText(t, 0, 0); g.fillText(t, 0, 0); g.restore(); };
       if (sides === 4) f.idx.forEach((vi, j) => { const dx = (px[j][0] - cx) * .58, dy = (px[j][1] - cy) * .58; label(vi + 1, cx + dx, cy + dy, 8.2, Math.atan2(dx, -dy)); });
       else label(f.value, cx, cy, f.idx.length === 3 ? 9.6 : 12);
@@ -906,7 +907,7 @@ class Dice3D {
     if (this.opts.res) { tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; }
     else tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();   // smooth, sharp stitching at any angle
     const btex = new THREE.CanvasTexture(bc); btex.anisotropy = tex.anisotropy;
-    const mat = new THREE.MeshPhongMaterial({map:tex, bumpMap:btex, bumpScale:.2, shininess:30, specular:0x161616});
+    const mat = new THREE.MeshPhongMaterial({map:tex, bumpMap:btex, bumpScale:.2, shininess:DC.sn, specular:0x161616});
     return this.types[sides] = {geo, mat, ups, V:V.map(v => v.clone().multiplyScalar(sc)), R:sc};
   }
 
@@ -1501,7 +1502,7 @@ function credHTML(){const pr=H.map(h=>h[0]),R=S.P.map(p=>({p,t:tot(p),d:tot(p)-p
   +'<div class="kq-sub">Filmed on location at '+cName()+'.<br>No golf balls were harmed in the making of this round.<br>(Okay, a few went in the water.)</div><div class="kq-h2 kq-end">THE END</div><div class="kq-sub">Thanks for playing!</div>'}
 function credits(){const o=document.getElementById('crd');if(o)o.remove();const red=reduced();
  document.body.insertAdjacentHTML('beforeend','<div id="crd" class="'+(red?'still':'')+'" role="dialog" aria-label="Credits"><div class="kq-w"><div class="kq-c">'+credHTML()+'</div></div><div class="kq-b"><button onclick="credits()">↻ Replay</button><button class="on" onclick="credOff()">Close</button></div></div>');
- if(red)return;const d=document.getElementById('crd'),c=d.querySelector('.kq-c'),h=c.offsetHeight,v=d.querySelector('.kq-w').offsetHeight,sec=Math.max(14,(h+v)/55);
+ if(red)return;const d=document.getElementById('crd'),c=d.querySelector('.kq-c'),h=c.offsetHeight,v=d.querySelector('.kq-w').offsetHeight,sec=Math.max(14,(h+v)/55)/(drv('crs')/100);
  c.animate([{transform:'translateY('+v+'px)'},{transform:'translateY(-'+h+'px)'}],{duration:sec*1000,easing:'linear',fill:'forwards'}).onfinish=()=>{const e=document.getElementById('crd');if(e&&e.querySelector('.kq-c')===c){c.getAnimations().forEach(a=>a.cancel());e.classList.add('still')}}}
 function credOff(){const o=document.getElementById('crd');if(o)o.remove()}
 {const R_cr=render;render=function(){const r=R_cr.apply(this,arguments);try{if(S.ph=='end'){const a=$('#app .p button.on');if(a&&!$('#app .kq-btn'))a.insertAdjacentHTML('beforebegin','<button class="kq-btn" onclick="credits()">🎬 Roll the credits</button> ');if(!CRED){CRED=1;setTimeout(()=>{if(S.ph=='end')credits()},600)}}else{CRED=0;if(S.ph=='setup')credOff()}}catch(e){console.error(e)}return r}}
@@ -1566,8 +1567,8 @@ function zoomTarget(W0,H0,X,Y,cssW){const whole={z:1,vx:0,vy:0,asp:H0/W0};
  if(S.an&&S.an.a&&S.an.b)pts.push(S.an.a,S.an.b);
  if(S.res&&S.last>=0&&S.P[S.last])pts.push([S.P[S.last].x,S.P[S.last].y]);
  const G=S.vzG,cx=v=>G?Math.max(G.ox,Math.min(G.ox+G.RW,v)):v,cy=v=>G?Math.max(G.oy,Math.min(G.oy+G.RH,v)):v;   // a ball off the course doesn't pull the view off the course
- const xs=pts.map(p=>cx(X(p[0]))),ys=pts.map(p=>cy(Y(p[1]))),q=24,L=Math.min(...xs)-1.7*q,R=Math.max(...xs)+1.7*q,T=Math.min(...ys)-2.1*q,B=Math.max(...ys)+2.1*q;
- let z=Math.min(narrow?4:2.6,W0/(R-L)),asp=H0/W0;
+ const xs=pts.map(p=>cx(X(p[0]))),ys=pts.map(p=>cy(Y(p[1]))),q=24*drv('zmr')/100,L=Math.min(...xs)-1.7*q,R=Math.max(...xs)+1.7*q,T=Math.min(...ys)-2.1*q,B=Math.max(...ys)+2.1*q;
+ let z=Math.min(narrow?drv('zmp')/100:drv('zmx')/100,W0/(R-L)),asp=H0/W0;
  if(narrow){asp=Math.max(H0/W0,Math.min(.72,H0*z/W0));if((B-T)*z>W0*asp)z=Math.max(1,W0*asp/(B-T))}   // phones: as tall as the close-up allows, up to about 3:4
  else{z=Math.min(z,W0*asp/(B-T))}
  let mx=(L+R)/2,my=(T+B)/2;
@@ -1576,14 +1577,14 @@ function zoomTarget(W0,H0,X,Y,cssW){const whole={z:1,vx:0,vy:0,asp:H0/W0};
  const Vw=W0/z,Vh=Math.min(H0,Vw*asp);asp=Vh/Vw;return {z,vx:Math.max(0,Math.min(W0-Vw,mx-Vw/2)),vy:Math.max(0,Math.min(H0-Vh,my-Vh/2)),asp:Math.round(asp*1000)/1000}}
 /* each hole opens on the whole hole and only zooms in once the first player's card is closed (so the zoom is seen);
    after that the view follows the play as before */
-function zoomHold(){if(S.ph!='play'||ZV.zh===S.h)return false;const M=window.TTG_MP,other=!!(M&&M.role&&M.started&&M.owners&&M.owners[S.cur]!==(M.role=='host'?'host':M.cid));
+function zoomHold(){if(S.ph!='play'||ZV.zh===S.h||!drv('zmh'))return false;const M=window.TTG_MP,other=!!(M&&M.role&&M.started&&M.owners&&M.owners[S.cur]!==(M.role=='host'?'host':M.cid));
  if(S.intro||(S.pop&&!S.res&&!S.an&&GS.pop.turn&&!other))return true;ZV.zh=S.h;return false}
 {const s0=start;start=function(){ZV.zh=null;return s0.apply(this,arguments)}}
 function zoomView(W0,H0,X,Y,cssW){const tg=zoomTarget(W0,H0,X,Y,cssW),now=performance.now(),same=(a,b)=>a&&b&&Math.abs(a.z-b.z)<1e-3&&Math.abs(a.vx-b.vx)<.5&&Math.abs(a.vy-b.vy)<.5&&Math.abs(a.asp-b.asp)<.002;
  if(!ZV.cur||reduced()||GS.anim===0){ZV.cur=tg;ZV.tg=tg;ZV.from=null;return tg}
  if(!same(ZV.tg,tg)){ZV.from=Object.assign({},ZV.cur);ZV.tg=tg;ZV.t0=now}
  if(!ZV.from)return ZV.cur=tg;
- const u=Math.min(1,(now-ZV.t0)/ZV.ms),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,f=ZV.from,lz=Math.exp(Math.log(f.z)+(Math.log(tg.z)-Math.log(f.z))*e),   // ease in and out
+ const u=Math.min(1,(now-ZV.t0)/Math.max(1,drv('zms'))),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,f=ZV.from,lz=Math.exp(Math.log(f.z)+(Math.log(tg.z)-Math.log(f.z))*e),   // ease in and out
   asp=f.asp+(tg.asp-f.asp)*e,Vw=W0/lz,Vh=Math.min(H0,Vw*asp),v={z:lz,vx:Math.max(0,Math.min(W0-Vw,f.vx+(tg.vx-f.vx)*e)),vy:Math.max(0,Math.min(H0-Vh,f.vy+(tg.vy-f.vy)*e)),asp:Vh/Vw};
  if(u>=1){ZV.from=null;ZV.cur=tg;return tg}
  if(!ZV.raf)ZV.raf=requestAnimationFrame(()=>{ZV.raf=0;try{if(!S.an)map()}catch(e){}});return ZV.cur=v}
@@ -1593,6 +1594,46 @@ function zoomButtons(cv){const par=cv.parentElement;if(!par)return;let zb=par.qu
  let t=cv.offsetTop-zh-4;if(ln&&ln.offsetHeight&&ln.offsetTop+ln.offsetHeight<=cv.offsetTop+2){t=ln.offsetTop+(ln.offsetHeight-zh)/2;const pd=(zb.offsetWidth||170)+10+'px';if(ln.style.paddingRight!=pd){ln.style.paddingLeft=pd;ln.style.paddingRight=pd}}   // on the line of text above the map
  t=Math.max(2,Math.round(t))+'px';if(zb.style.top!=t)zb.style.top=t;if(zb.style.right!=r)zb.style.right=r;
  [...zb.children].forEach(b=>b.classList.toggle('on',b.dataset.z==ZV.mode))}
+/* ===== Drawn parts (22 Dec 2026): settings for things the game draws with code (course map, dice, effects, zoom).
+   Stored per look in DEV.dr, so undo, Copy all skins, Back to built-in and Send your design all include them.
+   Every setting falls back to the value the game used before, so nothing changes until it is changed here. ===== */
+const DRP=[
+ {k:'map',n:'Course picture',g:'course',d:'The hole artwork under the grid. Also tints the course cards and hole preview on the tee-up screen.',f:[['mbr','Brightness','n',100,40,160,5,'%'],['mco','Contrast','n',100,40,160,5,'%'],['msa','Color strength','n',100,0,200,5,'%'],['mhu','Hue shift','n',0,-180,180,5,'°']]},
+ {k:'flag',n:'Flag and cup',g:'course',f:[['flc','Flag color','c',''],['flo','Flag outline','c','#000000'],['fpc','Pole color','c','#000000'],['fph','Pole height','n',16,6,40,1,'px'],['fls','Flag size','n',100,40,250,5,'%'],['cpc','Cup color','c','#000000'],['cps','Cup size','n',4,1,12,.5,'px']]},
+ {k:'tee',n:'Tee box marker',g:'course',d:'The square on the tee box of the player whose turn it is, in their ball color.',f:[['tsh','Show it','b',1],['tsz','Size','n',22,8,48,1,'px'],['tbc','Border color','c','#000000'],['tbw','Border thickness','n',2,0,8,.5,'px']]},
+ {k:'ball',n:'Balls and turn ring',g:'course',f:[['bsz','Ball size','n',7,3,16,.5,'px'],['bfc','Fireball color (max power)','c','#ff8a1f'],['bsh','Shadow under a flying ball','n',35,0,100,5,'%'],['rgc','Turn ring color','c','#000000'],['rgw','Turn ring thickness','n',3,0,8,.5,'px'],['rgs','Turn ring size','n',11,6,30,1,'px']]},
+ {k:'trail',n:'Shot trails',g:'course',d:'The dotted line each ball leaves behind.',f:[['tlw','Line thickness','n',2,.5,8,.5,'px'],['tld','Dash length (0 = solid)','n',3,0,20,1,'px'],['tlg','Gap','n',4,0,20,1,'px'],['tlf','Trails of finished players','n',45,0,100,5,'%'],['tlc','One color for every trail','c','']]},
+ {k:'pin',n:'Golfer picture over the ball',g:'course',d:'The golfer above the ball of the player whose turn it is.',f:[['pvs','Show it','b',1],['pvf','Size far from the hole','n',36,10,80,1,'px'],['pvn','Size near the hole','n',22,10,80,1,'px'],['pvc','Pointer color','c','#10235a']]},
+ {k:'offp',n:'Hole marker (close-up)',g:'course',d:'The round marker on the edge of the close-up view that points to the hole when it is out of sight.',f:[['opb','Fill','c','#ffffff'],['opr','Border','c','#10235a'],['opa','Arrow','c','#ee0000'],['opt','Text','c','#10235a']]},
+ {k:'vis',n:'Visitors (HD)',g:'course',d:'The animals, birds and planes that cross the course in the HD look.',f:[['vson','Show visitors','b',1],['vsg','Seconds between visitors (about)','n',35,8,120,1,'s'],['vsa','Animal size','n',100,40,200,5,'%'],['vsf','Bird and plane size','n',100,40,200,5,'%'],['vbt','Banner text','t','TABLE TOP GOLF']]},
+ {k:'zoom',n:'Zoom and close-up',g:'course',f:[['zms','Zoom glide time (0 = jump)','n',750,0,2500,50,'ms'],['zmx','Closest zoom on a computer','n',260,120,500,10,'%'],['zmp','Closest zoom on a phone','n',400,150,600,10,'%'],['zmr','Room around the ball and hole','n',100,40,250,5,'%'],['zmh','Open each hole on the whole hole','b',1]]},
+ {k:'dice',n:'3D dice',g:'fx',d:'Changes show from the next roll.',f:[['dbd','Dice color','c','#ffffff'],['dst','Stitches','c','#dc1428'],['dnm','Numbers','c','#16233a'],['dno','Number outline','c','#ffffff'],['dsn','Shine','n',30,0,120,5,''],['dkp','Dice stay on the course for','n',9,2,30,1,'s']]},
+ {k:'score',n:'Score colors',g:'fx',d:'Every scorecard and results cell, by score.',f:[['sce','Eagle or better','c','#ffd23f'],['sceT','Eagle text','c','#222222'],['scb','Birdie','c','#8fe08f'],['scbT','Birdie text','c','#222222'],['scp','Par','c','#bfe0ff'],['scpT','Par text','c','#222222'],['sco','Bogey','c','#f3a99f'],['scoT','Bogey text','c','#222222'],['scd','Double bogey or worse','c','#e2685a'],['scdT','Double bogey text','c','#ffffff']]},
+ {k:'fx',n:'Celebrations',g:'fx',d:'Fireworks and confetti for birdies, eagles, holes in one and the end of the round.',f:[['fxk1','Confetti color 1','c','#ff4d4d'],['fxk2','Confetti color 2','c','#ffd23f'],['fxk3','Confetti color 3','c','#4dd0ff'],['fxk4','Confetti color 4','c','#7dff6b'],['fxk5','Confetti color 5','c','#ff7bd5'],['fxk6','Confetti color 6','c','#ffffff'],['fxk7','Confetti color 7','c','#ff9020'],['fxn','Fireworks','n',100,0,300,10,'%'],['fxc','Confetti','n',100,0,300,10,'%'],['fxs','Screen shake (hole in one, albatross)','b',1]]},
+ {k:'sa',n:'Score animations',g:'fx',d:'The title colors of the par and bogey animations.',f:[['sa0c','Par','c','#3ee06a'],['sa0g','Par glow','c','#0f6b2c'],['sa1c','Bogey','c','#ffd23f'],['sa1g','Bogey glow','c','#8a5f00'],['sa2c','Double bogey','c','#ff9a2e'],['sa2g','Double bogey glow','c','#7a3600'],['sa3c','Triple bogey','c','#ff5a4a'],['sa3g','Triple bogey glow','c','#6e0f0f'],['sa4c','Quadruple bogey','c','#ff4d6d'],['sa4g','Quadruple bogey glow','c','#55081c'],['sa5c','+5 and worse','c','#c58cff'],['sa5g','+5 glow','c','#3a1468']]},
+ {k:'cred',n:'Credits speed',g:'fx',d:'How fast the end-of-round credits roll. Style the credits text in Screens and panels › Credits.',f:[['crs','Scroll speed','n',100,30,300,10,'%']]}];
+const DRF={};DRP.forEach(p=>p.f.forEach(f=>{DRF[f[0]]={k:f[0],l:f[1],t:f[2],d:f[3],min:f[4],max:f[5],st:f[6],u:f[7]||'',p:p.k}}));
+function drv(k){const f=DRF[k],r=(typeof DEV=='object'&&DEV&&DEV.dr)||{};let v=f.t=='c'?dnGet(r,k):r[k];if(v===''||v==null)return f.d;return f.t=='n'||f.t=='b'?+v:v}
+const drHex=c=>{c=String(c||'').trim();if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return /^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():''};
+const drA=(c,a)=>{const h=drHex(c)||'#ffffff';return 'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')'};
+const drMix=(c,t,f)=>{const a=drHex(c)||'#ffffff',b=drHex(t)||'#000000',m=i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0');return '#'+m(1)+m(3)+m(5)};
+/* the course picture: brightness, contrast, color strength and hue, worked out once per hole and look */
+const DRA={};
+function drArt(im){const b=drv('mbr')/100,c=drv('mco')/100,s=drv('msa')/100,hu=drv('mhu');if(b==1&&c==1&&s==1&&!hu)return im;const key=im.src+'|'+[b,c,s,hu];if(DRA.key===key&&DRA.cv)return DRA.cv;
+ try{const w=im.naturalWidth,ht=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=ht;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,ht),a=d.data;
+  const co=Math.cos(hu*Math.PI/180),si=Math.sin(hu*Math.PI/180),H=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072],
+   Sm=[.213+.787*s,.715-.715*s,.072-.072*s,.213-.213*s,.715+.285*s,.072-.072*s,.213-.213*s,.715-.715*s,.072+.928*s],M=[];
+  for(let r=0;r<3;r++)for(let q=0;q<3;q++){let v=0;for(let j=0;j<3;j++)v+=Sm[r*3+j]*H[j*3+q];M.push(v*b*c)}const off=b*128*(1-c);
+  for(let i=0;i<a.length;i+=4){const R=a[i],G=a[i+1],B=a[i+2];a[i]=M[0]*R+M[1]*G+M[2]*B+off;a[i+1]=M[3]*R+M[4]*G+M[5]*B+off;a[i+2]=M[6]*R+M[7]*G+M[8]*B+off}
+  x.putImageData(d,0,0);DRA.key=key;DRA.cv=cv;return cv}catch(e){return im}}
+const drArtKey=()=>[drv('mbr'),drv('mco'),drv('msa'),drv('mhu')].join(',');
+/* CSS for drawn parts that are page elements: score colors, and the course picture's tint on the tee-up screen */
+function drCSS(){let c='';const ch=k=>drv(k)!==DRF[k].d;
+ [['e','sce'],['b','scb'],['p','scp'],['o','sco'],['d','scd']].forEach(([x,k])=>{if(ch(k)||ch(k+'T')){const bg=devSafe(drv(k)),tx=devSafe(drv(k+'T'));c+='html:root body td.sk-'+x+'{background:'+bg+'!important;color:'+tx+'!important}html:root body .fc td.'+x+'{background:'+bg+'!important;color:'+tx+'!important}\n'}});
+ if(drArtKey()!='100,100,100,0')c+='#app .hpvi,#app .crb img{filter:brightness('+drv('mbr')+'%) contrast('+drv('mco')+'%) saturate('+drv('msa')+'%) hue-rotate('+drv('mhu')+'deg)}\n';
+ return c}
+/* 3D dice colors, read by the dice when they build their faces */
+window.TTG_DC=()=>{const b=drv('dbd'),o={st:drv('dst'),nm:drv('dnm'),no:drv('dno'),sn:drv('dsn')};o.b=drHex(b)=='#ffffff'?['#fdfdfb','#f2f2ed','#e4e4de','#f8f8f4']:[drMix(b,'#000',.008),drMix(b,'#000',.05),drMix(b,'#000',.105),drMix(b,'#000',.027)];return o};
 function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)return;
  const xmin=t.x0,xmax=t.x0+t.rows[0].length-1,ymax=t.y1,ymin=t.y1-t.rows.length+1,ul=Math.min(A.cl,A.c0+4*(xmin-.5)),ur=Math.max(A.cl+A.w,A.c0+4*(xmax+.5)),vt=Math.min(A.ct,A.r0-4*(ymax+.5)),vb=Math.max(A.ct+A.h,A.r0-4*(ymin-.5)),RW=(ur-ul)*k,RH=(vb-vt)*k;
  const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*(window.devicePixelRatio||1))),bw=Math.round(W0*sc2);
@@ -1600,11 +1641,11 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  if(cv.width!=bw)cv.width=bw;if(cv.height!=bh)cv.height=bh;
  const g0=cv.getContext('2d'),cs0=getComputedStyle(document.documentElement),cvar=(n,d)=>{try{return cs0.getPropertyValue(n).trim()||d}catch(e){return d}};
  let X=X0,Y=Y0;S.mX=X0;S.mY=Y0;S.vzG={ox,oy,RW,RH,ul,vt,k,A,sc2,bw,bh,W0,H0,t};
- const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,ZW.z.toFixed(4),ZW.vx.toFixed(2),ZW.vy.toFixed(2),imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),szv('gro'),szv('grof'),szv('grn'),document.documentElement.hasAttribute('data-night')].join('|');
+ const art=holeArt(t),imOk=!!(art&&art.complete&&art.naturalWidth),sk=[S.h,bw,bh,W0,H0,sc2,ZW.z.toFixed(4),ZW.vx.toFixed(2),ZW.vy.toFixed(2),imOk,art===t.im?'8':artKey(),cvar('--mapbg',''),cvar('--grid',''),cvar('--mapt',''),document.documentElement.dataset.skin,S.course||0,JSON.stringify((typeof DEV=='object'&&DEV&&DEV.grid)||0),drArtKey(),szv('gro'),szv('grof'),szv('grn'),document.documentElement.hasAttribute('data-night')].join('|');
  if(!MC.cv||MC.key!==sk){const oc=MC.cv||(MC.cv=document.createElement('canvas'));if(oc.width!=bw)oc.width=bw;if(oc.height!=bh)oc.height=bh;const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);
  g.fillStyle=cvar('--mapbg','#d9d9b0');if(document.documentElement.dataset.skin!='hd')g.fillRect(0,0,W0,H0);   // HD: no backing box, the map sits straight on its panel
 
- if(imOk){const sm=art!==t.im&&art.naturalWidth>A.w*4;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high';g.drawImage(art,ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k)}
+ if(imOk){const sm=art!==t.im&&art.naturalWidth>A.w*4;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high';g.drawImage(drArt(art),ox+(A.cl-ul)*k,oy+(A.ct-vt)*k,A.w*k,A.h*k)}
  /* grid lines: drawn once on their own layer, then laid down twice - over the hole art (on-course) and outside it (off-course) - each with its own strength */
  {const pc=(k,d)=>{const v=szv(k);return v==null?d:v/100},aOn=pc('gro',.22),aOff=pc('grof',.22);
   const lay=n=>{const c=MC[n]||(MC[n]=document.createElement('canvas'));if(c.width!=oc.width)c.width=oc.width;if(c.height!=oc.height)c.height=oc.height;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);return [c,x]};
@@ -1631,28 +1672,28 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
  if(ZW.z>1.001){const f=ZW.z/zm;X=x=>(X0(x)-ZW.vx)*f;Y=y=>(Y0(y)-ZW.vy)*f}
  const h=hole(),cp=S.P[S.cur],now=performance.now(),an=S.an&&now-S.an.t0<S.an.dur?S.an:null;S.mg={w0:W0,h0:H0,sc:cssW/W0,bx:X(cp.x),by:Y(cp.y),hx:X(h[0]),hy:Y(h[1])};
- if(!S.dxHide){g.fillStyle=COL[cp.nm]||'#fff';g.strokeStyle='#000';g.lineWidth=2;g.fillRect(X(cp.sx)-11,Y(cp.sy)-11,22,22);g.strokeRect(X(cp.sx)-11,Y(cp.sy)-11,22,22);}
- {const wd=H[S.h][2],ws=H[S.h][3],hx=X(h[0]),hy=Y(h[1]),ty=hy-16,V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[wd]||[0,1],u=ws?V:[.3,.95],ln=ws?7+ws*4:6,q=[-u[1],u[0]],bw=ws?4:3,mx=hx+u[0]*ln*.5,my=ty+u[1]*ln*.5;
-  g.fillStyle='#000';g.fillRect(hx-1,ty,2,16);g.beginPath();g.moveTo(hx+q[0]*bw,ty+q[1]*bw);g.quadraticCurveTo(mx+q[0]*3,my+q[1]*3,hx+u[0]*ln,ty+u[1]*ln);g.quadraticCurveTo(mx-q[0]*3,my-q[1]*3,hx-q[0]*bw,ty-q[1]*bw);g.closePath();g.fillStyle=cvar('--flag','#e00');g.fill();g.strokeStyle='#000';g.lineWidth=1;g.stroke();g.beginPath();g.arc(hx,hy,4,0,7);g.fillStyle='#000';g.fill()}
+ if(!S.dxHide&&drv('tsh')){const z=drv('tsz'),hz=z/2,tw=drv('tbw');g.fillStyle=COL[cp.nm]||'#fff';g.fillRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z);if(tw>0){g.strokeStyle=drv('tbc');g.lineWidth=tw;g.strokeRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z)}}
+ {const wd=H[S.h][2],ws=H[S.h][3],hx=X(h[0]),hy=Y(h[1]),fz=drv('fls')/100,ph=drv('fph'),ty=hy-ph,V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[wd]||[0,1],u=ws?V:[.3,.95],ln=(ws?7+ws*4:6)*fz,q=[-u[1],u[0]],bw=(ws?4:3)*fz,mx=hx+u[0]*ln*.5,my=ty+u[1]*ln*.5;
+  g.fillStyle=drv('fpc');g.fillRect(hx-1,ty,2,ph);g.beginPath();g.moveTo(hx+q[0]*bw,ty+q[1]*bw);g.quadraticCurveTo(mx+q[0]*3*fz,my+q[1]*3*fz,hx+u[0]*ln,ty+u[1]*ln);g.quadraticCurveTo(mx-q[0]*3*fz,my-q[1]*3*fz,hx-q[0]*bw,ty-q[1]*bw);g.closePath();g.fillStyle=drv('flc')||cvar('--flag','#e00');g.fill();g.strokeStyle=drv('flo');g.lineWidth=1;g.stroke();g.beginPath();g.arc(hx,hy,drv('cps'),0,7);g.fillStyle=drv('cpc');g.fill()}
  const ord=S.P.map((p,i)=>i).sort((a,b)=>(a==S.cur)-(b==S.cur));
- const line=(pts,c,fade)=>{g.save();if(fade)g.globalAlpha=.45;g.strokeStyle=c;g.setLineDash([3,4]);g.lineWidth=2;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([]);g.restore()};   // a finished player's trail stays, a little lighter
+ const line=(pts,c,fade)=>{g.save();if(fade)g.globalAlpha=drv('tlf')/100;g.strokeStyle=drv('tlc')||c;{const dl=drv('tld'),gp=drv('tlg');g.setLineDash(dl>0&&gp>0?[dl,gp]:[])}g.lineWidth=drv('tlw');g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([]);g.restore()};   // a finished player's trail stays, a little lighter
  /* balls sharing a square: split the ball between the players' colours; on one of their turns, that player's colour shows */
  const spot=p=>p.x+','+p.y,grp={};S.P.forEach((p,i)=>{if(p.done||(an&&an.i==i))return;(grp[spot(p)]=grp[spot(p)]||[]).push(i)});
  (S.dxHide?[]:ord).forEach(i=>{const p=S.P[i],c=COL[p.nm]||'#fff',am=an&&an.i==i;let bx=p.x,by=p.y,lift=0,rot=0;
   if(am){const tt=(now-an.t0)/an.dur,e=an.roll?1-(1-tt)*(1-tt):tt*tt*(3-2*tt);bx=an.a[0]+(an.b[0]-an.a[0])*e;by=an.a[1]+(an.b[1]-an.a[1])*e;lift=an.roll?0:Math.sin(Math.PI*tt)*Math.min(80,12+Math.hypot(an.b[0]-an.a[0],an.b[1]-an.a[1])*3);rot=an.roll?e*Math.hypot(an.b[0]-an.a[0],an.b[1]-an.a[1])*cs/7:0}
   const fin=p.done&&!am,pts=am?p.path.slice(0,an.base):p.path;line(am?[...pts,[bx,by]]:pts,c,fin);if(!am)(p.ob||[]).forEach(s=>line(s,c,fin));
   if(fin)return;   // once a player has finished the hole, their ball leaves the map
-  if(am&&!an.roll){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(X(bx),Y(by)+3,7,3,0,0,7);g.fill()}
-  const px=X(bx),py=Y(by)-lift;if(i==S.cur&&!am){g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(px,py,11,0,7);g.stroke();if(p.av!=null){const dg=Math.hypot(p.x-h[0],p.y-h[1]),im=AV.img(p.av),sz=dg<=2?0:dg<=5?22:36,up=py-sz-16>2,ty=up?py-sz-16:py+16;if(sz&&im.complete&&im.naturalWidth){g.fillStyle='#10235a';g.beginPath();if(up){g.moveTo(px-5,ty+sz-1);g.lineTo(px+5,ty+sz-1);g.lineTo(px,ty+sz+6)}else{g.moveTo(px-5,ty+1);g.lineTo(px+5,ty+1);g.lineTo(px,ty-6)}g.fill();{const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=!(SK.s=='8'||SK.s=='16');g.drawImage(im,px-sz/2,ty,sz,sz);g.imageSmoothingEnabled=sm}}}}
+  if(am&&!an.roll){g.fillStyle='rgba(0,0,0,'+(drv('bsh')/100)+')';g.beginPath();g.ellipse(X(bx),Y(by)+3,7,3,0,0,7);g.fill()}
+  const px=X(bx),py=Y(by)-lift;if(i==S.cur&&!am){{const rw=drv('rgw');if(rw>0){g.strokeStyle=drv('rgc');g.lineWidth=rw;g.beginPath();g.arc(px,py,drv('rgs'),0,7);g.stroke()}}if(p.av!=null){const dg=Math.hypot(p.x-h[0],p.y-h[1]),im=AV.img(p.av),sz=!drv('pvs')||dg<=2?0:dg<=5?drv('pvn'):drv('pvf'),up=py-sz-16>2,ty=up?py-sz-16:py+16;if(sz&&im.complete&&im.naturalWidth){g.fillStyle=drv('pvc');g.beginPath();if(up){g.moveTo(px-5,ty+sz-1);g.lineTo(px+5,ty+sz-1);g.lineTo(px,ty+sz+6)}else{g.moveTo(px-5,ty+1);g.lineTo(px+5,ty+1);g.lineTo(px,ty-6)}g.fill();{const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=!(SK.s=='8'||SK.s=='16');g.drawImage(im,px-sz/2,ty,sz,sz);g.imageSmoothingEnabled=sm}}}}
   const gq=!am&&grp[spot(p)];
-  if(gq&&gq.length>1){if(gq.includes(S.cur)){if(i!=S.cur)return}else if(i!=gq[0])return;else{achBall(g,p,px,py,null,now,X,Y);ballDraw(g,px,py,7,c,0,null);
-   for(let k=1;k<gq.length;k++){const a0=-3*Math.PI/4+2*Math.PI*k/gq.length,a1=-3*Math.PI/4+2*Math.PI*(k+1)/gq.length;g.save();g.beginPath();g.moveTo(px,py);g.arc(px,py,16,a0,a1);g.closePath();g.clip();ballDraw(g,px,py,7,COL[S.P[gq[k]].nm]||'#fff',0,null);g.restore()}
-   g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;for(let k=0;k<gq.length;k++){const a=-3*Math.PI/4+2*Math.PI*k/gq.length;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*7,py+Math.sin(a)*7);g.stroke()}return}}
-  achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,7,am&&an.fire?'#ff8a1f':c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})
+  if(gq&&gq.length>1){if(gq.includes(S.cur)){if(i!=S.cur)return}else if(i!=gq[0])return;else{achBall(g,p,px,py,null,now,X,Y);ballDraw(g,px,py,drv('bsz'),c,0,null);
+   for(let k=1;k<gq.length;k++){const a0=-3*Math.PI/4+2*Math.PI*k/gq.length,a1=-3*Math.PI/4+2*Math.PI*(k+1)/gq.length;g.save();g.beginPath();g.moveTo(px,py);g.arc(px,py,16,a0,a1);g.closePath();g.clip();ballDraw(g,px,py,drv('bsz'),COL[S.P[gq[k]].nm]||'#fff',0,null);g.restore()}
+   g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;for(let k=0;k<gq.length;k++){const a=-3*Math.PI/4+2*Math.PI*k/gq.length;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*drv('bsz'),py+Math.sin(a)*drv('bsz'));g.stroke()}return}}
+  achBall(g,p,px,py,am?an:null,now,X,Y);ballDraw(g,px,py,drv('bsz'),am&&an.fire?drv('bfc'):c,am&&an.roll?rot:0,am&&an.roll?[X(an.b[0])-X(an.a[0]),Y(an.b[1])-Y(an.a[1])]:null)})
  if(ZW.z>1.001){const vw=bw/(sc2*zm),vh=bh/(sc2*zm),hx=X(h[0]),hy=Y(h[1]);if(hx<0||hx>vw||hy<0||hy>vh){   // close-up with the pin out of view: a marker on the edge points to it
   const r=14,ex=Math.max(r+4,Math.min(vw-r-4,hx)),ey=Math.max(r+4,Math.min(vh-r-4,hy)),an2=Math.atan2(hy-ey,hx-ex),n=Math.round(Math.hypot(h[0]-cp.x,h[1]-cp.y));
-  g.save();g.fillStyle='rgba(255,255,255,.92)';g.strokeStyle='#10235a';g.lineWidth=1.5;g.beginPath();g.arc(ex,ey,r,0,7);g.fill();g.stroke();g.translate(ex,ey);g.rotate(an2);g.fillStyle='#e00';g.beginPath();g.moveTo(r+7,0);g.lineTo(r-1,-6);g.lineTo(r-1,6);g.closePath();g.fill();g.restore();
-  g.font='700 11px Nunito,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#10235a';g.fillText('⛳'+n,ex,ey+.5)}}}
+  g.save();g.fillStyle=drA(drv('opb'),.92);g.strokeStyle=drv('opr');g.lineWidth=1.5;g.beginPath();g.arc(ex,ey,r,0,7);g.fill();g.stroke();g.translate(ex,ey);g.rotate(an2);g.fillStyle=drv('opa');g.beginPath();g.moveTo(r+7,0);g.lineTo(r-1,-6);g.lineTo(r-1,6);g.closePath();g.fill();g.restore();
+  g.font='700 11px Nunito,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=drv('opt');g.fillText('⛳'+n,ex,ey+.5)}}}
 function popup(){const p=S.P[S.cur],hl=hole(),dx=hl[0]-p.x,dy=hl[1]-p.y,ax=axisX(p),lie=onTee(p)?'T':terr(S.h,p.x,p.y),nd=ax?dy:dx,w=H[S.h],dd=dist(p),
  M={T:'No penalty',F:'No penalty (putter −1)',R:'−1 distance (putter −2)',S:'−2 distance (putter −3)',G:'No penalty'},
  st=[['Stroke',p.st+1],['Lie',LN[lie]],['Lie penalty',M[lie]],['Wind',w[3]?{N:'North',E:'East',S:'South',W:'West'}[w[2]]+' '+w[3]+' mph':'Calm'],['Distance to hole',cyd(dd)],['Aim to hole',nd?Math.abs(nd)+' '+(ax?(nd>0?'up':'down'):(nd>0?'right':'left')):'Dead straight']];
@@ -1665,7 +1706,7 @@ const BS=['',
  +'<g class="wg w2" style="transform-origin:96px 52px"><path d="M104 50 Q90 4 30 -4 L44 14 L22 18 L46 32 L30 42 Q70 44 110 56 Z" fill="#3a2511"/></g><g class="wg" style="transform-origin:90px 52px"><path d="M96 50 Q80 4 14 -8 L30 12 L8 18 L34 32 L18 42 Q60 46 102 58 Z" fill="#4e3218"/></g></svg>',
  '<svg viewBox="0 0 320 110" width="300"><path d="M92 58 L50 52 L54 66 Z" fill="#fff" stroke="#ccc"/><ellipse cx="140" cy="58" rx="52" ry="13" fill="#fff" stroke="#ddd"/><circle cx="198" cy="52" r="11" fill="#fff" stroke="#ddd"/><path d="M207 50 L232 56 Q226 60 207 58 Z" fill="#f2b3a0"/><circle cx="202" cy="50" r="2.3" fill="#000"/>'
  +'<g class="wg w2" style="transform-origin:140px 54px"><path d="M146 52 Q110 10 24 6 Q20 10 28 12 Q90 22 140 60 Z" fill="#eee" stroke="#bbb"/><path d="M24 6 Q20 10 28 12 L56 16 Q44 8 24 6Z" fill="#222"/></g><g class="wg" style="transform-origin:130px 54px"><path d="M136 52 Q100 2 8 -2 Q4 4 14 6 Q80 16 130 60 Z" fill="#fff" stroke="#bbb"/><path d="M8 -2 Q4 4 14 6 L44 10 Q30 0 8 -2Z" fill="#222"/></g></svg>'];
-function fxBits(nf,nc){const K=['#ff4d4d','#ffd23f','#4dd0ff','#7dff6b','#ff7bd5','#ffffff','#ff9020'];let h='';
+function fxBits(nf,nc){const K=[1,2,3,4,5,6,7].map(i=>drv('fxk'+i));nf=Math.round(nf*drv('fxn')/100);nc=Math.round(nc*drv('fxc')/100);let h='';
  for(let b=0;b<nf;b++){const dl=(b*.38).toFixed(2);h+='<div class="fw" style="left:'+(10+Math.random()*80).toFixed(0)+'%;top:'+(15+Math.random()*45).toFixed(0)+'%">';for(let k=0;k<18;k++){const a=k/18*6.283,r=60+Math.random()*50;h+='<i style="--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px;background:'+K[(b+k)%K.length]+';animation-delay:'+dl+'s"></i>'}h+='</div>'}
  for(let k=0;k<nc;k++)h+='<u style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+K[k%K.length]+';animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2+Math.random()*1.5).toFixed(2)+'s"></u>';return h}
 const reduced=()=>{try{if(GS.anim===0)return true}catch(e){}return typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches};
@@ -1673,7 +1714,7 @@ function birdKind(p){const u=H[S.h][0]-p.st;return p.done&&u>0?Math.min(3,u):0}
 /* hole in one and albatross get extra fanfare: a golden double flash, turning sunburst, two star bursts, a bigger title, a screen shake and more fireworks in waves */
 function bigFx(ms){let h='<div class="gflash"></div><div class="rays" style="--rd:'+ms+'ms"></div>';
  [0,1.7].forEach(dl=>{h+='<div class="sbst">';for(let k=0;k<16;k++){const a=k/16*6.283+dl,r=170+Math.random()*120;h+='<b style="--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px;animation-delay:'+(dl+Math.random()*.15).toFixed(2)+'s;font-size:'+(18+Math.random()*16).toFixed(0)+'px">'+(k%3?'★':'✦')+'</b>'}h+='</div>'});
- try{const a=document.getElementById('app');if(a){a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),700)}}catch(e){}
+ try{const a=document.getElementById('app');if(a&&drv('fxs')){a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),700)}}catch(e){}
  return h}
 function celMs(ace,b){return Math.max(ace?5600:0,b==3?6400:BF[b||0])}
 function celebrate(nm,b,ace,un){const c=document.getElementById('cel');if(!c)return;b=b||0;const rm=reduced(),big=ace||b==3,ms=celMs(ace,b);
@@ -1693,7 +1734,7 @@ function scoreAnim(nm,ov){const c=document.getElementById('cel');if(!c||ov<0)ret
   if(i==3)fx='<div class="sa-cloud">☁️'+[0,1,2,3,4,5,6,7].map(j=>'<i style="left:'+(18+j*9)+'%;animation-delay:'+(j*.13)+'s"></i>').join('')+'</div>';
   if(i==4)fx='<svg class="sa-tw" viewBox="0 0 60 60"><g fill="none" stroke="#a5743c" stroke-width="2.2" stroke-linecap="round"><circle cx="30" cy="30" r="24"/><path d="M8 24 Q30 4 52 26 M10 40 Q30 58 50 38 M16 12 Q40 30 18 50 M44 10 Q22 30 46 50 M30 6 Q38 30 28 54 M6 30 Q30 22 54 32"/></g><g stroke="#7d5428" stroke-width="1.4" fill="none"><path d="M14 30 Q30 14 46 30 Q30 46 14 30"/><circle cx="30" cy="30" r="14"/></g></svg>';
   if(i==5)fx='<div class="sa-vorbit"><svg class="sa-v" viewBox="0 0 80 30"><path d="M2 14 Q14 4 26 12 Q34 8 40 14 Q46 8 54 12 Q66 4 78 14 Q66 12 56 18 Q48 15 40 20 Q32 15 24 18 Q14 12 2 14Z" fill="#2a1f1a"/><circle cx="40" cy="12" r="3" fill="#c9a07a"/></svg></div><div class="sa-cactus">🌵</div>'}
- c.innerHTML='<div class="cb sa sa'+i+'" style="animation-duration:'+a[4]+'ms;--sc:'+a[1]+';--sg:'+a[2]+'"><div class="ct1 sat">'+t+'</div><div class="ct2">'+avi(nm)+''+nm+' · hole '+(S.h+1)+': '+(ov?ov+' over par':'even par')+' · '+a[3]+'</div>'+fx+'</div>'+(i==0&&!rm?fxBits(0,26):'');
+ c.innerHTML='<div class="cb sa sa'+i+'" style="animation-duration:'+a[4]+'ms;--sc:'+devSafe(drv('sa'+i+'c'))+';--sg:'+devSafe(drv('sa'+i+'g'))+'"><div class="ct1 sat">'+t+'</div><div class="ct2">'+avi(nm)+''+nm+' · hole '+(S.h+1)+': '+(ov?ov+' over par':'even par')+' · '+a[3]+'</div>'+fx+'</div>'+(i==0&&!rm?fxBits(0,26):'');
  clearTimeout(S.ct);S.ct=setTimeout(()=>{c.innerHTML=''},a[4])}
 function party(ms){if(!GS.fx)return;const c=document.getElementById('cel');if(!c||reduced())return;c.innerHTML=fxBits(8,90);clearTimeout(S.ct);S.ct=setTimeout(()=>{c.innerHTML=''},ms)}
 function fpop(){const pr=H.map(h=>h[0]),R=S.P.map(p=>({p,t:tot(p),d:tot(p)-par(p)})).sort((a,b)=>a.t-b.t),NMS={'-4':'Condor','-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey','3':'Triple bogey'},nmf=(r,v)=>v==1?'Hole in one':NMS[r]||(r>0?'+'+r:r),sg=d=>(d>0?'+':'')+(d||'E'),M=['🥇','🥈','🥉'];
@@ -1902,7 +1943,7 @@ function devRule(r){let d='';const I='!important;',has=k=>r[k]!=null&&r[k]!=='';
  return d}
 function devCSS(){setTimeout(()=>{try{if(S.ph=='setup')suIntro()}catch(e){}},0);let css='';for(const k in DEVR){const r=DEV[k];if(!r||DEVR[k].canvas)continue;const d=devRule(r);if(d)css+=DEVR[k].sel.map(s=>':root '+s).join(',')+'{'+d+'}\n'}
  const z=DEV.page&&+DEV.page.z;if(z&&z!=100)css+='#app,#top{zoom:'+(z/100)+'}\n';
- css+=boxCSS();css+=szCSS();
+ css+=boxCSS();css+=szCSS();css+=drCSS();
  if(DXHL&&DMODE=='text')css+=(DEVR[DROLE].canvas?['#cv']:DEVR[DROLE].sel).map(s=>':root '+s).join(',')+'{outline:2px dashed #ff00c8!important;outline-offset:2px!important}\n';
  let el=document.getElementById('devcss');if(!el){el=document.createElement('style');el.id='devcss'}document.head.appendChild(el);el.textContent=css;
  let ex=document.getElementById('devx');if(!ex){ex=document.createElement('style');ex.id='devx'}document.head.appendChild(ex);ex.textContent=DEVX.replace(/<\/?style/gi,'');if($('#cv')&&S.P&&S.P.length&&S.ph!='setup')map();return css}
@@ -2207,6 +2248,21 @@ BOXR.setup_clm={n:'Ball color list (open menu)',own:'setup',ps:'#clm',sel:['body
 Object.keys(BOXR).forEach(k=>{if(BOXR[k].part)BOXR[k].own='swing'});BOXR.hdr.own='popall';BOXR.hdr.n='Header bars';
 Object.assign(BOXR.res,{pv:'res'});BOXR.turn.pv='turn';BOXR.hole.pv='intro';BOXR.final.pv='final';BOXR.golfer.pv='golfer';
 BOXR.ach={n:'Achievement banner',sel:['#achT .at','#dvprev .dvpanel .at'],pp:'ach',d:'The banner that slides in when someone unlocks an achievement'};[['t1','Banner title','.at1'],['av','Player avatar','.atav'],['pn','Player name','.atn'],['row','Icon and text row','>.at2'],['ico','Icon','.ati'],['nm','Achievement name','.at2 b'],['sub','Description line','.at2 small'],['rew','Reward line','>.at3']].forEach(([k,n,ps])=>{BOXR['ach_'+k]={n,own:'ach',ps,sel:BOXR.ach.sel.map(q=>q+' '+ps)}});
+/* more parts (22 Dec 2026): the timing meter card, the online play pieces (GitHub version) and the end-of-round credits */
+BOXR.tmc={n:'Timing meter card',sel:['.tmov .p.tmp'],grp:'pop',show:"tmTry(0,2)",d:'The pop-up with the timing bar. The bar\'s own colors are in Timing meter colors.'};
+[['hh','Header bar','.hh'],['who','Player line','.tmw'],['roll','Roll line','.tmrl'],['scale','Scale numbers','.tme'],['msg','Message line (also “… is taking their shot.”)','.tmr'],['hit','HIT! button','.tmb'],['mul','Use mulligan button','.tmmul']].forEach(([k,n,ps])=>BOXR['tmc_'+k]={n,own:'tmc',ps,sel:['.tmov .p.tmp '+ps]});
+BOXR.online={n:'Online play card',sel:['#app>.p.mpc'],grp:'online',d:'The “Play on separate devices” card on the tee-up screen (GitHub version only).'};
+[['title','Title','>.big'],['code','Room code','.mpcode'],['names','Player name chips','.mpl span'],['vote','Course vote chips','.mpvt span'],['voteon','Leading course vote','.mpvt span.on'],['host','Host a game button','#mphost'],['btns','Buttons','button'],['err','Error message','.mpe']].forEach(([k,n,ps])=>BOXR['online_'+k]={n,own:'online',ps,sel:['#app>.p.mpc '+ps]});
+BOXR.mpdlg={n:'Join a game pop-up',sel:['.mpd .p'],grp:'online',d:'The box where friends type the room code.'};
+BOXR.mprj={n:'Rejoin card',sel:['#app .p.mprj'],grp:'online',d:'The “Rejoin game in progress” card.'};
+BOXR.mpbn={n:'Waiting banner',sel:['.mpbn'],grp:'online',d:'“Waiting for (name)… Plan your next shot below.”'};
+BOXR.mppill={n:'Room code pill',sel:['#mppill'],grp:'online',d:'The small room button in the bottom-right corner during an online game.'};
+BOXR.crd={n:'Credits',sel:['#crd'],show:"(S.P&&S.P.length)?(closeSet(),credits()):alert('Play a round first: the credits use its scores.')",d:'The end-of-round credits. Their speed is in Dice and effects › Credits speed.'};
+[['h','Big titles','.kq-h,#crd .kq-h2'],['sub','Small lines','.kq-sub'],['sec','Section headings','.kq-sec'],['p','Player blocks','.kq-p'],['rk','Placing','.kq-r'],['nm','Player names','.kq-n'],['tag','Player titles','.kq-t'],['st','Strokes','.kq-s'],['x','Details','.kq-x'],['ach','Achievements','.kq-a li'],['th','Special thanks','.kq-th>div'],['btn','Buttons','.kq-b button']].forEach(([k,n,ps])=>BOXR['crd_'+k]={n,own:'crd',ps,sel:['#crd '+ps]});
+/* button states (22 Dec 2026): every button part gets Hover, Pressed and Disabled versions, edited from that part's panel */
+const BST=[['hover','Hover',':hover'],['press','Pressed',':active'],['dis','Disabled',':disabled']];
+Object.keys(BOXR).filter(k=>/button/i.test(BOXR[k].n)||k=='btn').forEach(k=>{const B=BOXR[k];BST.forEach(([st,lab,ps])=>{BOXR[k+'~'+st]={n:B.n+' ('+lab.toLowerCase()+')',own:B.own||k,base:k,st,ps:B.ps?B.ps+ps:ps,sel:B.sel.map(x=>x+ps).concat(B.sel.map(x=>x+'.dvf-'+st)),pv:B.pv}})});
+const dvStates=k=>BST.map(a=>k+'~'+a[0]).filter(x=>BOXR[x]);
 const POPK=['back','popall','res','turn','hole','final'];
 const boxOwn=k=>(BOXR[k]&&BOXR[k].own)||k,boxIsPop=k=>POPK.includes(boxOwn(k));
 const boxPanelMode=()=>{const o=BOXR[boxOwn(BROLE)];return !!(o&&o.pp&&!boxIsPop(BROLE))};
@@ -2261,7 +2317,7 @@ const boxFmt=(k,v)=>(Math.round(v*100)/100)+BP[k].u;
 function boxRange(inp){const row=inp.closest('.dvs'),k=row.dataset.k;boxSet(k,+inp.value,1);row.querySelector('output').textContent=boxFmt(k,+inp.value)}
 function boxStep(k,dir){const inp=document.querySelector('#set .dvs.dvb[data-k="'+k+'"] input');if(!inp)return;const p=BP[k];let v=Math.min(p.max,Math.max(p.min,+inp.value+dir*p.step));v=Math.round(v*100)/100;inp.value=v;boxRange(inp)}
 function boxColor(k,inp){boxSet(k,inp.value,1);const o=inp.parentNode.querySelector('output');if(o)o.textContent=inp.value.toUpperCase()}
-function boxRoleOf(el){const ks=Object.keys(BOXR).reverse();for(const k of ks)for(const x of BOXR[k].sel){try{if(el.closest(x))return k}catch(e){}}return 'popall'}
+function boxRoleOf(el){const ks=Object.keys(BOXR).reverse().filter(k=>!BOXR[k].st);for(const k of ks)for(const x of BOXR[k].sel){try{if(el.closest(x))return k}catch(e){}}return 'popall'}
 function boxPick(k){if(!BOXR[k])return;BROLE=k;DVT='cards';DVSELT='';DVQ='';DVSCR=1;const pv=BOXR[k].pv||BOXR[boxOwn(k)].pv;if(pv)DPV=pv;else if(boxIsPop(k))DPV=DPV||'res';devCSS();openSet()}
 function boxReset(){devSnap(1);let d=(dvD().box||{})[BROLE];if(d&&DEV.box&&JSON.stringify(DEV.box[BROLE])===JSON.stringify(d))d=null;if(d){DEV.box=DEV.box||{};DEV.box[BROLE]=JSON.parse(JSON.stringify(d))}else if(DEV.box){delete DEV.box[BROLE];if(!Object.keys(DEV.box).length)delete DEV.box}devSave();devCSS();openSet()}
 function boxClean(o){const n={};if(!o||typeof o!='object')return n;if(o.sw_ball&&!o.map_ball){o=Object.assign({},o,{map_ball:o.sw_ball})}for(const k in o){if(!BOXR[k]||!o[k]||typeof o[k]!='object')continue;const r={};
@@ -2400,7 +2456,7 @@ async function showRoll(spec,vals,during,after){const dc=getDice();if(!dc||!$('#
  try{await dc.roll(spec,{results:vals})}catch(e){console.error(e)}
  C.innerHTML=after;void C.offsetWidth;C.classList.add('set');DX.keep=true;setTimeout(()=>{if(DX.keep)dxSettle(dc)},280);
  await new Promise(res=>{const t=(hold>0?setTimeout(res,hold):0);if(!(hold>0)){DX.tap=1;C.insertAdjacentHTML('beforeend','<small>tap anywhere to continue</small>')}K.onclick=()=>{DX.tap=0;clearTimeout(t);res()}});
- K.onclick=null;K.hidden=true;C.querySelectorAll('small').forEach(x=>x.remove());C.classList.remove('set');C.classList.add('dock');try{rollToInfo(C,after)}catch(e){console.error(e)}clearTimeout(DX.kt);DX.kt=setTimeout(dxDiceOff,9000)}
+ K.onclick=null;K.hidden=true;C.querySelectorAll('small').forEach(x=>x.remove());C.classList.remove('set');C.classList.add('dock');try{rollToInfo(C,after)}catch(e){console.error(e)}clearTimeout(DX.kt);DX.kt=setTimeout(dxDiceOff,drv('dkp')*1000)}
 /* results stay on the course (dice glide into a row along the bottom-left edge) until a pop-up card opens */
 function dxDiceOff(){if(!DX.d)return;DX.keep=false;clearTimeout(DX.kt);dxSoft(false);DX.d.clear()}
 function dxHide(){if(!DX.d)return;DX.keep=false;dxSoft(false);const LL=$('#dxs');if(LL)LL.classList.remove('under');clearTimeout(DX.kt);if(DX.ro){DX.ro.disconnect();DX.ro=null}const L=$('#dxs');if(L&&!L.hidden){L.hidden=true;DX.d.clear()}}
@@ -2813,22 +2869,23 @@ function dvClassic(on){DVCLASSIC=!!on;try{localStorage.setItem('ttg_dvclassic',o
 function dvTab(t){DVT=t;DVQ='';if(t=='cards'&&DMODE!='box')DMODE='box';if(t=='look'){DMODE='text';DROLE=DVTX}devCSS();openSet()}
 const DVTABS=[['look','🎨 Look'],['cards','🧩 Cards & parts'],['motion','🎞 Motion'],['timing','🎯 Timing'],['course','⛳ Course designer'],['share','📨 Save & share']];
 const dvEsc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const dvOwners=()=>Object.keys(BOXR).filter(k=>!BOXR[k].own),dvKids=o=>Object.keys(BOXR).filter(k=>BOXR[k].own==o);
+const dvOwners=()=>Object.keys(BOXR).filter(k=>!BOXR[k].own),dvKids=o=>Object.keys(BOXR).filter(k=>BOXR[k].own==o&&!BOXR[k].st);
 const dvCh=k=>{const a=(DEV.box||{})[k],b=(dvD().box||{})[k];return JSON.stringify(a||null)!==JSON.stringify(b||null)};   // changed from the built-in design
 const dvTxCh=k=>JSON.stringify(DEV[k]||null)!==JSON.stringify(dvD()[k]||null);
 const dvCol=k=>{const N=k+'N';return (k in TS.ov)||(N in TS.ov)};
-function dvSel(k){if(k=='tm'){DVSELT='tm';DVSCR=1;DVT='cards';devCSS();openSet();return}DMODE='box';boxPick(k)}
+function dvSel(k){if(k=='tm'||k.startsWith('dr:')){DVSELT=k;DVSCR=1;DVT='cards';devCSS();openSet();return}DMODE='box';boxPick(k)}
 function dvGo(kind,k){if(kind=='part')dvSel(k);else if(kind=='tx'){dvChoose('tx:'+k)}else if(kind=='col'){DVT='look';DVQ='';openSet();setTimeout(()=>{const e=document.getElementById('dvc_'+k);if(e){e.scrollIntoView({block:'center'});e.focus()}},60)}else dvTab(k)}
 function dvHead(){const hasD=k=>k==SK.s?Object.keys(DEV).length>0:!!(DEVS[k]&&Object.keys(DEVS[k]).length);
  return '<div class="dvtop dvskin"><span class="dvl">Look</span><span class="seg">'+Object.keys(SKINS).map(k=>'<button class="'+(SK.s==k?'on':'')+'" aria-pressed="'+(SK.s==k)+'" onclick="setSkin(\''+k+'\')">'+SKINS[k].n+(hasD(k)?' •':'')+'</button>').join('')+'</span>'
   +'<span class="seg dvdnm"><button class="'+(curDark()?'':'on')+'" aria-pressed="'+!curDark()+'" onclick="dnMode(\'day\')">☀ Day</button><button class="'+(curDark()?'on':'')+'" aria-pressed="'+curDark()+'" onclick="dnMode(\'night\')">🌙 Night</button></span></div>'
   +'<div class="dvtop dvsrch"><input id="dvq" type="search" placeholder="Search: club names, timing, border, flag…" value="'+dvEsc(DVQ)+'" oninput="dvSearch(this.value)" aria-label="Search the developer settings">'
-  +'<button onclick="devUndo()" '+(DUNDO.length?'':'disabled')+' title="Ctrl/Cmd+Z">↶</button><button onclick="devRedo()" '+(DREDO.length?'':'disabled')+' title="Ctrl/Cmd+Shift+Z">↷</button></div>'
+  +'<button class="dvbef" onpointerdown="dvBefore(event)" title="Hold to see the built-in design; let go to see yours">◐ Hold: built-in</button><button onclick="devUndo()" '+(DUNDO.length?'':'disabled')+' title="Ctrl/Cmd+Z">↶</button><button onclick="devRedo()" '+(DREDO.length?'':'disabled')+' title="Ctrl/Cmd+Shift+Z">↷</button></div>'
   +'<div class="dvtabs" role="tablist">'+DVTABS.map(t=>'<button role="tab" aria-selected="'+(DVT==t[0])+'" class="'+(DVT==t[0]?'on':'')+'" onclick="dvTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>'
   +'<div id="dvres"></div>'}
 /* search: every part, text group, colour and setting by name */
-function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{const w=BOXR[k].own;o.push({t:(w?BOXR[w].n+' › ':'')+BOXR[k].n,q:BOXR[k].n+' '+(w?BOXR[w].n:'')+' '+(BOXR[k].d||''),go:"dvGo('part','"+k+"')",g:'Card or part'})});
+function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{if(BOXR[k].st)return;const w=BOXR[k].own;o.push({t:(w?BOXR[w].n+' › ':'')+BOXR[k].n,q:BOXR[k].n+' '+(w?BOXR[w].n:'')+' '+(BOXR[k].d||''),go:"dvGo('part','"+k+"')",g:'Card or part'})});
  o.push({t:'Timing meter colors',q:'timing meter bar dot zone green colors colours',go:"dvGo('part','tm')",g:'Card or part'});
+ DRP.forEach(p=>{const G=p.g=='course'?'Drawn on the course':'Dice and effects';o.push({t:p.n,q:p.n+' '+(p.d||'')+' '+p.f.map(f=>f[1]).join(' '),go:"dvGo('part','dr:"+p.k+"')",g:G});p.f.forEach(f=>o.push({t:p.n+' › '+f[1],q:f[1]+' '+p.n,go:"dvGo('part','dr:"+p.k+"')",g:G}))});
  Object.keys(DEVR).forEach(k=>o.push({t:DEVR[k].n,q:DEVR[k].n+' text font '+(DEVR[k].d||''),go:"dvGo('tx','"+k+"')",g:'Text across the game'}));
  TH.forEach(g=>g[1].forEach(x=>o.push({t:x[1],q:x[1]+' '+g[0]+' color colour',go:"dvGo('col','"+x[0]+"')",g:'Color ('+g[0]+')'})));
  [['Color presets (Ocean, Sunset…)','color colour presets theme '+Object.keys(PR).join(' '),'look'],['Sizes','sizes size spacing scale','look'],['Animations','animations motion effects','motion'],['Timing settings (speed, zones, dot)','timing speed zone dot club difficulty','timing'],['Course designer','course designer holes tees pins','course'],['Custom CSS, presets, copy to another look, page zoom','custom css presets copy zoom tools backup','share'],['Send my design for approval','share send approval github','share'],['Changes I have made','changes list reset','share']].forEach(a=>o.push({t:a[0],q:a[1],go:"dvGo('tab','"+a[2]+"')",g:'Setting'}));
@@ -2836,22 +2893,26 @@ function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{const w=BOXR[k].own;
 function dvSearch(v){DVQ=v;const r=document.getElementById('dvres');if(!r)return;const q=v.trim().toLowerCase();if(!q){r.innerHTML='';return}
  const w=q.split(/\s+/),hits=dvIndex().filter(x=>w.every(p=>(x.t+' '+x.q).toLowerCase().includes(p))).slice(0,14);
  r.innerHTML='<div class="dvresl">'+(hits.length?hits.map(x=>'<button onclick="'+x.go+'"><b>'+dvEsc(x.t)+'</b><small>'+dvEsc(x.g)+'</small></button>').join(''):'<p class="dvd">Nothing found for “'+dvEsc(v)+'”.</p>')+'</div>'}
-function dvTree(){const own=DVSELT=='tm'?'':boxOwn(BROLE),oo=dvOwners();
- const row=(k,lvl)=>{const ks=lvl?[]:dvKids(k),open=!lvl&&own==k,on=DVSELT!='tm'&&BROLE==k,ch=dvCh(k)||ks.some(dvCh);
+function dvTree(){const own=DVSELT&&DVSELT!=''?'':boxOwn(BROLE),oo=dvOwners();
+ const row=(k,lvl)=>{const ks=lvl?[]:dvKids(k),open=!lvl&&own==k,on=DVSELT!='tm'&&(BROLE==k||(BOXR[BROLE]&&BOXR[BROLE].base==k)),ch=dvCh(k)||ks.some(dvCh)||dvStates(k).some(dvCh)||ks.some(c=>dvStates(c).some(dvCh));
   return '<button class="dvti'+(lvl?' dvtk':'')+(on?' on':'')+'" onclick="dvSel(\''+k+'\')">'+(ks.length?'<span class="dvtw">'+(open?'▾':'▸')+'</span>':'')+dvEsc(BOXR[k].n)+(ch?' <i title="Changed from the built-in design">✎</i>':'')+(ks.length?'<small>'+ks.length+' parts</small>':'')+'</button>'+(open?ks.map(c=>row(c,1)).join(''):'')};
  const grp=(lab,keys,extra)=>'<div class="dvtg">'+lab+'</div>'+keys.map(k=>row(k,0)).join('')+(extra||'');
- return '<div class="dvtree">'+grp('Screens and panels',oo.filter(k=>!POPK.includes(k)&&k!='btn'&&k!='settings'))
-  +grp('Pop-ups',oo.filter(k=>POPK.includes(k)),'<button class="dvti'+(DVSELT=='tm'?' on':'')+'" onclick="dvSel(\'tm\')">Timing meter'+(Object.keys((TMS.col||{})[SK.s]||{}).length?' <i>✎</i>':'')+'</button>')
+ const drRows=g=>DRP.filter(p=>p.g==g).map(p=>'<button class="dvti'+(DVSELT=='dr:'+p.k?' on':'')+'" onclick="dvSel(\'dr:'+p.k+'\')">'+dvEsc(p.n)+(drCh(p.k)?' <i title="Changed from the built-in design">✎</i>':'')+'</button>').join('');
+ return '<div class="dvtree">'+grp('Screens and panels',oo.filter(k=>!POPK.includes(k)&&k!='btn'&&k!='settings'&&!BOXR[k].grp))
+  +grp('Pop-ups',oo.filter(k=>POPK.includes(k)||BOXR[k].grp=='pop'),'<button class="dvti'+(DVSELT=='tm'?' on':'')+'" onclick="dvSel(\'tm\')">Timing meter colors'+(Object.keys((TMS.col||{})[SK.s]||{}).length?' <i>✎</i>':'')+'</button>')
+  +grp('Drawn on the course',[],drRows('course'))+grp('Dice and effects',[],drRows('fx'))
+  +grp('Online play (GitHub version)',oo.filter(k=>BOXR[k].grp=='online'))
   +grp('Everywhere',oo.filter(k=>k=='btn'||k=='settings'))+'</div>'}
-function dvEditor(){if(DVSELT=='tm')return '<div class="dvcrumb">Pop-ups › <b>Timing meter</b></div><p class="dvd">The bar, its zones and the dot. Bar timing (speed, zone sizes) is in the 🎯 Timing tab.</p><p><button onclick="tmTry(0,2)">Show it (practice bar)</button></p>'+tmColSecs();
+function dvEditor(){if(DVSELT.startsWith('dr:'))return drEditor(DVSELT.slice(3));if(DVSELT=='tm')return '<div class="dvcrumb">Pop-ups › <b>Timing meter</b></div><p class="dvd">The bar, its zones and the dot. Bar timing (speed, zone sizes) is in the 🎯 Timing tab.</p><p><button onclick="tmTry(0,2)">Show it (practice bar)</button></p>'+tmColSecs();
  DMODE='box';const own=boxOwn(BROLE),D=BOXR[BROLE].d,pop=boxIsPop(BROLE);
  const pvs=[['res','Shot result'],['turn','Your shot'],['intro','Hole welcome'],['hole','Hole complete'],['final','Round complete'],['golfer','Choose golfer']];
- const show=pop?'<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+pvs.map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'
+ const SH=BOXR[own].show,show=SH?'<div class="dvtop dvpvb"><span class="dvl">Show it</span><button onclick="'+dvEsc(SH)+'">👁 Show '+dvEsc(BOXR[own].n.toLowerCase())+'</button></div>':pop?'<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+pvs.map(o=>'<button class="'+(DPV==o[0]?'on':'')+'" aria-pressed="'+(DPV==o[0])+'" onclick="devPrev(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'
   :(boxPanelMode()?'<div class="dvtop dvpvb"><span class="dvl">Show it</span><button class="'+(BPV?'on':'')+'" aria-pressed="'+!!BPV+'" onclick="BPV=BPV?0:1;openSet()">'+(BPV?'👁 Showing: '+BOXR[own].n:'Show a preview')+'</button></div>':'');
- return '<div class="dvcrumb">'+(own!=BROLE?'<button class="dvcb" onclick="dvSel(\''+own+'\')">'+dvEsc(BOXR[own].n)+'</button> › ':'')+'<b>'+dvEsc(BOXR[BROLE].n)+'</b>'+(dvCh(BROLE)?' <i>✎ changed</i>':'')+'</div>'+(D?'<p class="dvd">'+D+'</p>':'')+show
+ const base=BOXR[BROLE].base||BROLE,sts=dvStates(base),stw=sts.length?'<div class="dvtop dvpvb"><span class="dvl">State</span><span class="seg">'+[['','Normal']].concat(BST.map(a=>['~'+a[0],a[1]])).map(o=>{const k=base+o[0],on=BROLE==k;return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="dvSel(\''+k+'\')">'+o[1]+(dvCh(k)?' ✎':'')+'</button>'}).join('')+'</span></div>'+(BOXR[BROLE].st?'<p class="dvd">Only what you set here changes in this state; everything else stays as Normal. While this panel is open, the game shows this state so you can see it.</p>':''):'';
+ return '<div class="dvcrumb">'+(own!=base?'<button class="dvcb" onclick="dvSel(\''+own+'\')">'+dvEsc(BOXR[own].n)+'</button> › ':'')+'<b>'+dvEsc(BOXR[BROLE].n)+'</b>'+(dvCh(BROLE)?' <i>✎ changed</i>':'')+'</div>'+(D?'<p class="dvd">'+D+'</p>':'')+stw+show+dvClipBar()
   +'<div class="dvgrp">▣ Box: fill, border, corners, shadow, spacing</div>'+boxSecs()
   +(BROLE!='back'?'<div class="dvgrp">🅰 Text inside it</div><p class="dvd">'+(txMap()?'The course map’s text is the grid numbers around its edge (the same in Close-up and Whole hole).':'Font, size and colour for everything written in '+dvEsc(BOXR[BROLE].n.toLowerCase())+'. Parts you style separately keep their own text settings.')+'</p>'+txSecs():'')
-  +'<p><button onclick="boxReset()">↺ Reset '+dvEsc(BOXR[BROLE].n.toLowerCase())+' to the built-in design</button></p>'}
+  +'<p><button onclick="boxReset()">↺ Reset '+dvEsc(BOXR[BROLE].n.toLowerCase())+' to the built-in design</button></p>'+dvToLook('box')}
 function dvLook(){const d=pal();DMODE='text';DROLE=DVTX;
  return '<div class="dvgrp">🎨 Colors</div><p class="dvd">The colours every card and part takes from. You are setting <b>'+(curDark()?'🌙 night':'☀ day')+'</b> colours for the <b>'+SKINS[SK.s].n+'</b> look (switch above). Each look keeps its own.</p>'
   +TH.map(g=>'<div class="sg">'+g[0]+'</div>'+g[1].map(x=>'<label class="sr dvcr'+(dvCol(x[0])?' dvchg':'')+'"><span>'+x[1]+(dvCol(x[0])?' <i>✎</i>':'')+'</span><input id="dvc_'+x[0]+'" type="color" value="'+(thv(x[0])||d[x[0]])+'" oninput="setC(\''+x[0]+'\',this.value)"></label>').join('')).join('')
@@ -2865,6 +2926,7 @@ function dvChanges(){const it=[];Object.keys(BOXR).forEach(k=>{if(dvCh(k)){const
  Object.keys(DEVR).forEach(k=>{if(dvTxCh(k))it.push(['tx',k,'Text: '+DEVR[k].n])});
  TH.forEach(g=>g[1].forEach(x=>{if(dvCol(x[0]))it.push(['col',x[0],'Color: '+x[1]])}));
  if(Object.keys((TMS.col||{})[SK.s]||{}).length)it.push(['part','tm','Timing meter colors']);
+ DRP.forEach(p=>{if(drCh(p.k))it.push(['part','dr:'+p.k,p.n])});
  if(tmOwnSaved())it.push(['tab','timing','Timing settings (your own)']);
  return '<div class="dvgrp">✎ What you have changed ('+SKINS[SK.s].n+')</div>'+(it.length?'<div class="dvchl">'+it.map(x=>'<button onclick="dvGo(\''+x[0]+'\',\''+x[1]+'\')">'+dvEsc(x[2])+'</button>').join('')+'</div>':'<p class="dvd">Nothing yet: this look is exactly the built-in design.</p>')}
 function devBody2(){if(DVT!='cards'&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf('<div class="dvgrp">📨'),des=i<0?t:t.slice(0,i),shr=i<0?'':t.slice(i);let h=dvHead();
@@ -2875,8 +2937,54 @@ function devBody2(){if(DVT!='cards'&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf
  else if(DVT=='course')h+=des;
  else h+=dvChanges()+shr+txTools()+'<div class="dvgrp">↺ Start over</div><p><button onclick="dvResetAll()">↺ Reset all design</button>'+(DEVDEF[SK.s]?' <button onclick="dvBuiltIn()">↺ Back to the built-in '+SKINS[SK.s].n+' design</button>':'')+'</p><p class="dvd">Changes are saved in this browser on this device. To make them part of the game for everyone, use <b>Copy all skins for Claude</b> (Tools above) and send the text to Claude'+(shr?', or send your design for approval':'')+'.</p>'
   +'<div class="dvgrp">🗂 Menu layout</div><p class="dvd">Prefer the old layout? It has all the same settings.</p><p><button onclick="dvClassic(1)">Switch to the classic Developer menu</button></p>';
- setTimeout(devPreview,0);if(DVT=='look')setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},30)}
+ setTimeout(devPreview,0);if(DVT=='look')setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);setTimeout(dvForce,0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},30)}
  return h}
+/* ---- the settings panel for a drawn part ---- */
+function drCh(pk){const a=(typeof DEV=='object'&&DEV&&DEV.dr)||{},b=dvD().dr||{},P=DRP.find(p=>p.k==pk);return !!P&&P.f.some(f=>[f[0],f[0]+'N'].some(k=>JSON.stringify(a[k]??null)!==JSON.stringify(b[k]??null)))}
+function drFmt(k){const f=DRF[k],v=drv(k);if(f.t=='n')return (Math.round(v*100)/100)+f.u;return ''}
+function drApply(pk){try{MC.key=null}catch(e){}if(pk=='dice'&&DX.d)DX.d.types={};if(pk=='map')DRA.key=null;devCSS()}
+function drSet(k,v,live){devSnap(!live);DEV.dr=DEV.dr||{};const f=DRF[k],r=DEV.dr;
+ if(f.t=='c')dnSet(r,k,v);else if(v===''||v==null||(f.t=='t'?v===f.d:+v===+f.d))delete r[k];else r[k]=f.t=='t'?String(v).slice(0,40):Math.min(f.max==null?1:f.max,Math.max(f.min==null?0:f.min,+v));
+ if(!Object.keys(r).length)delete DEV.dr;devSave();drApply(f.p);
+ if(live){const o=document.querySelector('#set .drr[data-k="'+k+'"] output');if(o&&f.t=='n')o.textContent=drFmt(k);else if(o&&f.t=='c')o.textContent=String(v).toUpperCase()}else openSet()}
+function drStep(k,d){const f=DRF[k];let v=drv(k)+d*f.st;v=Math.round(Math.min(f.max,Math.max(f.min,v))/f.st)*f.st;drSet(k,Math.round(v*100)/100)}
+function drReset(pk){devSnap(1);const d=dvD().dr||{},P=DRP.find(p=>p.k==pk);DEV.dr=DEV.dr||{};P.f.forEach(f=>[f[0],f[0]+'N'].forEach(k=>{if(k in d)DEV.dr[k]=JSON.parse(JSON.stringify(d[k]));else delete DEV.dr[k]}));if(!Object.keys(DEV.dr).length)delete DEV.dr;devSave();drApply(pk);openSet()}
+function drRow(f){const r=(DEV.dr||{}),v=drv(f.k),set=f.t=='c'?(f.k in r||(f.k+'N') in r):(f.k in r),q="'"+f.k+"'";
+ const rs='<button class="dvrs" title="Back to the default" onclick="drSet('+q+',null)">↺</button>';
+ if(f.t=='n')return '<div class="dvr dvs drr" data-k="'+f.k+'"><label for="dr_'+f.k+'">'+f.l+'</label><button class="dvst" aria-label="Less" onclick="drStep('+q+',-1)">−</button><input id="dr_'+f.k+'" type="range" min="'+f.min+'" max="'+f.max+'" step="'+f.st+'" value="'+v+'" oninput="drSet('+q+',this.value,1)" onchange="drSet('+q+',this.value)"><button class="dvst" aria-label="More" onclick="drStep('+q+',1)">+</button><output>'+drFmt(f.k)+'</output>'+rs+'</div>';
+ if(f.t=='c'){const cs=getComputedStyle(document.documentElement),dflt=f.k=='flc'?(drHex(cs.getPropertyValue('--flag'))||'#ee0000'):f.k=='tlc'?'#ffffff':f.d;
+  return '<div class="dvr dvc drr" data-k="'+f.k+'"><label for="dr_'+f.k+'">'+f.l+dnTag(r,f.k)+'</label><input id="dr_'+f.k+'" type="color" value="'+(drHex(v)||dflt)+'" oninput="drSet('+q+',this.value,1)" onchange="drSet('+q+',this.value)"><output>'+(set&&v?String(v).toUpperCase():f.k=='flc'?'Palette':f.k=='tlc'?'Ball colors':'Built-in')+'</output>'+rs+'</div>'}
+ if(f.t=='b')return tgl(!!v,"drSet("+q+","+(v?0:1)+")",f.l,'');
+ return '<div class="dvr drr" data-k="'+f.k+'"><label for="dr_'+f.k+'">'+f.l+'</label><input id="dr_'+f.k+'" type="text" maxlength="40" value="'+dvEsc(v)+'" onchange="drSet('+q+',this.value)" style="flex:1;min-width:0">'+rs+'</div>'}
+function drEditor(pk){const P=DRP.find(p=>p.k==pk);if(!P)return '';const play=S.ph=='play'&&!!$('#cv');let sh='';
+ if(pk=='vis')sh=document.documentElement.dataset.skin!='hd'?'<p class="dvd">Visitors only appear in the HD look.</p>':play?'<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+[['animal','Animal'],['gull','Gull'],['geese','Geese'],['hawk','Hawk'],['prop','Plane'],['jet','Jet'],['banner','Banner plane']].map(o=>'<button onclick="vzSend(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>':'<p class="dvd">Start a round to send a visitor across the course.</p>';
+ else if(pk=='dice')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span><button onclick="drDice()">🎲 Roll sample dice</button></div>';
+ else if(pk=='fx'||pk=='sa')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+(pk=='fx'?[['b1','🐦 Birdie'],['b2','🦅 Eagle'],['b3','🕊️ Albatross'],['ace','⛳ Hole in one'],['party','🎉 End of round']]:[['s0','Par'],['s1','Bogey'],['s2','Double'],['s3','Triple'],['s4','Quadruple'],['s5','+5']]).map(o=>'<button onclick="drFx(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div><p class="dvd">Needs a round in progress. The settings close so you can watch.</p>';
+ else if(pk=='cred')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span><button onclick="'+dvEsc(BOXR.crd.show)+'">🎬 Roll the credits</button></div>';
+ else if(P.g=='course'&&!play)sh='<p class="dvd">Start a round to see these on the course while you change them.</p>';
+ return '<div class="dvcrumb">'+(P.g=='course'?'Drawn on the course':'Dice and effects')+' › <b>'+dvEsc(P.n)+'</b>'+(drCh(pk)?' <i>✎ changed</i>':'')+'</div>'+(P.d?'<p class="dvd">'+P.d+'</p>':'')+sh
+  +P.f.map(f=>drRow(DRF[f[0]])).join('')+'<p><button onclick="drReset(\''+pk+'\')">↺ Reset '+dvEsc(P.n.toLowerCase())+' to the built-in design</button></p>'+dvToLook('dr:'+pk)}
+function drFx(w){if(!(S.P&&S.P.length&&S.ph=='play')){alert('Start a round first.');return}closeSet();const nm=S.P[S.cur].nm;setTimeout(()=>{try{if(w=='party')party(4000);else if(w=='ace')celebrate(nm,2,1,2);else if(w[0]=='b')celebrate(nm,+w[1],0,+w[1]);else scoreAnim(nm,+w[1])}catch(e){console.error(e)}},250)}
+function drDice(){if(!(S.ph=='play'&&$('#cv'))){alert('Start a round first: the dice roll across the course.');return}closeSet();setTimeout(()=>{try{showRoll('2d6',[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],'🎲 Sample roll','🎲 Sample roll')}catch(e){console.error(e)}},250)}
+/* ---- stage 4 tools: copy and paste a part's style, copy a part to another look, hold to see the built-in design, show a state ---- */
+let DVCLIP=null;   // {box:{...}} : one part's box and text settings
+function dvClipBar(){const r=(DEV.box||{})[BROLE],own=boxOwn(BROLE),kids=own==BROLE?dvKids(own):[];
+ return '<div class="dvtop dvclip"><span class="dvl">Style</span><button onclick="dvCopy()" '+(r?'':'disabled title="This part has no settings of its own yet"')+'>📋 Copy</button><button onclick="dvPaste(0)" '+(DVCLIP?'':'disabled')+'>📥 Paste here</button>'
+  +(DVCLIP&&BOXR[BROLE].own&&!BOXR[BROLE].st?'<button onclick="dvPaste(1)">📥 Paste on every '+dvEsc(BOXR[own].n.toLowerCase())+' part</button>':'')+'</div>'+(DVCLIP?'<p class="dvd">Copied: '+dvEsc(DVCLIP.n)+'.</p>':'')}
+function dvCopy(){const r=(DEV.box||{})[BROLE];if(!r)return;DVCLIP={n:BOXR[BROLE].n,box:JSON.parse(JSON.stringify(r))};openSet()}
+function dvPaste(all){if(!DVCLIP)return;devSnap(1);DEV.box=DEV.box||{};const own=boxOwn(BROLE),ks=all?dvKids(own):[BROLE];ks.forEach(k=>DEV.box[k]=JSON.parse(JSON.stringify(DVCLIP.box)));devSave();devCSS();openSet()}
+function dvToLook(w){const o=Object.keys(SKINS).filter(k=>k!=SK.s);return '<div class="dvtop dvclip"><span class="dvl">Copy to look</span>'+o.map(k=>'<button onclick="dvCopyTo(\''+w+'\',\''+k+'\',this)">'+SKINS[k].n+'</button>').join('')+'</div><p class="dvd">Sends just this part\'s settings to another look, replacing that look\'s settings for it. The other look keeps everything else.</p>'}
+function dvCopyTo(w,t,btn){devSave();const D=DEVS[t]||devDef(t);
+ if(w=='box'){const r=(DEV.box||{})[BROLE];D.box=D.box||{};if(r)D.box[BROLE]=JSON.parse(JSON.stringify(r));else delete D.box[BROLE];if(!Object.keys(D.box).length)delete D.box}
+ else{const P=DRP.find(p=>p.k==w.slice(3)),a=DEV.dr||{};D.dr=D.dr||{};P.f.forEach(f=>[f[0],f[0]+'N'].forEach(k=>{if(k in a)D.dr[k]=JSON.parse(JSON.stringify(a[k]));else delete D.dr[k]}));if(!Object.keys(D.dr).length)delete D.dr}
+ DEVS[t]=D;try{localStorage.setItem('ccco_devs',JSON.stringify(DEVS))}catch(e){}if(btn){btn.textContent='✓ Copied to '+SKINS[t].n;btn.disabled=true}}
+let DVBK=null;
+function dvBefore(e){if(DVBK)return;e.preventDefault();const b=e.currentTarget;try{b.setPointerCapture(e.pointerId)}catch(x){}DVBK=DEV;DEV=devDef(SK.s);b.classList.add('on');try{devCSS()}catch(x){}
+ const back=()=>{['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.removeEventListener(n,back));if(!DVBK)return;DEV=DVBK;DVBK=null;b.classList.remove('on');try{devCSS()}catch(x){}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,back))}
+function dvUnforce(){document.querySelectorAll('.dvf-hover,.dvf-press,.dvf-dis').forEach(e=>e.classList.remove('dvf-hover','dvf-press','dvf-dis'))}
+function dvForce(){dvUnforce();const R=BOXR[BROLE];if(!R||!R.st||STAB!='dev'||DVT!='cards'||DVSELT||!$('#set .sp'))return;BOXR[R.base].sel.forEach(x=>{try{document.querySelectorAll(x).forEach(e=>{if(!e.closest('#set'))e.classList.add('dvf-'+R.st)})}catch(err){}})}
+{const c0=closeSet;closeSet=function(){dvUnforce();return c0.apply(this,arguments)}}
 function ttgDevHTML(){const cs=TTG_CUR&&TTG_CUR.courses?Object.values(TTG_CUR.courses):[],esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let sv={};try{sv=JSON.parse(localStorage.getItem('ttg_sender')||'{}')||{}}catch(e){}
  const site=!(window.claude&&window.claude.use);   // the game's website (GitHub); inside Claude the designer pushes straight in
  return '<div class="dvgrp">⛳ Course designer</div><p class="dvd">Reshape the four courses or build new 9-hole ones in 8-bit and HD, set the lie of every square, move tees and pins'+(site?', then send them for approval. Once approved they are in the game for everyone.':', then push them straight into the game.')+' Your round in progress is saved and waits for you here.</p><p><button onclick="ttgOpenDesigner()">Open course designer</button></p>'
@@ -3487,7 +3595,7 @@ function flyDraw(f,c,z){const t=c.t;
    f.strokeStyle=sh?'rgba(8,28,18,.15)':'rgba(70,60,50,.8)';f.lineWidth=.7;f.beginPath();f.moveTo(-9,0);f.lineTo(-14-rope,0);f.stroke();
    const N=14;f.fillStyle=C('#ffffff');f.beginPath();for(let j=0;j<=N;j++){const x=bx+bl*j/N,w=Math.sin(t*6-j*.7)*1.4*(1-j/N*.3);j?f.lineTo(x,-bh/2+w):f.moveTo(x,-bh/2+w)}
    for(let j=N;j>=0;j--){const x=bx+bl*j/N,w=Math.sin(t*6-j*.7)*1.4*(1-j/N*.3);f.lineTo(x,bh/2+w)}f.closePath();f.fill();
-   if(L){f.strokeStyle='rgba(120,120,120,.6)';f.stroke();f.save();f.translate(bx+bl/2,Math.sin(t*6-7*.7)*1.2);f.scale(c.dir,1);f.fillStyle='#e23b3b';f.font='900 8.6px Nunito,system-ui,sans-serif';f.textAlign='center';f.textBaseline='middle';f.fillText('TABLE TOP GOLF',0,.5);f.restore()}
+   if(L){f.strokeStyle='rgba(120,120,120,.6)';f.stroke();f.save();f.translate(bx+bl/2,Math.sin(t*6-7*.7)*1.2);f.scale(c.dir,1);f.fillStyle='#e23b3b';f.font='900 8.6px Nunito,system-ui,sans-serif';f.textAlign='center';f.textBaseline='middle';f.fillText(String(drv('vbt')||'').slice(0,40),0,.5);f.restore()}
    f.fillStyle=C('#f5c518');f.beginPath();f.roundRect(-10,-1.9,19,3.8,1.6);f.fill();if(L)f.stroke();
    f.fillStyle=C('#f5c518');f.beginPath();f.roundRect(0,-13,5.5,26,1.6);f.fill();if(L)f.stroke();f.fillStyle=C('#e9b20c');f.beginPath();f.roundRect(-9.5,-4.6,3,9.2,1);f.fill();
    if(L){f.strokeStyle='#8a6a10';f.lineWidth=.6;for(const y of[-9,9]){f.beginPath();f.moveTo(.6,y);f.lineTo(4.9,y);f.stroke()}f.fillStyle='rgba(60,60,60,.25)';f.beginPath();f.arc(10,0,3.8,0,7);f.fill();const a=t*40;f.strokeStyle='#333';f.lineWidth=1;f.beginPath();f.moveTo(10,Math.sin(a)*3.8);f.lineTo(10,-Math.sin(a)*3.8);f.stroke()}}};
@@ -3499,7 +3607,7 @@ function flyDraw(f,c,z){const t=c.t;
  f.save();f.translate(c.x,c.y);f.rotate(ang);f.scale(z,z*(c.dir));body(0);f.restore()}
 const POS=.6,SZ=16/34*2.5*2/3;   // visitors drawn 2.5x their first size (18 Dec), then 2/3 of that (20 Dec)                       // demo units -> map units (6 per art pixel); sizes keep their ratio to the flag
 const VZ={cr:null,next:4,key:'',last:0,rings:[],cv:null};window.VZ=VZ;
-function vzOn(){const r=document.documentElement;return r.dataset.skin=='hd'&&!r.classList.contains('noanim')&&S.ph=='play'&&!!$('#cv')&&!!S.vzG}
+function vzOn(){const r=document.documentElement;return r.dataset.skin=='hd'&&!!drv('vson')&&!r.classList.contains('noanim')&&S.ph=='play'&&!!$('#cv')&&!!S.vzG}
 function vzSq(cx,cy){const G=S.vzG,A=G.A,t=G.t,ax=(cx+G.ox)/G.k+G.ul-G.ox/G.k,ay=cy/G.k+G.vt,sx=Math.round((ax-A.c0)/4),sy=Math.round((A.r0-ay)/4),r=t.rows[t.y1-sy];return r?r[sx-t.x0]||'.':'.'}
 function vzPick(want){const w=want||(()=>{const r=Math.random();return r<.5?'animal':r<.83?['gull','geese','hawk'][(Math.random()*3)|0]:['prop','jet','banner'][(Math.random()*3)|0]})();
  const G=S.vzG,dir=Math.random()<.5?1:-1;
@@ -3531,7 +3639,7 @@ function vzWet(cx,cy){if(vzBridge(cx,cy))return false;const M=vzMask(),G=S.vzG;i
  return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh&&!!M.wat[iy*M.ww+ix]}
 let VSC=null;
 function vzStep(dt){const c=VZ.cr,G=S.vzG;
- if(!c){VZ.next-=dt;if(VZ.next<=0){vzPick(VZ.want);VZ.want=null;VZ.next=rnd(25,45)}return}
+ if(!c){VZ.next-=dt;if(VZ.next<=0){vzPick(VZ.want);VZ.want=null;VZ.next=rnd(drv('vsg')*.7,drv('vsg')*1.3)}return}
  if(c.fly){c.t+=dt;const wob=c.k=='hawk'?Math.sin(c.t*.6)*14*POS:0;c.x+=c.dir*c.v*dt;c.y+=(c.vy+wob)*dt;
   if(c.k=='jet'){c.tt=(c.tt||0)+dt;if(c.tt>.06){c.tt=0;c.trail.push([c.x,c.y,c.t]);if(c.trail.length>90)c.trail.shift()}}
   const m=c.k=='banner'?400:c.k=='jet'?325:175;if((c.dir>0&&c.x>G.RW+m)||(c.dir<0&&c.x<-m))VZ.cr=null;return}
@@ -3558,12 +3666,12 @@ function vzFrame(now){requestAnimationFrame(vzFrame);if(now-VZ.last<33)return;co
  f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);VZ.dirty=1;
  {const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;f.setTransform(a,0,0,a,-a*v.vx,-a*v.vy)};f.save();f.beginPath();f.rect(G.ox,G.oy,G.RW,G.RH);f.clip();f.translate(G.ox,G.oy);
  VZ.rings=VZ.rings.filter(r=>{r.t+=dt;if(r.t>1)return false;f.strokeStyle='rgba(255,255,255,'+(.6*(1-r.t))+')';f.lineWidth=1;f.beginPath();f.ellipse(r.x,r.y,2+r.t*9,(2+r.t*9)*.55,0,0,7);f.stroke();return true});
- const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ);else{const M=vzMask();
+ const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ*drv('vsf')/100);else{const M=vzMask();
   if(M&&M.tree){if(!VSC)VSC=document.createElement('canvas');if(VSC.width!=o.width)VSC.width=o.width;if(VSC.height!=o.height)VSC.height=o.height;const s2=VSC.getContext('2d'),A=G.A;
-   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);{const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;s2.setTransform(a,0,0,a,a*(G.ox-v.vx),a*(G.oy-v.vy))};visDraw(s2,c,c.z*SZ);
+   s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);{const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;s2.setTransform(a,0,0,a,a*(G.ox-v.vx),a*(G.oy-v.vy))};visDraw(s2,c,c.z*SZ*drv('vsa')/100);
    s2.globalCompositeOperation='destination-out';s2.imageSmoothingEnabled=true;s2.drawImage(M.tree,(A.cl-G.ul)*G.k,(A.ct-G.vt)*G.k,A.w*G.k,A.h*G.k);s2.globalCompositeOperation='source-over';   // trees cover the visitor
    f.save();f.setTransform(1,0,0,1,0,0);f.drawImage(VSC,0,0);f.restore()}
-  else visDraw(f,c,c.z*SZ)}}f.restore()}
+  else visDraw(f,c,c.z*SZ*drv('vsa')/100)}}f.restore()}
 requestAnimationFrame(vzFrame);
 window.vzSend=k=>{VZ.cr=null;VZ.want=k||null;VZ.next=0};     // for testing from the console: vzSend('banner')
 }
