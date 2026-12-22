@@ -1966,7 +1966,7 @@ function devBodyClassic(){let h='<p class="dvd"><button onclick="dvClassic(0)">�
  h+=txTools();
  const nm=DMODE=='box'?BOXR[BROLE].n:DEVR[DROLE].n;
  h+='<p><button onclick="'+(DMODE=='box'?'boxReset()':'devResetRole()')+'">↺ Reset '+nm.toLowerCase()+'</button> <button onclick="dvResetAll()">↺ Reset all design</button>'+(DEVDEF[SK.s]?' <button onclick="dvBuiltIn()">↺ Back to the built-in '+SKINS[SK.s].n+' design</button>':'')+'</p>'
-  +'<p class="dvd">Changes are saved in this browser on this device, for the '+SKINS[SK.s].n+' skin only. They stay through game updates, but they do not travel to other devices or to the GitHub version. To make them part of the game, use <b>Copy all skins for Claude</b> under Tools → Share or back up and send the text to Claude. Course colors are in the Colors tab.</p>';
+  +'<p class="dvd">Changes are saved in this browser on this device, for the '+SKINS[SK.s].n+' skin only. They stay through game updates, but they do not travel to other devices or to the GitHub version. To make them part of the game, use <b>Copy all skins for Claude</b> under Tools → Share or back up and send the text to Claude. Course colors are in Developer › Look › Colors.</p>';
  setTimeout(devPreview,0);setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);
  return h}
 /* one chooser for everything: panels, pop-ups, their parts, and game-wide text groups */
@@ -2314,15 +2314,16 @@ function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
 const TTG_VER='9 Dec 2026 a';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 function openSet(){const d=pal(),P=GS.pop;
- const guest=document.documentElement.classList.contains('mpguest');if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
- const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
+ const guest=document.documentElement.classList.contains('mpguest');if(STAB=='col'&&!DVCLASSIC){STAB='dev';DVT='look'}   // the Colors tab now lives in Developer › Look
+ if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
+ const tabs='<div class="tabs" role="tablist">'+[['skin','Skins'],['gen','General'],['col','Colors'],['msg','Messages'],['dev','Developer']].filter(t=>!(guest&&t[0]=='dev')&&!(t[0]=='col'&&!DVCLASSIC)).map(t=>'<button role="tab" aria-selected="'+(STAB==t[0])+'" class="'+(STAB==t[0]?'on':'')+'" onclick="STAB=\''+t[0]+'\';openSet()">'+t[1]+'</button>').join('')+'</div>';
  let body;
  if(STAB=='dev')body=devBody();
  else if(STAB=='msg')body=msgBody();
  else if(STAB=='skin'){const M=[['auto','Auto (device)'],['day','☀ Day'],['night','☾ Night']];
   body='<div class="skg">'+Object.keys(SKINS).map(s=>{const k=SKINS[s],D=k.day,N=k.night;return '<button class="skc'+(SK.s==s?' on':'')+'" aria-pressed="'+(SK.s==s)+'" onclick="setSkin(\''+s+'\')"><span class="skp"><span style="background:'+D.bg+'"><i style="background:'+D.pn+';border-color:'+D.ln+'"></i><b style="background:'+D.ac+'"></b></span><span style="background:'+N.bg+'"><i style="background:'+N.pn+';border-color:'+N.ln+'"></i><b style="background:'+N.ac+'"></b></span></span><span class="skn" style="font-family:'+k.f.replace(/"/g,'&quot;')+'">'+k.n+'</span><small>'+k.d+'</small></button>'}).join('')+'</div>'
   +'<div class="sg">Day or night</div><div class="seg sm">'+M.map(m=>'<button class="'+(SK.m==m[0]?'on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'</button>').join('')+'</div>'
-  +'<p class="zt" style="margin:8px 0 4px;font-size:12px;opacity:.75">Each skin has a day and a night version. Each skin keeps its own custom colors from the Colors tab.</p><p><button class="on" onclick="closeSet()">Done</button></p>'}
+  +'<p class="zt" style="margin:8px 0 4px;font-size:12px;opacity:.75">Each skin has a day and a night version. Each skin keeps its own custom colors (Developer › Look).</p><p><button class="on" onclick="closeSet()">Done</button></p>'}
  else if(STAB=='gen'){const H=[[900,'Quick'],[1800,'Normal'],[3200,'Long'],[0,'Until I tap']];
   body='<div class="sg">Pop-up cards</div><div class="row" style="justify-content:flex-end"><button onclick="setGS(()=>Object.keys(GS.pop).forEach(k=>GS.pop[k]=1))">All on</button><button onclick="setGS(()=>Object.keys(GS.pop).forEach(k=>GS.pop[k]=0))">All off</button></div>'
   +tgl(P.intro,"setGS(()=>GS.pop.intro^=1)",'Hole welcome card','Par, tee box, wind and distance at the start of each hole')
@@ -2830,7 +2831,7 @@ function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{const w=BOXR[k].own;
  o.push({t:'Timing meter colors',q:'timing meter bar dot zone green colors colours',go:"dvGo('part','tm')",g:'Card or part'});
  Object.keys(DEVR).forEach(k=>o.push({t:DEVR[k].n,q:DEVR[k].n+' text font '+(DEVR[k].d||''),go:"dvGo('tx','"+k+"')",g:'Text across the game'}));
  TH.forEach(g=>g[1].forEach(x=>o.push({t:x[1],q:x[1]+' '+g[0]+' color colour',go:"dvGo('col','"+x[0]+"')",g:'Color ('+g[0]+')'})));
- [['Sizes','sizes size spacing scale','look'],['Animations','animations motion effects','motion'],['Timing settings (speed, zones, dot)','timing speed zone dot club difficulty','timing'],['Course designer','course designer holes tees pins','course'],['Custom CSS, presets, copy to another look, page zoom','custom css presets copy zoom tools backup','share'],['Send my design for approval','share send approval github','share'],['Changes I have made','changes list reset','share']].forEach(a=>o.push({t:a[0],q:a[1],go:"dvGo('tab','"+a[2]+"')",g:'Setting'}));
+ [['Color presets (Ocean, Sunset…)','color colour presets theme '+Object.keys(PR).join(' '),'look'],['Sizes','sizes size spacing scale','look'],['Animations','animations motion effects','motion'],['Timing settings (speed, zones, dot)','timing speed zone dot club difficulty','timing'],['Course designer','course designer holes tees pins','course'],['Custom CSS, presets, copy to another look, page zoom','custom css presets copy zoom tools backup','share'],['Send my design for approval','share send approval github','share'],['Changes I have made','changes list reset','share']].forEach(a=>o.push({t:a[0],q:a[1],go:"dvGo('tab','"+a[2]+"')",g:'Setting'}));
  return o}
 function dvSearch(v){DVQ=v;const r=document.getElementById('dvres');if(!r)return;const q=v.trim().toLowerCase();if(!q){r.innerHTML='';return}
  const w=q.split(/\s+/),hits=dvIndex().filter(x=>w.every(p=>(x.t+' '+x.q).toLowerCase().includes(p))).slice(0,14);
@@ -2854,6 +2855,7 @@ function dvEditor(){if(DVSELT=='tm')return '<div class="dvcrumb">Pop-ups › <b>
 function dvLook(){const d=pal();DMODE='text';DROLE=DVTX;
  return '<div class="dvgrp">🎨 Colors</div><p class="dvd">The colours every card and part takes from. You are setting <b>'+(curDark()?'🌙 night':'☀ day')+'</b> colours for the <b>'+SKINS[SK.s].n+'</b> look (switch above). Each look keeps its own.</p>'
   +TH.map(g=>'<div class="sg">'+g[0]+'</div>'+g[1].map(x=>'<label class="sr dvcr'+(dvCol(x[0])?' dvchg':'')+'"><span>'+x[1]+(dvCol(x[0])?' <i>✎</i>':'')+'</span><input id="dvc_'+x[0]+'" type="color" value="'+(thv(x[0])||d[x[0]])+'" oninput="setC(\''+x[0]+'\',this.value)"></label>').join('')).join('')
+  +'<div class="sg">Color presets</div><div class="row" style="flex-wrap:wrap">'+Object.keys(PR).map(n=>'<button onclick="preset(\''+n+'\')">'+n+'</button>').join('')+'</div>'
   +'<p><button onclick="preset(\'default\')">↺ Colors back to the look’s own</button></p>'
   +'<div class="dvgrp">🅰 Text across the game</div><p class="dvd">Each group changes that kind of text everywhere it appears. To style the text of one card only, pick the card in 🧩 Cards & parts.</p>'
   +'<div class="dvchips">'+Object.keys(DEVR).map(k=>'<button class="'+(DVTX==k?'on':'')+'" onclick="DVTX=\''+k+'\';DMODE=\'text\';DROLE=\''+k+'\';devCSS();openSet()">'+dvEsc(DEVR[k].n)+(dvTxCh(k)?' ✎':'')+'</button>').join('')+'</div>'
