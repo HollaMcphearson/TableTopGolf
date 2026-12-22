@@ -590,7 +590,7 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 #crd .kq-scw{overflow-x:auto;margin:10px auto 28px;max-width:min(720px,96vw);background:rgba(255,255,255,.94);color:#222;border-radius:12px;padding:8px;box-sizing:border-box}#crd .kq-scw table{margin:0 auto;font-size:13px}#crd .kq-scw td,#crd .kq-scw th{padding:3px 4px}</style>
 <style>/* close-up map buttons */ #app .p.mp>.zmb{position:absolute;z-index:4;display:flex;gap:6px}#app .p.mp>.zmb[hidden]{display:none}#app .p.mp>.zmb button{margin:0;padding:5px 11px;font-size:13px;line-height:1.2;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}@media (max-width:600px){#app .p.mp>.zmb button{padding:4px 9px;font-size:12px}}</style>
 <style>/* course designer & sharing */ #ttgpv{position:sticky;top:0;z-index:140;background:#ffd23f;color:#1b1b1b;font:700 14px/1.35 system-ui,sans-serif;padding:8px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}#ttgpv a{color:#0b4bb3;margin-left:6px}
-.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}.ov.tmov{z-index:75}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
+.ttgsf{display:grid;gap:6px;margin:6px 0}.ttgsf input,.ttgsf textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--ln,#888)}.ov.tmov{z-index:75}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
  #app .mp>#cv{width:auto!important;max-width:100%;max-height:calc(100vh - 78px);max-height:calc(100svh - 78px)}
@@ -2432,16 +2432,19 @@ const TMZ={sp:{lab:'Dot speed',min:50,max:200,step:5,d:100},lt:{lab:'Light green
 const TMT=['Easy','Moderate','Hard','Very hard'];
 const tmOne=o=>{const t={};Object.keys(TMZ).forEach(k=>{const z=TMZ[k],v=+(o||{})[k];t[k]=Number.isFinite(v)?Math.max(z.min,Math.min(z.max,Math.round(v))):z.d});return t};
 const tmClub=o=>({t:TMT.map((_,i)=>tmOne(o&&Array.isArray(o.t)?o.t[i]:o))});
-const tmAll=o=>({c:C.map((_,i)=>tmClub(o&&Array.isArray(o.c)?o.c[i]:o))});   // older saves (one set, or one set per club) apply to every difficulty
+/* colours (per look): bar, bar edge, light green zone, dark green zone, dot, centre line; unset = the look's own */
+const TMCK=[['bar','Bar'],['bd','Bar edge'],['lt','Light green zone'],['dk','Dark green zone'],['dot','Dot'],['mid','Centre line']];
+const tmCol=o=>{const r={};if(o&&typeof o=='object')for(const sk of Object.keys(o)){if(!/^[\w-]{1,12}$/.test(sk))continue;const v=o[sk],t={};if(v&&typeof v=='object')TMCK.forEach(([k])=>{if(/^#[0-9a-fA-F]{6}$/.test(v[k]||''))t[k]=v[k].toLowerCase()});if(Object.keys(t).length)r[sk]=t}return r};
+const tmAll=o=>({c:C.map((_,i)=>tmClub(o&&Array.isArray(o.c)?o.c[i]:o)),col:tmCol(o&&o.col)});   // older saves (one set, or one set per club) apply to every difficulty
 const tmOwnSaved=()=>{try{const o=JSON.parse(localStorage.getItem('ttg_tm')||'null');return o&&typeof o=='object'?o:null}catch(e){return null}};
 const tmSharedSrc=()=>{try{return typeof TTG_LAY!='undefined'&&TTG_LAY&&TTG_LAY.timing&&typeof TTG_LAY.timing=='object'?TTG_LAY.timing:null}catch(e){return null}};
 let TMS=tmAll(tmOwnSaved()||tmSharedSrc()),TMPV=null;   // TMPV: timing settings from a change being previewed (shown, never saved)
-window.TMS=TMS;window.TMHOST=null;let TMCL=0,TMTI=0;   // the club and difficulty shown in the Developer tab
+window.TMS=TMS;window.TMHOST=null;let TMCL=0,TMTI=0;setTimeout(()=>{try{tmCSS()}catch(e){}},0);   // the club and difficulty shown in the Developer tab
 function tmHost(o){window.TMHOST=o&&typeof o=='object'?tmAll(o):null}
 function tmSave(){try{localStorage.setItem('ttg_tm',JSON.stringify(TMS))}catch(e){}}
-function tmShared(){if(TMPV||tmOwnSaved())return;TMS.c=tmAll(tmSharedSrc()).c;tmShow()}   // the shared settings changed on GitHub
-function tmUseShared(){try{localStorage.removeItem('ttg_tm')}catch(e){}TMS.c=tmAll(tmSharedSrc()).c;tmShow()}
-function tmPreview(o){if(!o||typeof o!='object')return;TMPV=o;TMS.c=tmAll(o).c}
+function tmShared(){if(TMPV||tmOwnSaved())return;const a=tmAll(tmSharedSrc());TMS.c=a.c;TMS.col=a.col;tmCSS();tmShow()}   // the shared settings changed on GitHub
+function tmUseShared(){try{localStorage.removeItem('ttg_tm')}catch(e){}const a=tmAll(tmSharedSrc());TMS.c=a.c;TMS.col=a.col;tmCSS();tmShow()}
+function tmPreview(o){if(!o||typeof o!='object')return;TMPV=o;const a=tmAll(o);TMS.c=a.c;TMS.col=a.col;tmCSS()}
 const tmWhose=()=>TMPV?'the settings in the change you are previewing':tmOwnSaved()?'your own settings, saved on this device':tmSharedSrc()?'the shared settings from the game\u2019s website':'the built-in settings';
 const tmRolls=ci=>{const c=C[ci];if(!c[2])return [-1,0,1];const R=CVR(c),o=[];for(let v=R[0];v<=R[1];v++)o.push(v);return o};
 const tmTierV=(ci,ti)=>{const m=tmRolls(ci).filter(v=>tmTier(C[ci],v)==TMT[ti]);return m.length?m.sort((a,b)=>Math.abs(b)-Math.abs(a))[0]:null};   // a roll that gives this difficulty (the furthest from 0)
@@ -2451,7 +2454,7 @@ function tmFx(ci,ti){const T=TMS.c[ci].t[ti],sw=(TSP[ci]||1200)*100/T.sp/1000,fs
 const tmSame=(a,b)=>Object.keys(TMZ).every(k=>a[k]===b[k]),tmDef=tmOne(null);
 const tmClubCh=i=>TMS.c[i].t.some(t=>!tmSame(t,tmDef));
 function tmSet(k,v,live){const z=TMZ[k];v=Math.max(z.min,Math.min(z.max,Math.round(+v||z.d)));TMS.c[TMCL].t[TMTI][k]=v;TMPV=null;tmSave();tmShow(live?k:null)}
-function tmShow(live){if(!document.getElementById('tmClub'))return;const T=TMS.c[TMCL].t[TMTI],fx=tmFx(TMCL,TMTI),lab=C[TMCL][0]+' · '+TMT[TMTI]+': ';
+function tmShow(live){if(!document.getElementById('tmClub'))return;tmColShow();const T=TMS.c[TMCL].t[TMTI],fx=tmFx(TMCL,TMTI),lab=C[TMCL][0]+' · '+TMT[TMTI]+': ';
  Object.keys(TMZ).forEach(k=>{const r=document.querySelector('.dvtm[data-k="'+k+'"]');if(!r)return;const i=r.querySelector('input');if(k!==live&&i)i.value=T[k];r.querySelector('output').textContent=T[k]+'%';const e=document.querySelector('.tmfx[data-k="'+k+'"]');if(e)e.textContent=lab+fx[k]});
  [...document.getElementById('tmClub').options].forEach((o,i)=>o.textContent=C[i][0]+(tmClubCh(i)?' (changed)':''));
  [...document.getElementById('tmTier').options].forEach((o,i)=>o.textContent=TMT[i]+(tmTierV(TMCL,i)==null?' (never rolled with this club)':!tmSame(TMS.c[TMCL].t[i],tmDef)?' (changed)':''));
@@ -2462,13 +2465,24 @@ function tmPickT(i){TMTI=Math.max(0,Math.min(3,+i||0));tmShow()}
 function tmCopyTiers(){const T=TMS.c[TMCL].t[TMTI];TMS.c[TMCL].t=TMT.map(()=>Object.assign({},T));TMPV=null;tmSave();tmShow()}
 function tmCopyAll(){const T=TMS.c[TMCL];TMS.c=TMS.c.map(()=>({t:T.t.map(x=>Object.assign({},x))}));TMPV=null;tmSave();tmShow()}
 function tmResetAll(){TMS.c=tmAll(null).c;TMPV=null;tmSave();tmShow()}
+function tmCSS(){let css='';const sel={bar:'.tmt{background:VAL!important}',bd:'.tmt{border-color:VAL!important}',lt:'.tmz{background:VAL!important}',dk:'.tmpf{background:VAL!important}',dot:'.tmd{background:VAL!important}',mid:'.tmm{border-left-color:VAL!important}'};
+ for(const sk of Object.keys(TMS.col||{}))for(const [k,v] of Object.entries(TMS.col[sk]))if(sel[k])css+='html:root[data-skin="'+sk+'"] '+sel[k].replace('VAL',v)+'\n';
+ let st=document.getElementById('tmcol');if(!st){st=document.createElement('style');st.id='tmcol';document.head.appendChild(st)}if(st.textContent!==css)st.textContent=css}
+const tmHex=c=>{const m=String(c||'').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);if(!m||m[4]==='0')return null;return '#'+[1,2,3].map(i=>(+m[i]).toString(16).padStart(2,'0')).join('')};
+function tmColNow(k){const own=((TMS.col||{})[SK.s]||{})[k];if(own)return own;const p=document.querySelector('.tmprevw');if(!p)return '#888888';const e={bar:'.tmt',bd:'.tmt',lt:'.tmz',dk:'.tmpf',dot:'.tmd',mid:'.tmm'}[k],el=p.querySelector(e);if(!el)return '#888888';const cs=getComputedStyle(el);
+ return tmHex(k=='bd'?cs.borderTopColor:k=='mid'?cs.borderLeftColor:cs.backgroundColor)||({bar:'#d8dce4',lt:'#58d854',dk:'#16a34a',dot:'#ffffff'}[k]||'#888888')}
+function tmColSet(k,v){TMS.col=TMS.col||{};const o=TMS.col[SK.s]||(TMS.col[SK.s]={});if(v&&/^#[0-9a-fA-F]{6}$/.test(v))o[k]=v.toLowerCase();else delete o[k];if(!Object.keys(o).length)delete TMS.col[SK.s];TMPV=null;tmSave();tmCSS();tmColShow()}
+function tmColShow(){document.querySelectorAll('.tmcr').forEach(r=>{const k=r.dataset.k,i=r.querySelector('input'),own=((TMS.col||{})[SK.s]||{})[k];if(i&&document.activeElement!==i)i.value=tmColNow(k);const t=r.querySelector('small');if(t)t.textContent=own?'':'(the look\u2019s own)'})}
+function tmColSecs(){setTimeout(()=>{try{tmColShow()}catch(e){}},0);return '<p class="dvd" style="margin-top:10px"><b>Colors</b> for the '+((SKINS[SK.s]||{}).n||SK.s)+' look (each look keeps its own). ↺ goes back to the look\u2019s own color.</p>'
+ +'<div class="tmprevw" aria-hidden="true"><div class="tmt"><div class="tmz" style="left:32%;width:36%"></div><div class="tmpf" style="left:44%;width:12%"></div><div class="tmm"></div><div class="tmd" style="left:47%"></div></div></div>'
+ +TMCK.map(([k,n])=>'<div class="dvr tmcr" data-k="'+k+'"><label for="tmc_'+k+'">'+n+'</label><input id="tmc_'+k+'" type="color" value="#888888" oninput="tmColSet(\''+k+'\',this.value)"><button class="dvrs" title="Back to the look\u2019s own color" onclick="tmColSet(\''+k+'\',null)">↺</button><small></small></div>').join('')}
 function tmSecs(){const T=TMS.c[TMCL].t[TMTI],fx=tmFx(TMCL,TMTI),lab=C[TMCL][0]+' · '+TMT[TMTI]+': ';
  return '<p class="dvd" id="tmWho">Playing with '+tmWhose()+'.</p>'
  +'<div class="dvr tmsel"><label for="tmClub">Club</label><select id="tmClub" onchange="tmPick(this.value)">'+C.map((c,i)=>'<option value="'+i+'"'+(i==TMCL?' selected':'')+'>'+c[0]+(tmClubCh(i)?' (changed)':'')+'</option>').join('')+'</select>'
  +'<label for="tmTier">Difficulty</label><select id="tmTier" onchange="tmPickT(this.value)">'+TMT.map((t,i)=>'<option value="'+i+'"'+(i==TMTI?' selected':'')+'>'+t+(tmTierV(TMCL,i)==null?' (never rolled with this club)':!tmSame(TMS.c[TMCL].t[i],tmDef)?' (changed)':'')+'</option>').join('')+'</select></div>'
  +Object.keys(TMZ).map(k=>{const z=TMZ[k],v=T[k];return '<div class="dvr dvs dvsz dvtm" data-k="'+k+'"><label for="tm_'+k+'">'+z.lab+'</label><button class="dvst" aria-label="Less" onclick="tmSet(\''+k+'\',TMS.c[TMCL].t[TMTI].'+k+'-'+z.step+')">−</button><input id="tm_'+k+'" type="range" min="'+z.min+'" max="'+z.max+'" step="'+z.step+'" value="'+v+'" oninput="tmSet(\''+k+'\',this.value,1)" onchange="tmSet(\''+k+'\',this.value)"><button class="dvst" aria-label="More" onclick="tmSet(\''+k+'\',TMS.c[TMCL].t[TMTI].'+k+'+'+z.step+')">+</button><output>'+v+'%</output><button class="dvrs" title="Back to the default ('+z.d+'%)" onclick="tmSet(\''+k+'\','+z.d+')">↺</button></div><p class="dvd tmfx" data-k="'+k+'">'+lab+fx[k]+'</p>'}).join('')
  +'<div class="dvr tmtry"><button onclick="tmCopyTiers()">Copy to every difficulty of this club</button><button onclick="tmCopyAll()">Copy this club to every club</button><button onclick="tmResetAll()">Reset every club</button>'+(tmSharedSrc()||tmOwnSaved()?'<button onclick="tmUseShared()" title="Drop your own timing settings and use the shared ones">Use the shared settings</button>':'')+'</div>'
- +(()=>{const v=tmTierV(TMCL,TMTI);return '<div class="dvr tmtry"><button id="tmTryB" onclick="const v=tmTierV(TMCL,TMTI);if(v!=null)tmTry(TMCL,v)"'+(v==null?' disabled>Not rolled with this club':'>Try '+C[TMCL][0]+' · '+TMT[TMTI])+'</button></div>'})()}
+ +(()=>{const v=tmTierV(TMCL,TMTI);return '<div class="dvr tmtry"><button id="tmTryB" onclick="const v=tmTierV(TMCL,TMTI);if(v!=null)tmTry(TMCL,v)"'+(v==null?' disabled>Not rolled with this club':'>Try '+C[TMCL][0]+' · '+TMT[TMTI])+'</button></div>'})()+tmColSecs()}
 const tmHard=ci=>C[ci][2]?CVR(C[ci])[1]:1;
 function tmTry(ci,v){if(document.querySelector('.tmov'))return;const c=C[ci],p=(S.P&&S.P[S.cur])||{nm:'Practice',av:0};tmBar(p,c,v,Object.assign(tmCfg(c,v,1),{roll:tmFake(c,v)}),{practice:1})}
 function tmFake(c,v){if(!c[2])return {f:[v<0?1:v>0?4:2],d:null};const t=v-c[5],n=c[2],f=[];let left=t;for(let i=0;i<n;i++){const x=Math.max(1,Math.min(c[3],Math.ceil(left/(n-i))));f.push(x);left-=x}return {f,d:null}}

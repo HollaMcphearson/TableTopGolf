@@ -13,7 +13,9 @@ const ID = /^[A-Za-z0-9_-]{1,60}$/, done = [];
 const TMZ = { sp: [50, 200, 100], lt: [50, 200, 100], dk: [50, 300, 100], need: [10, 100, 50] }, NCLUB = 6, NTIER = 4;
 const tmOne = o => { const t = {}; for (const [k, [lo, hi, d]] of Object.entries(TMZ)) { const v = Number((o || {})[k]); t[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d } return t };
 const tmClub = o => ({ t: Array.from({ length: NTIER }, (_, i) => tmOne(o && Array.isArray(o.t) ? o.t[i] : o)) });
-const tmAll = o => ({ c: Array.from({ length: NCLUB }, (_, i) => tmClub(o && Array.isArray(o.c) ? o.c[i] : o)) });
+const TMCK = ['bar', 'bd', 'lt', 'dk', 'dot', 'mid'];   // timing bar colours, per look
+const tmCol = o => { const r = {}; if (o && typeof o == 'object') for (const sk of Object.keys(o)) { if (!/^[\w-]{1,12}$/.test(sk)) continue; const v = o[sk], t = {}; if (v && typeof v == 'object') for (const k of TMCK) if (/^#[0-9a-fA-F]{6}$/.test(v[k] || '')) t[k] = v[k].toLowerCase(); if (Object.keys(t).length) r[sk] = t } return r };
+const tmAll = o => ({ c: Array.from({ length: NCLUB }, (_, i) => tmClub(o && Array.isArray(o.c) ? o.c[i] : o)), col: tmCol(o && o.col) });
 let timing = false;
 const takeTiming = (t, who) => { if (t && typeof t == 'object') { lay.timing = tmAll(t); timing = true; done.push('timing bar settings from ' + who) } };
 // a design change is kept as the difference from the game's built-in design; null means "back to automatic" and is kept, so the game removes that setting too
