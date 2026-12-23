@@ -317,7 +317,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 .mp{grid-area:mp;margin:0 0 6px;display:flex;flex-direction:column;justify-content:center}.swb{text-align:center}.swb .row{justify-content:center}
 .swb .clubs{display:grid;align-items:stretch;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:680px;margin:2px auto 4px}
 .swb .clubs .lbl{grid-column:1/-1;font-weight:800}
-.swb .clubs button{margin:0 0 5px;padding:6px 3px;font-size:clamp(11px,2.7vw,14px);min-width:0;overflow-wrap:anywhere}
+.swb .clubs button{margin:0 0 5px;padding:6px 3px;font-size:clamp(11px,2.7vw,14px);min-width:0;overflow-wrap:normal;word-break:keep-all;hyphens:manual}
 
 
 .ov.drawer{background:transparent!important;justify-content:flex-end;align-items:stretch;padding:0;pointer-events:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -608,6 +608,17 @@ body.dvpick .sph .dvhb #dvpk{animation:dvpkp 1s ease-in-out infinite}@keyframes 
 details.dvgs{margin:0}details.dvgs>summary.dvgrp{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}details.dvgs>summary.dvgrp::-webkit-details-marker{display:none}
 details.dvgs>summary.dvgrp::after{content:'▾';margin-left:auto;font-size:.9em;transition:transform .15s}details.dvgs:not([open])>summary.dvgrp::after{transform:rotate(-90deg)}
 .dvacc{margin:2px 0 10px 14px;padding:8px 10px 4px;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--ac) 6%,transparent)}.dvacc .dvcrumb{margin-top:0}
+.inf .ip{display:contents}.aimbrk{display:none}
+html:root .inf.fiti1,html:root .inf.fiti2{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:space-evenly!important;align-items:center!important;row-gap:6px;column-gap:10px}
+html:root .inf.fiti1 .ip,html:root .inf.fiti2 .ip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;text-align:center}
+html:root .inf.fiti1 .ip br,html:root .inf.fiti2 .ip br{display:none}html:root .inf.fiti1 .ip>*,html:root .inf.fiti2 .ip>*{margin:0 2px!important}
+html:root .inf.fiti2 .ip{flex:0 0 30%}
+html:root .swb .aimr.fita1,html:root .swb .aimr.fita2,html:root .swb .aimr.fita3{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center;row-gap:6px}
+html:root .swb .aimr.fita1>.lbl,html:root .swb .aimr.fita2>.lbl,html:root .swb .aimr.fita3>.lbl{flex-basis:auto!important;grid-column:auto!important}
+html:root .swb .aimr.fita1>.aimbrk.b1,html:root .swb .aimr.fita2>.aimbrk.b0,html:root .swb .aimr.fita2>.aimbrk.b1,html:root .swb .aimr.fita3>.aimbrk{display:block;flex:0 0 100%;height:0;margin:0}
+html:root .swb .clubs.fitc1{grid-template-columns:repeat(3,minmax(0,1fr))!important;display:grid!important;row-gap:10px}
+.fitw,.fitw *{overflow-wrap:break-word}
+.dvfitm{border:2px solid #e8a000;background:color-mix(in srgb,#e8a000 12%,transparent);border-radius:8px;padding:6px 8px;font-size:13px}.dvfitm button{font-size:12px;padding:2px 8px;margin:2px}.dvfw{font-style:normal;color:#e8a000}
 .dvclip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dvbef.on{outline:3px solid var(--ac)}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
@@ -2244,7 +2255,7 @@ const PARTDEF=[
   ['crh','Course heading','.sur>p:has(>b):not(.susel)'],['crs','Course grid','.crs'],['crb','Course cards','.crb'],['crbon','Selected course card','.crb.on'],['crimg','Course pictures','.crb img'],['crn','Course names','.crn'],['crm','Course details','.crm'],['pv','Hole preview','.hpv'],['pvf','Hole preview picture frame','.hpvf'],['pvar','Hole preview arrows','.hpva'],['crtee','Tee box note','.crtee'],['pvcap','Hole preview caption','.hpvc'],['pvcn','Preview course name','.hpvn'],['pvch','Preview hole details','.hpvh'],
   ['start','Start Round button','button[onclick="setup()"]'],['err','Error message','#err']]],
  ['map',[['roll','Shot recap line (above the map)','>.mproll',{allup:1}],['ball','Ball position line','>.mpball',{allup:1}]]],
- ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','>b:nth-of-type(2)'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind']]],
+ ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','b.iv-tee'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind']]],
  ['player',[['name','Name header','>.big'],['av','Avatar','>.big .avi'],['tokrow','Token strip','>.mg'],['tok','Tokens','.mg .ic'],['toklit','Available tokens','.mg .ic.lit'],['tblw','Shot table area','>.w'],['tbl','Shot table','table.sh'],['th','Table header cells','table.sh th'],['td','Table cells','table.sh td'],['pen','Penalty rows','table.sh tr.pn td']]],
  ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['pnm','Player names','tr:where(:has(.avi))>td:first-child'],['psc','Player scores','tr:where(:has(.avi))>td:where(:not(:first-child))'],['cur','Current hole column','.cur']]],
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
@@ -2778,7 +2789,46 @@ const render_ck=render;render=function(){if(S.ph=='play'&&S.P[S.cur]){const p=S.
  const sw=document.querySelector('#app button[onclick="swing()"]');if(sw&&!S.pk){sw.textContent='👇 SELECT CLUB';sw.classList.add('selclub')}else if(sw&&S.pk&&S.ph=='play')sw.classList.add('rdy')};
 /* loose label text (info card labels, the Tokens: label) gets its own element so it can be designed */
 function wrapLoose(root){(root||document).querySelectorAll('#app .p.inf,#app .swb .tkr').forEach(el=>{[...el.childNodes].forEach(n=>{if(n.nodeType==3&&n.textContent.trim()){const sp=document.createElement('span');sp.className=el.classList.contains('tkr')?'lbl':'il';sp.textContent=n.textContent;n.replaceWith(sp)}})})}
-const render_lb=render;render=function(){render_lb.apply(this,arguments);wrapLoose()};
+const render_lb=render;render=function(){render_lb.apply(this,arguments);wrapLoose();try{fitGroup()}catch(e){}fitSoon()};
+/* ===== Fit (23 Dec 2026): fonts stay the size they are designed; when something would not fit its card, the card rearranges
+   in steps instead - only as far as needed, re-checked after every redraw, resize, rotation and font load.
+   Info card: label and value pairs (TEE / WHITES) stay together; step 1 stacks each label above its value, step 2 puts them in rows of three.
+   Aim row: step 1 puts Aim and the slider above the − 0 + and Auto-aim; step 2 gives the label its own line; step 3 drops Auto-aim below.
+   Club buttons: never break a word; step 1 lays the six clubs out as two rows of three.
+   Anywhere else: words may wrap between words. What still does not fit is listed in Developer › Cards & parts with a ⚠. ===== */
+function fitGroup(){document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.querySelector(':scope>.ip'))return;[...inf.children].forEach(el=>{if(!el.classList||!el.classList.contains('il'))return;
+  const g=document.createElement('span');g.className='ip';inf.insertBefore(g,el);g.appendChild(el);let n=g.nextSibling;if(n&&n.nodeName=='BR'){g.appendChild(n);n=g.nextSibling}if(n&&n.nodeType==1&&n.nodeName!='BR')g.appendChild(n)})});
+ document.querySelectorAll('#app .swb .aimr').forEach(a=>{if(a.querySelector(':scope>.aimbrk'))return;const lb=a.querySelector(':scope>.lbl'),inp=a.querySelector(':scope>input'),bs=[...a.querySelectorAll(':scope>button')],plus=bs.find(b=>/aimStep\(1\)/.test(b.getAttribute('onclick')||''));
+  const br=c=>{const i=document.createElement('i');i.className='aimbrk '+c;i.setAttribute('aria-hidden','true');return i};if(lb)lb.after(br('b0'));if(inp)inp.after(br('b1'));if(plus)plus.after(br('b2'))})}
+let FITT=0;function fitSoon(){cancelAnimationFrame(FITT);FITT=requestAnimationFrame(()=>{try{fitAll()}catch(e){console.error(e)}})}
+addEventListener('resize',fitSoon);addEventListener('orientationchange',()=>setTimeout(fitSoon,250));try{document.fonts&&document.fonts.addEventListener('loadingdone',fitSoon);document.fonts&&document.fonts.ready.then(fitSoon)}catch(e){}
+const FITW={};   // parts that still do not fit at this screen size: key -> how many places
+function fitOver(el,pad){const w=el.clientWidth;return w>0&&el.scrollWidth>w+(pad||1)}
+function fitStep(el,cls,max,bad){for(let i=1;i<=max;i++)el.classList.remove(cls+i);if(!bad())return 0;for(let i=1;i<=max;i++){if(i>1)el.classList.remove(cls+(i-1));el.classList.add(cls+i);if(!bad())return i}return max}
+function fitAll(){if(!document.querySelector('#app'))return;
+ // info card
+ document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.offsetParent===null)return;fitStep(inf,'fiti',2,()=>{const c=inf.getBoundingClientRect(),cs=getComputedStyle(inf),il=c.left+parseFloat(cs.borderLeftWidth)-1,ir=c.right-parseFloat(cs.borderRightWidth)+1;const ics=getComputedStyle(inf),br=inf.querySelector('.ip>br'),strip=!(/flex/.test(ics.display)&&/column/.test(ics.flexDirection))&&(!br||getComputedStyle(br).display=='none');   // side panels stack everything on purpose
+   if(fitOver(inf,2)||[...inf.querySelectorAll('.ip>*')].some(e=>{if(e.nodeName=='BR')return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>ir||r.left<il)}))return true;
+   if(!strip||inf.classList.contains('fiti1')||inf.classList.contains('fiti2'))return [...inf.querySelectorAll('.ip>*:not(br)')].some(e=>e.getClientRects().length>1);   // stacked: a value broken across lines
+   return [...inf.querySelectorAll('.ip')].some(p=>{const k=[...p.children].filter(e=>e.nodeName!='BR');if(k.some(e=>e.getClientRects().length>1))return true;const m=k.map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2});return m.length>1&&Math.max(...m)-Math.min(...m)>12})})});
+ // aim row: overflowing, or − 0 + split across lines
+ document.querySelectorAll('#app .swb .aimr').forEach(a=>{if(a.offsetParent===null)return;const card=a.closest('.p')||a.parentElement;fitStep(a,'fita',3,()=>{const bs=[...a.querySelectorAll(':scope>button:not([onclick="auto()"])')],v=a.querySelector(':scope>b');const tops=bs.concat(v?[v]:[]).map(e=>{const r=e.getBoundingClientRect();return Math.round(r.top+r.height/2)});
+   const cr=card.getBoundingClientRect(),cs=getComputedStyle(card),il=cr.left+parseFloat(cs.borderLeftWidth),ir=cr.right-parseFloat(cs.borderRightWidth);
+   return (tops.length&&Math.max(...tops)-Math.min(...tops)>14)||[...a.children].some(e=>{if(e.classList.contains('aimbrk'))return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>ir+1||r.left<il-1)})})});
+ // club buttons: a name wider than its button
+ document.querySelectorAll('#app .swb .clubs').forEach(cl=>{if(cl.offsetParent===null)return;fitStep(cl,'fitc',1,()=>[...cl.querySelectorAll('button .cn,button .cr')].some(t=>t.scrollWidth>t.clientWidth+1))});
+ // everything else: let words wrap between words where a card overflows, and note what still does not fit
+ for(const k in FITW)delete FITW[k];
+ document.querySelectorAll('#app .p, #app .hdr, #top, .ov .p').forEach(card=>{if(card.offsetParent===null&&getComputedStyle(card).position!='fixed')return;card.classList.remove('fitw');if(!fitBad(card))return;card.classList.add('fitw');fitBad(card,1)});
+ const n=Object.keys(FITW).length,b=document.getElementById('dvfitw');if(b)b.innerHTML=fitMsg();if(n!==fitAll.n){fitAll.n=n;if(STAB=='dev'&&DVT=='cards'&&$('#set .sp'))openSet()}}
+function fitBad(card,note){const cs0=getComputedStyle(card);if(/auto|scroll/.test(cs0.overflowX))return false;   // cards that scroll sideways on purpose (the scorecard)
+ const cr=card.getBoundingClientRect(),cs=cs0,il=cr.left+parseFloat(cs.borderLeftWidth)-1,ir=cr.right-parseFloat(cs.borderRightWidth)+1;let bad=false;
+ const walk=el=>{for(const c of el.children){if(c.closest('canvas,svg,.vzc,.dxl,#dvprev,.tmk')||c.tagName=='CANVAS'||c.tagName=='SVG')continue;const st=getComputedStyle(c);if(st.position=='absolute'||st.position=='fixed'||st.display=='none')continue;
+   const r=c.getBoundingClientRect();if(r.width>0&&r.height>0&&(r.right>ir||r.left<il)&&c.children.length===0||(r.width>0&&r.height>0&&(r.right>ir||r.left<il)&&c.scrollWidth>c.clientWidth+1&&!/auto|scroll|hidden/.test(st.overflowX))){bad=true;if(note){let k=null;try{k=boxRoleOf(c)}catch(e){}k=k||boxRoleOf(card)||'other';FITW[k]=(FITW[k]||0)+1}}
+   if(!/auto|scroll|hidden/.test(st.overflowX))walk(c)}};walk(card);return bad}
+function fitMsg(){const ks=Object.keys(FITW);if(!ks.length)return '';const nm=k=>BOXR[k]?(BOXR[k].own&&BOXR[BOXR[k].own]?BOXR[BOXR[k].own].n+' › ':'')+BOXR[k].n:'Something on the page';
+ return '<p class="dvfitm">⚠ At this screen size, '+(ks.length==1?'this part does':'these parts do')+' not fit inside '+(ks.length==1?'its':'their')+' card: '+ks.map(k=>'<button onclick="dvSel(\''+k+'\')">'+dvEsc(nm(k))+'</button>').join(' ')+' Try a smaller font, less spacing or narrower borders for '+(ks.length==1?'it':'them')+'.</p>'}
+const fitPart=k=>!!FITW[k]||Object.keys(FITW).some(x=>BOXR[x]&&BOXR[x].own===k);
 
 /* ============ DIMPLED BALL ============
    Balls on the map are drawn as golf balls: dimples laid out on a sphere, light from the top left.
@@ -2971,7 +3021,7 @@ function dvSearch(v){DVQ=v;const r=document.getElementById('dvres');if(!r)return
  r.innerHTML='<div class="dvresl">'+(hits.length?hits.map(x=>'<button onclick="'+x.go+'"><b>'+dvEsc(x.t)+'</b><small>'+dvEsc(x.g)+'</small></button>').join(''):'<p class="dvd">Nothing found for “'+dvEsc(v)+'”.</p>')+'</div>'}
 function dvTree(){const own=DVSELT&&DVSELT!=''?'':boxOwn(BROLE),oo=dvOwners(),acc=()=>DVCLOSED?'':'<div class="dved dvacc">'+dvEditor()+'</div>';
  const row=(k,lvl)=>{const ks=lvl?[]:dvKids(k),open=!lvl&&own==k,on=!DVSELT&&(BROLE==k||(BOXR[BROLE]&&BOXR[BROLE].base==k)),ch=dvCh(k)||ks.some(dvCh)||dvStates(k).some(dvCh)||ks.some(c=>dvStates(c).some(dvCh));
-  return '<button class="dvti'+(lvl?' dvtk':'')+(on?' on':'')+'" onclick="dvSel(\''+k+'\')">'+(ks.length?'<span class="dvtw">'+(open?'▾':'▸')+'</span>':'')+dvEsc(BOXR[k].n)+(ch?' <i title="Changed from the built-in design">✎</i>':'')+(ks.length?'<small>'+ks.length+' parts</small>':'')+'</button>'+(on?acc():'')+(open?ks.map(c=>row(c,1)).join(''):'')};
+  return '<button class="dvti'+(lvl?' dvtk':'')+(on?' on':'')+'" onclick="dvSel(\''+k+'\')">'+(ks.length?'<span class="dvtw">'+(open?'▾':'▸')+'</span>':'')+dvEsc(BOXR[k].n)+(ch?' <i title="Changed from the built-in design">✎</i>':'')+(fitPart(k)?' <i class="dvfw" title="Does not fit inside its card at this screen size">⚠</i>':'')+(ks.length?'<small>'+ks.length+' parts</small>':'')+'</button>'+(on?acc():'')+(open?ks.map(c=>row(c,1)).join(''):'')};
  const grp=(lab,keys,extra)=>'<div class="dvtg">'+lab+'</div>'+keys.map(k=>row(k,0)).join('')+(extra||'');
  const drRows=g=>DRP.filter(p=>p.g==g).map(p=>'<button class="dvti'+(DVSELT=='dr:'+p.k?' on':'')+'" onclick="dvSel(\'dr:'+p.k+'\')">'+dvEsc(p.n)+(drCh(p.k)?' <i title="Changed from the built-in design">✎</i>':'')+'</button>'+(DVSELT=='dr:'+p.k?acc():'')).join('');
  return '<div class="dvtree">'+grp('Screens and panels',oo.filter(k=>!POPK.includes(k)&&k!='btn'&&k!='settings'&&!BOXR[k].grp))
@@ -3008,7 +3058,7 @@ function dvChanges(){const it=[];Object.keys(BOXR).forEach(k=>{if(dvCh(k)){const
  return '<div class="dvgrp">✎ What you have changed ('+SKINS[SK.s].n+')</div>'+(it.length?'<div class="dvchl">'+it.map(x=>'<button onclick="dvGo(\''+x[0]+'\',\''+x[1]+'\')">'+dvEsc(x[2])+'</button>').join('')+'</div>':'<p class="dvd">Nothing yet: this look is exactly the built-in design.</p>')}
 function devBody2(){if((DVT!='cards'||DVCLOSED||DVSELT)&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf('<div class="dvgrp">📨'),des=i<0?t:t.slice(0,i),shr=i<0?'':t.slice(i);let h=dvHead();
  if(DVT=='look')h+=dvLook();
- else if(DVT=='cards')h+='<p class="dvd">Tap a card or part to open its settings right below it; tap it again to fold them away. Or use 🎯 Pick from page and tap anything in the game.</p>'+dvTree();
+ else if(DVT=='cards')h+='<p class="dvd">Tap a card or part to open its settings right below it; tap it again to fold them away. Or use 🎯 Pick from page and tap anything in the game.</p><div id="dvfitw">'+fitMsg()+'</div>'+dvTree();
  else if(DVT=='motion')h+='<div class="dvgrp">🎞 Animations</div>'+tgl(GS.anim!==0,"setGS(()=>GS.anim=GS.anim===0?1:0)",'Animations','Master switch. Off: no pop-up, banner, sparkle or fireball effects, no 3D dice, and shots fly quickly. The game plays the same.')+'<p class="dvd">The other effect switches (pop-up cards, celebrations, sounds) are in the General tab.</p>';
  else if(DVT=='timing')h+='<div class="dvgrp">🎯 Timing bar</div><p class="dvd">How the timing bar plays: dot speed, the two green zones and how much of the dot has to be inside a zone. Each club and each difficulty has its own settings: pick them first. In an online game everyone plays with the host\'s settings. The bar\'s colours are in 🧩 Cards & parts › Timing meter.</p>'+tmSecs(1);
  else if(DVT=='course')h+=des;
