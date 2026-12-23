@@ -603,6 +603,9 @@ button.selclub{animation:ckpulse 1.4s ease-in-out infinite}
 .sph .dvhb .dvhx.on{background:var(--ac)!important;color:var(--onac)!important}
 body.dvpick .sph .dvhb #dvpk{animation:dvpkp 1s ease-in-out infinite}@keyframes dvpkp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 35%,transparent)}}
 @media (prefers-reduced-motion:reduce){body.dvpick .sph .dvhb #dvpk{animation:none}}
+details.dvgs{margin:0}details.dvgs>summary.dvgrp{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}details.dvgs>summary.dvgrp::-webkit-details-marker{display:none}
+details.dvgs>summary.dvgrp::after{content:'▾';margin-left:auto;font-size:.9em;transition:transform .15s}details.dvgs:not([open])>summary.dvgrp::after{transform:rotate(-90deg)}
+.dvacc{margin:2px 0 10px 14px;padding:8px 10px 4px;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--ac) 6%,transparent)}.dvacc .dvcrumb{margin-top:0}
 .dvclip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dvbef.on{outline:3px solid var(--ac)}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
@@ -2030,7 +2033,7 @@ function dvHeader(){const isBox=DMODE=='box',own=isBox?boxOwn(BROLE):'',B=DEV.bo
  return skr+pvr+'<div class="dvtop"><select id="bxrole" aria-label="What to design" onchange="dvChoose(this.value)">'+opts+'</select><button id="dvpk" class="'+(DPICK?'on':'')+'" onclick="devPickMode(!DPICK)">'+(DPICK?'🎯 Click any panel… (Esc to cancel)':'🎯 Pick from page')+'</button></div>'+partSel
   +'<div class="dvtop"><button class="'+(DXHL?'on':'')+'" onclick="DXHL=!DXHL;devCSS();openSet()">👁 '+(DXHL?'Hide':'Show')+' where</button><button onclick="devUndo()" '+(DUNDO.length?'':'disabled')+' title="Ctrl/Cmd+Z">↶ Undo</button><button onclick="devRedo()" '+(DREDO.length?'':'disabled')+' title="Ctrl/Cmd+Shift+Z">↷ Redo</button></div>'
   +(D?'<p class="dvd">'+D+'</p>':'')}
-function dvChoose(v){if(v.startsWith('tx:')){DMODE='text';DROLE=v.slice(3);DVT='look';DVTX=DROLE;DVQ='';if(!DPV&&['enc','cval','ckey','pop'].includes(DROLE))DPV='res';devCSS();openSet()}else{DMODE='box';boxPick(v)}}
+function dvChoose(v){if(v.startsWith('tx:')){DMODE='text';DROLE=v.slice(3);DVT='look';DVTX=DROLE;DVTXC=0;DVQ='';if(!DPV&&['enc','cval','ckey','pop'].includes(DROLE))DPV='res';devCSS();openSet()}else{DMODE='box';boxPick(v)}}
 function dvResetAll(){devSnap(1);const p=DEV.page;DEV={};if(p)DEV.page=p;devSave();devCSS();openSet()}
 const dvD=()=>(DEVDEF[SK.s]&&DEVDEF[SK.s].dev)||{};
 function dvTxDef(){const D=dvD();if(DMODE=='box'&&(BROLE=='map'||BROLE=='map_cv'))return D.grid||{};if(DMODE=='box')return ((D.box||{})[BROLE]||{}).tx||{};return D[DROLE]||{}}
@@ -2323,7 +2326,7 @@ function boxRange(inp){const row=inp.closest('.dvs'),k=row.dataset.k;boxSet(k,+i
 function boxStep(k,dir){const inp=document.querySelector('#set .dvs.dvb[data-k="'+k+'"] input');if(!inp)return;const p=BP[k];let v=Math.min(p.max,Math.max(p.min,+inp.value+dir*p.step));v=Math.round(v*100)/100;inp.value=v;boxRange(inp)}
 function boxColor(k,inp){boxSet(k,inp.value,1);const o=inp.parentNode.querySelector('output');if(o)o.textContent=inp.value.toUpperCase()}
 function boxRoleOf(el){const ks=Object.keys(BOXR).reverse().filter(k=>!BOXR[k].st);for(const k of ks)for(const x of BOXR[k].sel){try{if(el.closest(x))return k}catch(e){}}return 'popall'}
-function boxPick(k){if(!BOXR[k])return;BROLE=k;DVT='cards';DVSELT='';DVQ='';DVSCR=1;const pv=BOXR[k].pv||BOXR[boxOwn(k)].pv;if(pv)DPV=pv;else if(boxIsPop(k))DPV=DPV||'res';devCSS();openSet()}
+function boxPick(k){if(!BOXR[k])return;BROLE=k;DVCLOSED=0;DVT='cards';DVSELT='';DVQ='';DVSCR=1;const pv=BOXR[k].pv||BOXR[boxOwn(k)].pv;if(pv)DPV=pv;else if(boxIsPop(k))DPV=DPV||'res';devCSS();openSet()}
 function boxReset(){devSnap(1);let d=(dvD().box||{})[BROLE];if(d&&DEV.box&&JSON.stringify(DEV.box[BROLE])===JSON.stringify(d))d=null;if(d){DEV.box=DEV.box||{};DEV.box[BROLE]=JSON.parse(JSON.stringify(d))}else if(DEV.box){delete DEV.box[BROLE];if(!Object.keys(DEV.box).length)delete DEV.box}devSave();devCSS();openSet()}
 function boxClean(o){const n={};if(!o||typeof o!='object')return n;if(o.sw_ball&&!o.map_ball){o=Object.assign({},o,{map_ball:o.sw_ball})}for(const k in o){if(!BOXR[k]||!o[k]||typeof o[k]!='object')continue;const r={};
  for(const q in o[k]){const v=o[k][q];if(v==null||v==='')continue;if(q=='tx'&&typeof v=='object'){const c=devClean({body:v}).body;if(c)r.tx=c;continue}if(BP[q])r[q]=Math.min(BP[q].max,Math.max(BP[q].min,+v||0));
@@ -2356,7 +2359,7 @@ devPrevDraw=function(){
  if(STAB=='dev'&&$('#set .sp')&&DPV=='final'&&!(DMODE=='box'&&boxPanelMode())){let w=document.getElementById('dvprev');if(!w){w=document.createElement('div');w.id='dvprev';document.body.appendChild(w)}
   const live=S.P&&S.P.length&&S.ph!='setup';try{w.innerHTML=!live?'<div class="ov"><div class="p"><p>Start a round to preview the game’s pop-up cards.</p></div></div>':fpop()}catch(e){w.innerHTML='<div class="ov"><div class="p"><p>This card can’t be previewed right now.</p></div></div>'}
   setTimeout(boxFlash,30);return}
- if(STAB=='dev'&&DMODE=='box'&&$('#set .sp')&&boxPanelMode()){let w=document.getElementById('dvprev');
+ if(STAB=='dev'&&DMODE=='box'&&$('#set .sp')&&boxPanelMode()&&(DVCLASSIC||(DVT=='cards'&&!DVCLOSED&&!DVSELT))){let w=document.getElementById('dvprev');
   if(!BPV){if(w)w.remove();return}if(!w){w=document.createElement('div');w.id='dvprev';document.body.appendChild(w)}boxPanelPrev(w);setTimeout(boxFlash,30);return}
  const r=devPrevDraw0.apply(this,arguments);setTimeout(boxFlash,30);return r};
 Object.values(DEV).forEach(r=>r&&r.f&&devLoad(r.f,1));devCSS();
@@ -2378,6 +2381,10 @@ function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<sma
 const TTG_VER='9 Dec 2026 a';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
 /* keep the control you just used where it was when Settings redraws (22 Dec 2026): find it again in the new drawer and
    scroll so it sits at the same height, instead of restoring a raw scroll position that drifts when content above it changes */
+/* red header bars fold: each one and what follows it (up to the next one) become a section that opens and closes; remembered while you work */
+function dvFold(root){root.querySelectorAll('div.dvgrp').forEach(h=>{const par=h.parentNode;if(!par||h.closest('summary'))return;const key='g:'+(h.textContent||'').replace(/\s+/g,' ').trim().slice(0,60),d=document.createElement('details');d.className='dvgs';d.open=DOPEN[key]!==0;
+ const sm=document.createElement('summary');sm.className='dvgrp';sm.innerHTML=h.innerHTML;d.appendChild(sm);let n=h.nextSibling;while(n&&!(n.nodeType==1&&n.classList&&n.classList.contains('dvgrp'))){const nx=n.nextSibling;d.appendChild(n);n=nx}
+ par.replaceChild(d,h);d.addEventListener('toggle',()=>{DOPEN[key]=d.open?1:0})})}
 let DVANC=null;
 addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('#set .sp');DVANC=t?e.target:null},true);
 const dvAncNorm=v=>String(v||'').replace(/-?\d+(\.\d+)?/g,'#');
@@ -2418,7 +2425,7 @@ function openSet(){const d=pal(),P=GS.pop;
  const ps=document.querySelector('#set .sp'),sc=ps?ps.scrollTop:0,anc=ps?dvAncGet(ps):null;
  $('#set').innerHTML='<div class="ov'+(STAB=='dev'?' drawer':'')+'" style="z-index:70" onclick="if(event.target==this&&!swJust())closeSet()"><div class="p sp" role="dialog" aria-label="Settings"><div class="sph"><div class="big">⚙ Settings</div>'+(STAB=='dev'?'<button class="on dvdone" onclick="closeSet()">Done</button>':'')+'</div>'+tabs+body+'<p class="ver">Table Top Golf · version '+TTG_VER+'</p></div></div>';
  devPrevDraw();document.documentElement.classList.toggle('dvopen',STAB=='dev')
- {const np=document.querySelector('#set .sp');if(np&&ps){np.scrollTop=sc;dvAncPut(np,anc)}}
+ {const np=document.querySelector('#set .sp');if(np)dvFold(np);if(np&&ps){np.scrollTop=sc;dvAncPut(np,anc)}}
  if(typeof tb=='function'&&S.ph)tb()}
 const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU();SUPV.c=-1;SUPV.t=Date.now();suDraw();try{suIntro();requestAnimationFrame(suIntro);document.fonts&&document.fonts.ready.then(suIntro)}catch(e){}return}
  if(S.ph=='play'&&S.club==0&&!onTee(S.P[S.cur]))S.club=1;
@@ -2926,7 +2933,7 @@ function ttgShared(){delete DEVS[SK.s];delete DEVXS[SK.s];try{localStorage.setIt
 /* ===== Developer settings, new layout (22 Dec 2026) =====
    One header (look, day/night, search, pick, show where, undo), six tabs, and every card's parts in one tree with one settings
    panel (box and text together). "Classic menu" (Save & share tab) brings back the old layout; nothing is lost either way. */
-let DVCLASSIC=(()=>{try{return localStorage.getItem('ttg_dvclassic')=='1'}catch(e){return false}})(),DVT='cards',DVQ='',DVTX='body',DVSELT='',DVSCR=0;
+let DVCLASSIC=(()=>{try{return localStorage.getItem('ttg_dvclassic')=='1'}catch(e){return false}})(),DVT='cards',DVQ='',DVTX='body',DVSELT='',DVSCR=0,DVCLOSED=1,DVTXC=1;
 function dvClassic(on){DVCLASSIC=!!on;try{localStorage.setItem('ttg_dvclassic',on?'1':'0')}catch(e){}openSet()}
 function dvTab(t){DVT=t;DVQ='';if(t=='cards'&&DMODE!='box')DMODE='box';if(t=='look'){DMODE='text';DROLE=DVTX}devCSS();openSet()}
 const DVTABS=[['look','🎨 Look'],['cards','🧩 Cards & parts'],['motion','🎞 Motion'],['timing','🎯 Timing'],['course','⛳ Course designer'],['share','📨 Save & share']];
@@ -2935,7 +2942,8 @@ const dvOwners=()=>Object.keys(BOXR).filter(k=>!BOXR[k].own),dvKids=o=>Object.ke
 const dvCh=k=>{const a=(DEV.box||{})[k],b=(dvD().box||{})[k];return JSON.stringify(a||null)!==JSON.stringify(b||null)};   // changed from the built-in design
 const dvTxCh=k=>JSON.stringify(DEV[k]||null)!==JSON.stringify(dvD()[k]||null);
 const dvCol=k=>{const N=k+'N';return (k in TS.ov)||(N in TS.ov)};
-function dvSel(k){if(k=='tm'||k.startsWith('dr:')){DVSELT=k;DVSCR=1;DVT='cards';devCSS();openSet();return}DMODE='box';boxPick(k)}
+function dvSel(k){const cur=DVSELT||BROLE;if(DVT=='cards'&&k===cur&&!DVCLOSED){DVCLOSED=1;openSet();return}
+ if(k=='tm'||k.startsWith('dr:')){DVCLOSED=0;DVSELT=k;DVSCR=1;DVT='cards';devCSS();openSet();return}DMODE='box';boxPick(k)}
 function dvGo(kind,k){if(kind=='part')dvSel(k);else if(kind=='tx'){dvChoose('tx:'+k)}else if(kind=='col'){DVT='look';DVQ='';openSet();setTimeout(()=>{const e=document.getElementById('dvc_'+k);if(e){e.scrollIntoView({block:'center'});e.focus()}},60)}else dvTab(k)}
 function dvHead(){const hasD=k=>k==SK.s?Object.keys(DEV).length>0:!!(DEVS[k]&&Object.keys(DEVS[k]).length);
  return '<div class="dvtop dvskin"><span class="dvl">Look</span><span class="seg">'+Object.keys(SKINS).map(k=>'<button class="'+(SK.s==k?'on':'')+'" aria-pressed="'+(SK.s==k)+'" onclick="setSkin(\''+k+'\')">'+SKINS[k].n+(hasD(k)?' •':'')+'</button>').join('')+'</span>'
@@ -2956,13 +2964,13 @@ function dvIndex(){const o=[];Object.keys(BOXR).forEach(k=>{if(BOXR[k].st)return
 function dvSearch(v){DVQ=v;const r=document.getElementById('dvres');if(!r)return;const q=v.trim().toLowerCase();if(!q){r.innerHTML='';return}
  const w=q.split(/\s+/),hits=dvIndex().filter(x=>w.every(p=>(x.t+' '+x.q).toLowerCase().includes(p))).slice(0,14);
  r.innerHTML='<div class="dvresl">'+(hits.length?hits.map(x=>'<button onclick="'+x.go+'"><b>'+dvEsc(x.t)+'</b><small>'+dvEsc(x.g)+'</small></button>').join(''):'<p class="dvd">Nothing found for “'+dvEsc(v)+'”.</p>')+'</div>'}
-function dvTree(){const own=DVSELT&&DVSELT!=''?'':boxOwn(BROLE),oo=dvOwners();
- const row=(k,lvl)=>{const ks=lvl?[]:dvKids(k),open=!lvl&&own==k,on=DVSELT!='tm'&&(BROLE==k||(BOXR[BROLE]&&BOXR[BROLE].base==k)),ch=dvCh(k)||ks.some(dvCh)||dvStates(k).some(dvCh)||ks.some(c=>dvStates(c).some(dvCh));
-  return '<button class="dvti'+(lvl?' dvtk':'')+(on?' on':'')+'" onclick="dvSel(\''+k+'\')">'+(ks.length?'<span class="dvtw">'+(open?'▾':'▸')+'</span>':'')+dvEsc(BOXR[k].n)+(ch?' <i title="Changed from the built-in design">✎</i>':'')+(ks.length?'<small>'+ks.length+' parts</small>':'')+'</button>'+(open?ks.map(c=>row(c,1)).join(''):'')};
+function dvTree(){const own=DVSELT&&DVSELT!=''?'':boxOwn(BROLE),oo=dvOwners(),acc=()=>DVCLOSED?'':'<div class="dved dvacc">'+dvEditor()+'</div>';
+ const row=(k,lvl)=>{const ks=lvl?[]:dvKids(k),open=!lvl&&own==k,on=!DVSELT&&(BROLE==k||(BOXR[BROLE]&&BOXR[BROLE].base==k)),ch=dvCh(k)||ks.some(dvCh)||dvStates(k).some(dvCh)||ks.some(c=>dvStates(c).some(dvCh));
+  return '<button class="dvti'+(lvl?' dvtk':'')+(on?' on':'')+'" onclick="dvSel(\''+k+'\')">'+(ks.length?'<span class="dvtw">'+(open?'▾':'▸')+'</span>':'')+dvEsc(BOXR[k].n)+(ch?' <i title="Changed from the built-in design">✎</i>':'')+(ks.length?'<small>'+ks.length+' parts</small>':'')+'</button>'+(on?acc():'')+(open?ks.map(c=>row(c,1)).join(''):'')};
  const grp=(lab,keys,extra)=>'<div class="dvtg">'+lab+'</div>'+keys.map(k=>row(k,0)).join('')+(extra||'');
- const drRows=g=>DRP.filter(p=>p.g==g).map(p=>'<button class="dvti'+(DVSELT=='dr:'+p.k?' on':'')+'" onclick="dvSel(\'dr:'+p.k+'\')">'+dvEsc(p.n)+(drCh(p.k)?' <i title="Changed from the built-in design">✎</i>':'')+'</button>').join('');
+ const drRows=g=>DRP.filter(p=>p.g==g).map(p=>'<button class="dvti'+(DVSELT=='dr:'+p.k?' on':'')+'" onclick="dvSel(\'dr:'+p.k+'\')">'+dvEsc(p.n)+(drCh(p.k)?' <i title="Changed from the built-in design">✎</i>':'')+'</button>'+(DVSELT=='dr:'+p.k?acc():'')).join('');
  return '<div class="dvtree">'+grp('Screens and panels',oo.filter(k=>!POPK.includes(k)&&k!='btn'&&k!='settings'&&!BOXR[k].grp))
-  +grp('Pop-ups',oo.filter(k=>POPK.includes(k)||BOXR[k].grp=='pop'),'<button class="dvti'+(DVSELT=='tm'?' on':'')+'" onclick="dvSel(\'tm\')">Timing meter colors'+(Object.keys((TMS.col||{})[SK.s]||{}).length?' <i>✎</i>':'')+'</button>')
+  +grp('Pop-ups',oo.filter(k=>POPK.includes(k)||BOXR[k].grp=='pop'),'<button class="dvti'+(DVSELT=='tm'?' on':'')+'" onclick="dvSel(\'tm\')">Timing meter colors'+(Object.keys((TMS.col||{})[SK.s]||{}).length?' <i>✎</i>':'')+'</button>'+(DVSELT=='tm'?acc():''))
   +grp('Drawn on the course',[],drRows('course'))+grp('Dice and effects',[],drRows('fx'))
   +grp('Online play (GitHub version)',oo.filter(k=>BOXR[k].grp=='online'))
   +grp('Everywhere',oo.filter(k=>k=='btn'||k=='settings'))+'</div>'}
@@ -2976,14 +2984,15 @@ function dvEditor(){if(DVSELT.startsWith('dr:'))return drEditor(DVSELT.slice(3))
   +'<div class="dvgrp">▣ Box: fill, border, corners, shadow, spacing</div>'+boxSecs()
   +(BROLE!='back'?'<div class="dvgrp">🅰 Text inside it</div><p class="dvd">'+(txMap()?'The course map’s text is the grid numbers around its edge (the same in Close-up and Whole hole).':'Font, size and colour for everything written in '+dvEsc(BOXR[BROLE].n.toLowerCase())+'. Parts you style separately keep their own text settings.')+'</p>'+txSecs():'')
   +'<p><button onclick="boxReset()">↺ Reset '+dvEsc(BOXR[BROLE].n.toLowerCase())+' to the built-in design</button></p>'+dvToLook('box')}
+function dvTx(k){if(DVTX==k&&!DVTXC){DVTXC=1}else{DVTX=k;DVTXC=0}DMODE='text';DROLE=DVTX;devCSS();openSet()}
 function dvLook(){const d=pal();DMODE='text';DROLE=DVTX;
  return '<div class="dvgrp">🎨 Colors</div><p class="dvd">The colours every card and part takes from. You are setting <b>'+(curDark()?'🌙 night':'☀ day')+'</b> colours for the <b>'+SKINS[SK.s].n+'</b> look (switch above). Each look keeps its own.</p>'
   +TH.map(g=>'<div class="sg">'+g[0]+'</div>'+g[1].map(x=>'<label class="sr dvcr'+(dvCol(x[0])?' dvchg':'')+'"><span>'+x[1]+(dvCol(x[0])?' <i>✎</i>':'')+'</span><input id="dvc_'+x[0]+'" type="color" value="'+(thv(x[0])||d[x[0]])+'" oninput="setC(\''+x[0]+'\',this.value)"></label>').join('')).join('')
   +'<div class="sg">Color presets</div><div class="row" style="flex-wrap:wrap">'+Object.keys(PR).map(n=>'<button onclick="preset(\''+n+'\')">'+n+'</button>').join('')+'</div>'
   +'<p><button onclick="preset(\'default\')">↺ Colors back to the look’s own</button></p>'
   +'<div class="dvgrp">🅰 Text across the game</div><p class="dvd">Each group changes that kind of text everywhere it appears. To style the text of one card only, pick the card in 🧩 Cards & parts.</p>'
-  +'<div class="dvchips">'+Object.keys(DEVR).map(k=>'<button class="'+(DVTX==k?'on':'')+'" onclick="DVTX=\''+k+'\';DMODE=\'text\';DROLE=\''+k+'\';devCSS();openSet()">'+dvEsc(DEVR[k].n)+(dvTxCh(k)?' ✎':'')+'</button>').join('')+'</div>'
-  +(DEVR[DVTX]&&DEVR[DVTX].d?'<p class="dvd">'+DEVR[DVTX].d+'</p>':'')+txSecs()+'<p><button onclick="devResetRole()">↺ Reset '+dvEsc(DEVR[DVTX].n.toLowerCase())+'</button></p>'
+  +'<div class="dvtree">'+Object.keys(DEVR).map(k=>{const on=DVTX==k&&!DVTXC;return '<button class="dvti'+(on?' on':'')+'" onclick="dvTx(\''+k+'\')">'+dvEsc(DEVR[k].n)+(dvTxCh(k)?' <i>✎</i>':'')+'</button>'
+   +(on?'<div class="dved dvacc">'+(DEVR[k].d?'<p class="dvd">'+DEVR[k].d+'</p>':'')+txSecs()+'<p><button onclick="devResetRole()">↺ Reset '+dvEsc(DEVR[k].n.toLowerCase())+'</button></p></div>':'')}).join('')+'</div>'
   +'<div class="dvgrp">📏 Sizes</div>'+szSecs()}
 function dvChanges(){const it=[];Object.keys(BOXR).forEach(k=>{if(dvCh(k)){const w=BOXR[k].own;it.push(['part',k,(w?BOXR[w].n+' › ':'')+BOXR[k].n])}});
  Object.keys(DEVR).forEach(k=>{if(dvTxCh(k))it.push(['tx',k,'Text: '+DEVR[k].n])});
@@ -2992,15 +3001,15 @@ function dvChanges(){const it=[];Object.keys(BOXR).forEach(k=>{if(dvCh(k)){const
  DRP.forEach(p=>{if(drCh(p.k))it.push(['part','dr:'+p.k,p.n])});
  if(tmOwnSaved())it.push(['tab','timing','Timing settings (your own)']);
  return '<div class="dvgrp">✎ What you have changed ('+SKINS[SK.s].n+')</div>'+(it.length?'<div class="dvchl">'+it.map(x=>'<button onclick="dvGo(\''+x[0]+'\',\''+x[1]+'\')">'+dvEsc(x[2])+'</button>').join('')+'</div>':'<p class="dvd">Nothing yet: this look is exactly the built-in design.</p>')}
-function devBody2(){if(DVT!='cards'&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf('<div class="dvgrp">📨'),des=i<0?t:t.slice(0,i),shr=i<0?'':t.slice(i);let h=dvHead();
+function devBody2(){if((DVT!='cards'||DVCLOSED||DVSELT)&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf('<div class="dvgrp">📨'),des=i<0?t:t.slice(0,i),shr=i<0?'':t.slice(i);let h=dvHead();
  if(DVT=='look')h+=dvLook();
- else if(DVT=='cards')h+='<p class="dvd">Pick a card, then one of its parts. Or use 🎯 Pick from page and tap anything in the game.</p>'+dvTree()+'<div class="dved">'+dvEditor()+'</div>';
+ else if(DVT=='cards')h+='<p class="dvd">Tap a card or part to open its settings right below it; tap it again to fold them away. Or use 🎯 Pick from page and tap anything in the game.</p>'+dvTree();
  else if(DVT=='motion')h+='<div class="dvgrp">🎞 Animations</div>'+tgl(GS.anim!==0,"setGS(()=>GS.anim=GS.anim===0?1:0)",'Animations','Master switch. Off: no pop-up, banner, sparkle or fireball effects, no 3D dice, and shots fly quickly. The game plays the same.')+'<p class="dvd">The other effect switches (pop-up cards, celebrations, sounds) are in the General tab.</p>';
  else if(DVT=='timing')h+='<div class="dvgrp">🎯 Timing bar</div><p class="dvd">How the timing bar plays: dot speed, the two green zones and how much of the dot has to be inside a zone. Each club and each difficulty has its own settings: pick them first. In an online game everyone plays with the host\'s settings. The bar\'s colours are in 🧩 Cards & parts › Timing meter.</p>'+tmSecs(1);
  else if(DVT=='course')h+=des;
  else h+=dvChanges()+shr+txTools()+'<div class="dvgrp">↺ Start over</div><p><button onclick="dvResetAll()">↺ Reset all design</button>'+(DEVDEF[SK.s]?' <button onclick="dvBuiltIn()">↺ Back to the built-in '+SKINS[SK.s].n+' design</button>':'')+'</p><p class="dvd">Changes are saved in this browser on this device. To make them part of the game for everyone, use <b>Copy all skins for Claude</b> (Tools above) and send the text to Claude'+(shr?', or send your design for approval':'')+'.</p>'
   +'<div class="dvgrp">🗂 Menu layout</div><p class="dvd">Prefer the old layout? It has all the same settings.</p><p><button onclick="dvClassic(1)">Switch to the classic Developer menu</button></p>';
- setTimeout(devPreview,0);if(DVT=='look')setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);setTimeout(dvForce,0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb'),sp=document.querySelector('#set .sp');if(!e||!sp)return;const r=e.getBoundingClientRect(),p=sp.getBoundingClientRect(),hd=sp.querySelector('.sph'),top=p.top+(hd?hd.offsetHeight:0);if(r.top<top||r.top>p.bottom-140)sp.scrollTo({top:sp.scrollTop+r.top-top-8,behavior:reduced()?'auto':'smooth'})},30)}   // only when the part's settings are out of view
+ setTimeout(devPreview,0);if(DVT=='look'&&!DVTXC)setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);setTimeout(dvForce,0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb'),sp=document.querySelector('#set .sp');if(!e||!sp)return;const r=e.getBoundingClientRect(),p=sp.getBoundingClientRect(),hd=sp.querySelector('.sph'),top=p.top+(hd?hd.offsetHeight:0);if(r.top<top||r.top>p.bottom-140)sp.scrollTo({top:sp.scrollTop+r.top-top-8,behavior:reduced()?'auto':'smooth'})},30)}   // only when the part's settings are out of view
  return h}
 /* ---- the settings panel for a drawn part ---- */
 function drCh(pk){const a=(typeof DEV=='object'&&DEV&&DEV.dr)||{},b=dvD().dr||{},P=DRP.find(p=>p.k==pk);return !!P&&P.f.some(f=>[f[0],f[0]+'N'].some(k=>JSON.stringify(a[k]??null)!==JSON.stringify(b[k]??null)))}
