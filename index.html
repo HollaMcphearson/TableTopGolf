@@ -625,6 +625,16 @@ html:root .g>.inf+.inf{display:none!important}
 html:root .g>.inf{display:block!important;text-align:center;line-height:1.9;padding:6px 10px;align-self:stretch}
 html:root .g>.inf br{display:none}html:root .g>.inf>b:first-child{display:none}html:root .g>.inf .big,html:root .g>.inf b{margin:0 3px}:root .g>.inf .big{font-size:19px!important}
 .sukin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 10px}.sukin>b{margin-right:2px}.sukin button.on{background:var(--ac)!important;color:var(--onac)!important;border-color:var(--ac)!important}
+/* player cards (23 Dec 2026): avatar on the left, the name beside it and the tokens under the name, in every look */
+html:root .p>.big.pch{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+html:root .p>.big.pch>.avi,html:root .p>.big.pch>.chip{display:block;margin:0!important;flex:none}
+html:root .p>.big.pch>.pcr{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+html:root .p>.big.pch .pcn{line-height:1.1}
+html:root .p>.big.pch .mg{margin:0!important;justify-content:flex-start;flex-wrap:wrap}
+/* info strip (23 Dec 2026): every label sits above its value by default - TEE over WHITES, WIND over CALM */
+html:root .g>.inf{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:space-evenly!important;align-items:stretch!important;row-gap:6px;column-gap:10px}
+html:root .g>.inf .ip{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.15;text-align:center}   /* labels share a top line, values a bottom line */
+html:root .g>.inf .ip>*{margin:0 2px!important}html:root .g>.inf>b.ic-title,html:root .g>.inf>b:first-child{display:none}
 .dvclip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dvbef.on{outline:3px solid var(--ac)}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
@@ -2221,7 +2231,7 @@ const BOXR={
  info:{n:'Info cards',sel:[':is(#app,#dvprev) .p.inf'],pp:'#app .p.inf',d:'Hole, par, yards and wind cards beside the course'},
  swing:{n:'Swing box',sel:[':is(#app,#dvprev) .p.swb'],pp:'#app .p.swb',d:'The panel with aim, clubs, tokens and the SWING button'},
  log:{n:'Shot log',sel:[':is(#app,#dvprev) #log'],pp:'#app #log'},
- player:{n:'Player cards',sel:[':is(#app,#dvprev) .p:has(>.mg)'],pp:'#app .p:has(>.mg):not(.act)|#app .p:has(>.mg)'},
+ player:{n:'Player cards',sel:[':is(#app,#dvprev) .p:has(>.w>table.sh)'],pp:'#app .p:has(>.w>table.sh):not(.act)|#app .p:has(>.w>table.sh)'},
  active:{n:'Active player card',sel:[':is(#app,#dvprev) .p.act'],pp:'#app .p.act',d:'The card of the golfer whose turn it is (drawn on top of Player cards)'},
  score:{n:'Scorecard',sel:[':is(#app,#dvprev) .p.sc'],pp:'#app .p.sc'},
  back:{n:'Pop-up backdrop',sel:[':is(#app,#dvprev)>.ov'],back:1,d:'The dimmed layer behind every pop-up'},
@@ -2270,7 +2280,7 @@ const PARTDEF=[
   ['start','Start Round button','button[onclick="setup()"]'],['err','Error message','#err']]],
  ['map',[['roll','Shot recap line (above the map)','>.mproll',{allup:1}],['ball','Ball position line','>.mpball',{allup:1}]]],
  ['info',[['lbl','Labels (TEE, HOLE, PAR…)','.il'],['title','Course title','>b:first-of-type'],['tee','Tee box name','b.iv-tee'],['nums','Big numbers','.big'],['wind','Wind','.big.wnd'],['ltee','TEE label','.il-tee'],['lhole','HOLE label','.il-hole'],['vhole','Hole number','.iv-hole'],['lpar','PAR label','.il-par'],['vpar','Par number','.iv-par'],['lyds','YARDS label','.il-yds'],['vyds','Yards number','.iv-yds'],['lwind','WIND label','.il-wind']]],
- ['player',[['name','Name header','>.big'],['av','Avatar','>.big .avi'],['tokrow','Token strip','>.mg'],['tok','Tokens','.mg .ic'],['toklit','Available tokens','.mg .ic.lit'],['tblw','Shot table area','>.w'],['tbl','Shot table','table.sh'],['th','Table header cells','table.sh th'],['td','Table cells','table.sh td'],['pen','Penalty rows','table.sh tr.pn td']]],
+ ['player',[['name','Name header','>.big'],['av','Avatar','>.big .avi'],['tokrow','Token strip','.big .mg'],['tok','Tokens','.mg .ic'],['toklit','Available tokens','.mg .ic.lit'],['tblw','Shot table area','>.w'],['tbl','Shot table','table.sh'],['th','Table header cells','table.sh th'],['td','Table cells','table.sh td'],['pen','Penalty rows','table.sh tr.pn td']]],
  ['score',[['title','Title','>.big'],['tbl','Table','table'],['th','Header cells','th'],['td','Cells','td'],['lab','Row labels','td:first-child'],['pnm','Player names','tr:where(:has(.avi))>td:first-child'],['psc','Player scores','tr:where(:has(.avi))>td:where(:not(:first-child))'],['cur','Current hole column','.cur']]],
  ['topbar',[['btn','Buttons','button'],['on','Highlighted buttons','button.on']]],
  ['popall',[['btn','All pop-up buttons','button'],['main','Main pop-up buttons','button.on'],['tbl','All pop-up tables','table'],['av','All pop-up avatars','.avi'],['txt','All pop-up paragraphs','p']]],
@@ -2818,7 +2828,10 @@ const render_lb=render;render=function(){render_lb.apply(this,arguments);wrapLoo
    Aim row: step 1 puts Aim and the slider above the − 0 + and Auto-aim; step 2 gives the label its own line; step 3 drops Auto-aim below.
    Club buttons: never break a word; step 1 lays the six clubs out as two rows of three.
    Anywhere else: words may wrap between words. What still does not fit is listed in Developer › Cards & parts with a ⚠. ===== */
-function fitGroup(){document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.querySelector(':scope>.ip'))return;[...inf.children].forEach(el=>{if(!el.classList||!el.classList.contains('il'))return;
+function pcLay(){document.querySelectorAll('#app .p').forEach(card=>{const big=card.querySelector(':scope>.big'),mg=card.querySelector(':scope>.mg');if(!big||!mg||!card.querySelector('table.sh')||big.querySelector('.pcr'))return;
+  const av=big.querySelector(':scope>.avi,:scope>.chip'),r=document.createElement('span'),nm=document.createElement('span');r.className='pcr';nm.className='pcn';
+  [...big.childNodes].forEach(n=>{if(n!==av)nm.appendChild(n)});r.append(nm,mg);big.appendChild(r);big.classList.add('pch');big.style.textAlign=''})}
+function fitGroup(){pcLay();document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.querySelector(':scope>.ip'))return;[...inf.children].forEach(el=>{if(!el.classList||!el.classList.contains('il'))return;
   const g=document.createElement('span');g.className='ip';inf.insertBefore(g,el);g.appendChild(el);let n=g.nextSibling;if(n&&n.nodeName=='BR'){g.appendChild(n);n=g.nextSibling}if(n&&n.nodeType==1&&n.nodeName!='BR')g.appendChild(n)})});
  document.querySelectorAll('#app .swb .aimr').forEach(a=>{if(a.querySelector(':scope>.aimbrk'))return;const lb=a.querySelector(':scope>.lbl'),inp=a.querySelector(':scope>input'),bs=[...a.querySelectorAll(':scope>button')],plus=bs.find(b=>/aimStep\(1\)/.test(b.getAttribute('onclick')||''));
   const br=c=>{const i=document.createElement('i');i.className='aimbrk '+c;i.setAttribute('aria-hidden','true');return i};if(lb)lb.after(br('b0'));if(inp)inp.after(br('b1'));if(plus)plus.after(br('b2'))})}
@@ -2829,7 +2842,7 @@ function fitOver(el,pad){const w=el.clientWidth;return w>0&&el.scrollWidth>w+(pa
 function fitStep(el,cls,max,bad){for(let i=1;i<=max;i++)el.classList.remove(cls+i);if(!bad())return 0;for(let i=1;i<=max;i++){if(i>1)el.classList.remove(cls+(i-1));el.classList.add(cls+i);if(!bad())return i}return max}
 function fitAll(){if(!document.querySelector('#app'))return;
  // info card
- document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.offsetParent===null)return;fitStep(inf,'fiti',2,()=>{const c=inf.getBoundingClientRect(),cs=getComputedStyle(inf),il=c.left+parseFloat(cs.borderLeftWidth)-1,ir=c.right-parseFloat(cs.borderRightWidth)+1;const ics=getComputedStyle(inf),br=inf.querySelector('.ip>br'),strip=!(/flex/.test(ics.display)&&/column/.test(ics.flexDirection))&&(!br||getComputedStyle(br).display=='none');   // side panels stack everything on purpose
+ document.querySelectorAll('#app .p.inf').forEach(inf=>{if(inf.offsetParent===null)return;fitStep(inf,'fiti',2,()=>{const c=inf.getBoundingClientRect(),cs=getComputedStyle(inf),il=c.left+parseFloat(cs.borderLeftWidth)-1,ir=c.right-parseFloat(cs.borderRightWidth)+1;const ics=getComputedStyle(inf),br=inf.querySelector('.ip>br'),strip=!inf.parentElement.classList.contains('g')&&!(/flex/.test(ics.display)&&/column/.test(ics.flexDirection))&&(!br||getComputedStyle(br).display=='none');   // the strip under the course is stacked by design   // side panels stack everything on purpose
    if(fitOver(inf,2)||[...inf.querySelectorAll('.ip>*')].some(e=>{if(e.nodeName=='BR')return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>ir||r.left<il)}))return true;
    if(!strip||inf.classList.contains('fiti1')||inf.classList.contains('fiti2'))return [...inf.querySelectorAll('.ip>*:not(br)')].some(e=>e.getClientRects().length>1);   // stacked: a value broken across lines
    return [...inf.querySelectorAll('.ip')].some(p=>{const k=[...p.children].filter(e=>e.nodeName!='BR');if(k.some(e=>e.getClientRects().length>1))return true;const m=k.map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2});return m.length>1&&Math.max(...m)-Math.min(...m)>12})})});
