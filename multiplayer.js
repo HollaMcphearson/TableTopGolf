@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v14-timing', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v15-own-device-shots', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -454,6 +454,26 @@
     if (m.name == 'resync') { sendTo(c, { t: 'snap', snap: snapAll(), force: 1, n: MP.seq }); return }
     if (m.name == 'resdone') { if (MP.owners[S.last] == c.cid && S.res) { S.res = null; bcast({ t: 'resdone' }, c.cid); render() } return }
     if (m.name == 'next') { if (S.ph == 'holedone') { MP.force = true; try { window.next() } finally { MP.force = false } } return }
+    if (m.name == 'shot') {   // a guest started this shot on their own device (23 Dec 2026): replay it with the same dice; the timing result follows
+      MP.shots = MP.shots || {}; MP.shotR = MP.shotR || {};
+      if (MP.shots[m.id]) { sendTo(c, { t: 'shotok', id: m.id }); return }   // already started: the guest is resending because our answer was slow
+      if (m.prev && !MP.shots[m.prev]) return;   // the shot before it has not arrived yet; the guest keeps resending, in order
+      if (S.ph != 'play' || MP.owners[S.cur] != c.cid || m.key !== tmKey()) { sendTo(c, { t: 'shotok', id: m.id }); sendTo(c, { t: 'snap', snap: snapAll(), force: 1, clr: 1, n: MP.seq }); return }   // out of step: put their screen right
+      if (dxBusy() || S.an || MP.hb) { if (!m.wq) { m.wq = 1; idle().then(() => { m.wq = 0; onReq(c, m) }) } return }
+      MP.shots[m.id] = { key: m.key, n: 0 }; sendTo(c, { t: 'shotok', id: m.id });
+      const x = m.ctx || {}; S.club = Math.max(0, Math.min(5, x.club | 0)); S.aim = x.aim | 0; S.tok = (Array.isArray(x.tok) ? x.tok : [0, 0, 0, 0, 0]).slice(0, 5).map(v => v ? 1 : 0); S.pk = 1;
+      const rolls = shotRolls(m.rolls); MP.shots[m.id].n = rolls.length; MP.gkey = m.key; MP.tmIn = {};
+      window.MPQ = rolls.slice(); MP.hb = (MP.hb || 0) + 1; MP.replay = true; let r;
+      try { r = window.swing() } catch (e) { console.error(e) } finally { MP.replay = false }
+      bcast({ t: 'act', name: 'swing', args: [], rolls, ctx: x, tms: window.TMS, n: ++MP.seq, self: c.cid, gkey: m.key });
+      if (MP.shotR[m.id]) { const q = MP.shotR[m.id]; delete MP.shotR[m.id]; shotResult(m.id, q) }   // its result came first
+      Promise.resolve(r).then(() => idle()).then(() => { window.MPQ = null; if (MP.gkey === m.key) MP.gkey = null; bcast({ t: 'snap', snap: snapAll(), n: ++MP.seq, shot: m.id }); MP.hb--; }, () => { MP.hb-- });
+      return;
+    }
+    if (m.name == 'shotres') {   // where the guest's dot stopped (and any dice rolled after it)
+      MP.shots = MP.shots || {}; MP.shotR = MP.shotR || {}; sendTo(c, { t: 'shotresok', id: m.id });
+      if (!MP.shots[m.id]) { MP.shotR[m.id] = m; return } if (MP.shots[m.id].done) return; shotResult(m.id, m); return;
+    }
     if (m.name == 'swing') {
       if (S.ph != 'play' || MP.owners[S.cur] != c.cid) return;
       if (dxBusy() || S.an) { const cur = S.cur, st = (S.P[cur] || {}).st; idle().then(() => { if (S.cur == cur && (S.P[cur] || {}).st == st) onReq(c, m) }); return }
@@ -485,6 +505,10 @@
   } }
   hostFix('undo'); hostFix('removePlayer');
 
+  const shotRolls = a => (Array.isArray(a) ? a : []).filter(v => Number.isInteger(v) && v >= 1 && v <= 20).slice(0, 24);
+  function shotResult(id, m) { const s = MP.shots[id]; if (!s || s.done) return; s.done = 1; const all = shotRolls(m.rolls);
+    if (all.length > s.n) window.MPQ = (window.MPQ || []).concat(all.slice(s.n));   // dice rolled after the timing bar, in the same order
+    tmTake(s.key, m.tm ? m.tm : { sq: 0, g: 'Perfect', pos: 50 }) }
   /* host: wrap the actions that change the game, so every shot is broadcast with its dice */
   function hostWrap(name, ok) {
     const f = window[name];
@@ -549,11 +573,13 @@
     const key = tmKey();
     if (mine()) {
       const r = await f.bar({ limit: 20000 });
+      if (MP.rec && MP.rec.key === key) { MP.rec.tm = r; return r }   // a shot played on this guest's device: the result goes with that shot
       if (MP.role == 'host') bcast({ t: 'tm', key, r }); else if (MP.connected) MP.w.send({ t: 'req', name: 'tm', key, r });
       return r;
     }
     const w = f.watch();
-    let r = await tmFor(key, MP.role == 'host' ? 26000 : 32000);
+    const lg = MP.gkey === key;   // the shooter is playing on their own device: their real result is on its way, however slow the signal
+    let r = await tmFor(key, MP.role == 'host' ? (lg ? 125000 : 26000) : (lg ? 130000 : 32000));
     if (!r && MP.role == 'host') r = tmOk(f.auto());
     if (MP.role == 'host') bcast({ t: 'tm', key, r }, MP.owners[S.cur]);
     await w.show(r);
@@ -610,7 +636,7 @@
     if (MP.connected && MP.w) { MP.w.send({ t: 'hb' }); if (document.visibilityState == 'visible' && Date.now() - (MP.heard || Date.now()) > 30000) { const w = MP.w; MP.heard = Date.now(); try { w.close() } catch (e) { } if (MP.w === w && w.onclose) w.onclose() } }   // the host has gone quiet: drop the dead link and reconnect
   } catch (e) { } }, 4000);
   function turnCheck(m) {   // the host's heartbeat says whose turn it is; if this screen disagrees, fetch the official state, and if that keeps failing, refresh the page
-    if (!MP.started || m.n == null || MP.busy || MP.q.length || S.an || dxBusy() || m.n !== MP.lastN) { MP.tm = 0; return }
+    if (!MP.started || m.n == null || MP.busy || MP.q.length || S.an || dxBusy() || MP.owns.length || m.n !== MP.lastN) { MP.tm = 0; return }
     if (S.cur === m.cur && S.h === m.h && S.ph === m.ph) { MP.tm = 0; return }
     if (++MP.tm < 2) return; MP.tm = 0;
     const now = Date.now(); MP.rsl = (MP.rsl || []).filter(t => now - t < 90000); MP.rsl.push(now);
@@ -626,18 +652,20 @@
     MP.heard = Date.now();
     if (m.t == 'hb') { turnCheck(m); return }
     if (m.t == 'tm') { tmTake(m.key, m.r); return }
-    if (m.t == 'home') { if (S.ph != 'setup') { MP.gen = (MP.gen || 0) + 1; MP.q.length = 0; MP.busy = false; window.MPQ = null; MP.replay = false; MP.pending = false; MP.tmIn = {}; window.goClubhouse() } return }   // the round was ended: everyone back to the clubhouse
+    if (m.t == 'home') { shotsClear(); if (S.ph != 'setup') { MP.gen = (MP.gen || 0) + 1; MP.q.length = 0; MP.busy = false; window.MPQ = null; MP.replay = false; MP.pending = false; MP.tmIn = {}; window.goClubhouse() } return }   // the round was ended: everyone back to the clubhouse
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
     if (m.t == 'lobby') { MP.names = m.names || []; MP.me = m.me || MP.me; MP.taken = m.taken || { av: [], col: [] }; MP.rd = !!m.ready; MP.mv = Number.isInteger(m.mv) ? m.mv : null; MP.votes = m.votes || []; if (MP.started && S.ph == 'end') { MP.started = false; S.ph = 'setup'; render() } else if (!MP.started) guestLobby(); return }
     if (m.t == 'owners') { MP.owners = m.owners || []; if (m.removed && m.removed === MP.cid) MP.hostMsg = 'The host removed your player from this round. You can keep watching.'; if (MP.started) render(); return }
     if (m.t == 'bye') { if (m.dup) MP.autoTried = true;   /* opened somewhere else: the rejoin card waits for a tap, so two screens don't keep taking turns */ MP.connected = false; MP.role = null; MP.started = false; { const ow = MP.w; MP.w = null; try { ow && ow.close() } catch (e) { } } MP.q.length = 0; MP.busy = false; MP.replay = false; window.MPQ = null; MP.pending = false; if (!m.dup) try { localStorage.removeItem(SAVEJ) } catch (e) { } S.ph = 'setup'; render(); const a = $q('#app'); if (a) a.insertAdjacentHTML('afterbegin', '<div class="mpbn">' + esc(m.why || 'The host left.') + '</div>'); return }
     if (m.t == 'ver') {
       if (MP.busy && Date.now() - (MP.busySince || 0) > 45000) { MP.mm = 0; MP.lastRs = 0; resync(); return }   // something has been stuck for too long: fetch the official state
-      if (MP.busy || MP.q.length || S.an || dxBusy() || !MP.started) { MP.mm = 0; return }
+      if (MP.busy || MP.q.length || S.an || dxBusy() || MP.owns.length || !MP.started) { MP.mm = 0; return }
       const bad = m.n !== MP.lastN || hash(JSON.stringify(snapS())) !== m.h;
       if (bad) { if (++MP.mm >= 2) { MP.mm = 0; resync() } } else MP.mm = 0; return;
     }
-    if (m.t == 'snap' && m.force) { MP.tmIn = {}; MP.gen = (MP.gen || 0) + 1; MP.busy = false; MP.q.length = 0; window.MPQ = null; MP.replay = false; S.an = null; if (m.clr) { S.res = null; window.CADPOP = null; S.pk = 0 } MP.lastN = m.n; MP.pending = false; applySnap(m.snap, false); banner(); return }
+    if (m.t == 'shotok') { const o = MP.owns.find(o => o.id === m.id); if (o) o.ok = 1; return }
+    if (m.t == 'shotresok') { const o = MP.owns.find(o => o.id === m.id); if (o) o.rok = 1; return }
+    if (m.t == 'snap' && m.force) { shotsClear(); MP.gkey = null; MP.tmIn = {}; MP.gen = (MP.gen || 0) + 1; MP.busy = false; MP.q.length = 0; window.MPQ = null; MP.replay = false; S.an = null; if (m.clr) { S.res = null; window.CADPOP = null; S.pk = 0 } MP.lastN = m.n; MP.pending = false; applySnap(m.snap, false); banner(); return }
     if ((m.t == 'act' || m.t == 'snap') && MP.started) { if (MP.lastN != null && m.n !== MP.lastN + 1) resync(); MP.lastN = m.n }
     if (m.t == 'begin') MP.lastN = m.n;
     if (m.t == 'begin' || m.t == 'act' || m.t == 'snap' || m.t == 'resdone') { MP.q.push(m); drain() }
@@ -652,6 +680,8 @@
         if (m.t == 'begin') { applySnap(m.snap, true); MP.names = m.names || MP.names; MP.started = true; { const fresh = S.P.every(p => !p.st); S.intro = fresh ? 1 : 0; S.pop = fresh ? 1 : 0 } S.cf = 0; S.pk = 0; S.tok = [0, 0, 0, 0, 0]; S.club = 0; S.aim = 0; S.an = null; if (!Array.isArray(S.hist)) S.hist = []; clr(); if (m.note) { MP.hostMsg = m.note; setTimeout(() => { MP.hostMsg = ''; try { banner() } catch (e) { } }, 7000) } render() }
         else if (m.t == 'act') {
           if (!MP.started) continue; MP.pending = false;
+          if (m.self && m.self === MP.cid) continue;   // our own shot, already played on this device
+          MP.gkey = m.gkey || null;
           if (!Array.isArray(S.hist)) S.hist = [];
           if (typeof window.tmHost == 'function') window.tmHost(m.tms); if (m.name == 'swing') { const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).slice(); S.pk = 1 }
           window.MPQ = (m.rolls || []).slice(); MP.replay = true; let r;
@@ -660,7 +690,9 @@
           if (gen !== MP.gen) return;
           await idle(m.name == 'next' ? () => S.ph != 'holedone' : null); window.MPQ = null;
         }
-        else if (m.t == 'snap') { await idle(); if (gen !== MP.gen) return; applySnap(m.snap, false) }
+        else if (m.t == 'snap') { await idle(); if (gen !== MP.gen) return; MP.gkey = null;
+          if (MP.owns.length) { const i = MP.owns.findIndex(o => o.id === m.shot); if (i < 0) continue; const last = i === MP.owns.length - 1; MP.owns.splice(0, i + 1).forEach(o => clearTimeout(o.tt)); if (!last) continue }   // this screen is ahead: only the update after our latest shot counts
+          applySnap(m.snap, false) }
         else if (m.t == 'resdone') { await idle(); if (gen !== MP.gen) return; if (S.res) { S.res = null; render() } }
         MP.busySince = Date.now();
       }
@@ -681,13 +713,34 @@
   function guestWrap(name, build) {
     const f = window[name];
     window[name] = function () {
-      if (MP.role != 'guest' || !MP.started || MP.replay) return f.apply(this, arguments);
+      if (MP.role != 'guest' || !MP.started || MP.replay || MP.solo) return f.apply(this, arguments);
       const m = build.apply(null, arguments); if (!m || !MP.connected) return;
       MP.pending = true; clearTimeout(MP.pt); MP.pt = setTimeout(() => { MP.pending = false; banner() }, 8000); MP.w.send({ t: 'req', name, args: m.args || [], ctx: m.ctx }); banner();
     };
   }
   guestWrap('swing', () => (S.ph == 'play' && S.pk && mine() && !MP.pending) ? { ctx: ctxNow() } : null);
   guestWrap('mull', i => (mine(i) && !MP.pending) ? { args: [i] } : null);
+  /* ---------- the shooter's own device plays the shot (23 Dec 2026) ----------
+     A guest's SWING no longer waits for the host: dice, timing bar and result all happen on the guest's device straight away.
+     The dice go to the host at once (so everyone watches the shot as before); where the dot stopped follows the moment it stops.
+     Both are resent until the host confirms, and each shot names the one before it, so the host always replays them in order.
+     A weak signal only delays what the others see, never the shooter's own timing, and the host never guesses the result. */
+  MP.owns = MP.owns || []; MP.rec = null;
+  { const g = window.swing; window.swing = function () {
+      if (MP.role != 'guest' || !MP.started || MP.replay || MP.solo) return g.apply(this, arguments);
+      if (!(S.ph == 'play' && S.pk && mine() && !MP.pending)) return g.apply(this, arguments);
+      if (MP.rec || MP.waitSw) return;
+      const busy = () => MP.busy || MP.q.length || S.an || dxBusy();
+      if (busy()) { MP.waitSw = 1; const t0 = Date.now(), a = arguments; (function w() { if (!busy() || Date.now() - t0 > 20000) { MP.waitSw = 0; if (!busy() && S.ph == 'play' && S.pk && mine()) window.swing.apply(null, a); return } setTimeout(w, 80) })(); return }   // the last update is still being shown: start the moment it ends
+      const last = MP.owns[MP.owns.length - 1], o = { key: tmKey(), id: (MP.cid || 'g') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), prev: last ? last.id : null, ctx: ctxNow(), tm: null, t0: Date.now() };
+      MP.owns.push(o); MP.rec = o; window.MPL = []; let r; MP.solo = true; try { r = g.apply(this, arguments) } finally { MP.solo = false }
+      o.msg = { t: 'req', name: 'shot', key: o.key, id: o.id, prev: o.prev, ctx: o.ctx, rolls: (window.MPL || []).slice() }; shotTick(o);   // the dice are rolled: send them now
+      Promise.resolve(r).then(() => shotDoneHere(o), () => shotDoneHere(o)); return r } }
+  function shotDoneHere(o) { if (MP.rec === o) MP.rec = null; const all = (window.MPL || []).slice(); window.MPL = null; o.res = { t: 'req', name: 'shotres', id: o.id, tm: o.tm, rolls: all }; shotTick(o) }   // send the result the moment the dot stops
+  function shotTick(o) { clearTimeout(o.tt); if (!MP.owns.includes(o) || (o.ok && o.rok)) return; if (Date.now() - o.t0 > 150000) { shotsClear(); MP.lastRs = 0; resync(); return }
+    if (MP.connected && MP.w) { try { const i = MP.owns.indexOf(o), b = MP.owns[i - 1]; if (b && !b.ok && b.msg) MP.w.send(b.msg); if (!o.ok) MP.w.send(o.msg); if (o.res && !o.rok) MP.w.send(o.res) } catch (e) { } }
+    o.tt = setTimeout(() => shotTick(o), 2500) }
+  function shotsClear() { MP.owns.forEach(o => clearTimeout(o.tt)); MP.owns = []; MP.rec = null; window.MPL = null }
   guestWrap('next', () => S.ph == 'holedone' ? {} : null);
   if (typeof window.caddy == 'function') guestWrap('caddy', i => (mine(i) && !MP.pending) ? { args: [i] } : null);
 
