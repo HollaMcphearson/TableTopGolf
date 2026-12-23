@@ -2376,6 +2376,19 @@ function saveGS(){try{localStorage.setItem('ccco_gs',JSON.stringify(GS))}catch(e
 function setGS(fn){fn();saveGS();if(S.ph!='setup')render();openSet()}
 function tgl(on,js,label,desc){return '<div class="sr"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" onclick="'+js+'">'+(on?'ON':'OFF')+'</button></div>'}
 const TTG_VER='9 Dec 2026 a';   // shown at the bottom of Settings, so you can tell which copy of the game you have open
+/* keep the control you just used where it was when Settings redraws (22 Dec 2026): find it again in the new drawer and
+   scroll so it sits at the same height, instead of restoring a raw scroll position that drifts when content above it changes */
+let DVANC=null;
+addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('#set .sp');DVANC=t?e.target:null},true);
+const dvAncNorm=v=>String(v||'').replace(/-?\d+(\.\d+)?/g,'#');
+function dvAncEl(x){return x&&x.closest&&x.closest('button,input,select,textarea,summary,label,a,[onclick]')}
+function dvAncKey(el){const k=el.closest('[data-k]');return {tag:el.tagName,id:el.id||'',oc:dvAncNorm(el.getAttribute('onclick')||el.getAttribute('oninput')||el.getAttribute('onchange')),k:k?k.dataset.k:'',txt:el.tagName=='INPUT'||el.tagName=='SELECT'||el.tagName=='TEXTAREA'?'':(el.textContent||'').trim().replace(/[✎•✓]/g,'').slice(0,30)}}
+function dvAncList(root,key){return [...root.querySelectorAll(key.tag)].filter(e=>{if(key.id)return e.id===key.id;const c=dvAncKey(e);return c.oc===key.oc&&c.k===key.k&&(key.oc||c.txt===key.txt)})}
+function dvAncGet(ps){try{let el=DVANC&&DVANC.isConnected&&ps.contains(DVANC)?DVANC:null,foc=false;const a=document.activeElement;if(!el&&a&&ps.contains(a)){el=a;foc=true}else if(el&&a&&ps.contains(a))foc=true;
+ el=dvAncEl(el);if(!el)return null;const key=dvAncKey(el),list=dvAncList(ps,key),i=list.indexOf(el);if(i<0)return null;
+ return {key,i,off:el.getBoundingClientRect().top-ps.getBoundingClientRect().top,foc}}catch(e){return null}}
+function dvAncPut(np,a){DVANC=null;if(!a)return;try{const list=dvAncList(np,a.key),el=list[Math.min(a.i,list.length-1)];if(!el)return;
+ np.scrollTop+=el.getBoundingClientRect().top-np.getBoundingClientRect().top-a.off;if(a.foc&&el.focus)el.focus({preventScroll:true})}catch(e){}}
 function openSet(){const d=pal(),P=GS.pop;
  const guest=document.documentElement.classList.contains('mpguest');if(STAB=='col'&&!DVCLASSIC){STAB='dev';DVT='look'}   // the Colors tab now lives in Developer › Look
  if(guest&&STAB=='dev')STAB='skin';   // friends in someone else's game can't open the developer tools
@@ -2402,10 +2415,10 @@ function openSet(){const d=pal(),P=GS.pop;
  else body='<p class="zt" style="margin:4px 0 8px">Pick a color for each piece of the design. Changes apply instantly and are saved on this device. Colors you pick now change <b>'+(curDark()?'night':'day')+' mode only</b>.</p><div class="row dvdnm" style="display:flex;gap:8px;margin-bottom:8px"><button style="flex:1" class="'+(curDark()?'':'on')+'" onclick="dnMode(\'day\')">☀ Day colors</button><button style="flex:1" class="'+(curDark()?'on':'')+'" onclick="dnMode(\'night\')">🌙 Night colors</button></div><div class="row">'+Object.keys(PR).map(n=>'<button onclick="preset(\''+n+'\')">'+n+'</button>').join('')+'</div>'
   +TH.map(g=>'<div class="sg">'+g[0]+'</div>'+g[1].map(x=>'<label class="sr"><span>'+x[1]+'</span><input type="color" value="'+(thv(x[0])||d[x[0]])+'" oninput="setC(\''+x[0]+'\',this.value)"></label>').join('')).join('')
   +'<p><button onclick="preset(\'default\')">↺ Reset colors to the skin</button> <button class="on" onclick="closeSet()">Done</button></p>';
- const ps=document.querySelector('#set .sp'),sc=ps?ps.scrollTop:0;
+ const ps=document.querySelector('#set .sp'),sc=ps?ps.scrollTop:0,anc=ps?dvAncGet(ps):null;
  $('#set').innerHTML='<div class="ov'+(STAB=='dev'?' drawer':'')+'" style="z-index:70" onclick="if(event.target==this&&!swJust())closeSet()"><div class="p sp" role="dialog" aria-label="Settings"><div class="sph"><div class="big">⚙ Settings</div>'+(STAB=='dev'?'<button class="on dvdone" onclick="closeSet()">Done</button>':'')+'</div>'+tabs+body+'<p class="ver">Table Top Golf · version '+TTG_VER+'</p></div></div>';
  devPrevDraw();document.documentElement.classList.toggle('dvopen',STAB=='dev')
- {const np=document.querySelector('#set .sp');if(np&&ps)np.scrollTop=sc}
+ {const np=document.querySelector('#set .sp');if(np&&ps){np.scrollTop=sc;dvAncPut(np,anc)}}
  if(typeof tb=='function'&&S.ph)tb()}
 const R0=render;render=function(){tb();if(S.ph=='setup'){$('#app').innerHTML=SU();SUPV.c=-1;SUPV.t=Date.now();suDraw();try{suIntro();requestAnimationFrame(suIntro);document.fonts&&document.fonts.ready.then(suIntro)}catch(e){}return}
  if(S.ph=='play'&&S.club==0&&!onTee(S.P[S.cur]))S.club=1;
@@ -2987,7 +3000,7 @@ function devBody2(){if(DVT!='cards'&&DPV)DPV='';const t=ttgDevHTML(),i=t.indexOf
  else if(DVT=='course')h+=des;
  else h+=dvChanges()+shr+txTools()+'<div class="dvgrp">↺ Start over</div><p><button onclick="dvResetAll()">↺ Reset all design</button>'+(DEVDEF[SK.s]?' <button onclick="dvBuiltIn()">↺ Back to the built-in '+SKINS[SK.s].n+' design</button>':'')+'</p><p class="dvd">Changes are saved in this browser on this device. To make them part of the game for everyone, use <b>Copy all skins for Claude</b> (Tools above) and send the text to Claude'+(shr?', or send your design for approval':'')+'.</p>'
   +'<div class="dvgrp">🗂 Menu layout</div><p class="dvd">Prefer the old layout? It has all the same settings.</p><p><button onclick="dvClassic(1)">Switch to the classic Developer menu</button></p>';
- setTimeout(devPreview,0);if(DVT=='look')setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);setTimeout(dvForce,0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},30)}
+ setTimeout(devPreview,0);if(DVT=='look')setTimeout(()=>dvListShow(document.querySelector('#dvfl .dvfo.on'),1),0);if(DVQ)setTimeout(()=>dvSearch(DVQ),0);setTimeout(dvForce,0);if(DVSCR&&DVT=='cards'){DVSCR=0;setTimeout(()=>{const e=document.querySelector('.dvcrumb'),sp=document.querySelector('#set .sp');if(!e||!sp)return;const r=e.getBoundingClientRect(),p=sp.getBoundingClientRect(),hd=sp.querySelector('.sph'),top=p.top+(hd?hd.offsetHeight:0);if(r.top<top||r.top>p.bottom-140)sp.scrollTo({top:sp.scrollTop+r.top-top-8,behavior:reduced()?'auto':'smooth'})},30)}   // only when the part's settings are out of view
  return h}
 /* ---- the settings panel for a drawn part ---- */
 function drCh(pk){const a=(typeof DEV=='object'&&DEV&&DEV.dr)||{},b=dvD().dr||{},P=DRP.find(p=>p.k==pk);return !!P&&P.f.some(f=>[f[0],f[0]+'N'].some(k=>JSON.stringify(a[k]??null)!==JSON.stringify(b[k]??null)))}
