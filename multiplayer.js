@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v18-plan-kept', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v19-accounts', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -232,7 +232,7 @@
   function guestLobby() {
     const app = $q('#app'); if (!app || MP.started || MP.role != 'guest') return;
     const saved = MP.connected ? '' : '<p class="mpe">Disconnected. <button class="on" onclick="TTG_MP.rejoin()">Reconnect</button></p>';
-    app.innerHTML = '<div class="p mpc"><div class="big">📱 You are in room ' + esc(MP.code) + '</div><p>You are playing as <b>' + esc(MP.myname || '') + '</b>. Waiting for the host to start the round…</p><div class="mpl">' + (MP.names || []).map(x => '<span class="' + (x.on ? '' : 'off') + '">📱 ' + esc(x.name) + (x.name == 'Host' ? '' : (x.r ? ' ✅' : ' ⏳')) + '</span>').join('') + '</div>' + readyUI() + voteUI() + lookUI() + saved + '<p><button onclick="TTG_MP.leave()">Leave game</button></p></div>';
+    app.innerHTML = '<div class="p mpc"><div class="big">📱 You are in room ' + esc(MP.code) + '</div><p>You are playing as <b>' + esc(MP.myname || '') + '</b>. Waiting for the host to start the round…</p><div class="mpl">' + (MP.names || []).map(x => '<span class="' + (x.on ? '' : 'off') + '">📱 ' + esc(x.name) + (x.name == 'Host' ? '' : (x.r ? ' ✅' : ' ⏳')) + '</span>').join('') + '</div>' + readyUI() + voteUI() + lookUI() + saved + '<p>' + (() => { const a = window.ACCTME && window.ACCTME(); return a ? '👤 Signed in as <b>' + esc(a.name) + '</b>: this round goes on your stats. <button onclick="ACCTOPEN(\'me\')">Change</button>' : '<button onclick="ACCTOPEN(\'me\')">👤 Sign in to keep your stats</button>' })() + '</p><p><button onclick="TTG_MP.leave()">Leave game</button></p></div>';
   }
   function readyUI() { return '<div class="mprd"><button type="button" class="' + (MP.rd ? 'on' : '') + '" onclick="TTG_MP.ready(' + (MP.rd ? 'false' : 'true') + ')">' + (MP.rd ? '✅ You\'re ready! (tap to undo)' : '✋ TAP HERE WHEN YOU\'RE READY') + '</button>' + (MP.rd ? '<small>Waiting for the host to start…</small>' : '<small>Pick your golfer and colour below, then tell the host you\'re ready.</small>') + '</div>' }
   function voteUI() {
@@ -409,7 +409,10 @@
 
   /* ---------- host ---------- */
   const randCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++)s += A[Math.floor(Math.random() * A.length)]; return s };
-  window.VZOUT = msg => { if (MP.role == 'host' && MP.started) bcast(msg) };   // the host's visitors go to everyone (24 Dec 2026)
+  window.VZOUT = msg => { if (MP.role == 'host' && MP.started) bcast(msg) };
+  window.RECOUT = msg => { if (MP.role == 'host') bcast(msg) };   // records and career achievements from the round just sent
+  const okAcct = a => a && typeof a == 'object' && /^[a-z0-9]{2,20}$/.test(a.key || '') && typeof a.name == 'string' ? { key: a.key, name: clean(a.name), token: /^[0-9a-f]{32}$/.test(a.token || '') ? a.token : null } : null;
+  MP.acctChanged = function () { const a = window.ACCTME && window.ACCTME(); if (MP.role == 'guest' && MP.connected && MP.w) MP.w.send({ t: 'req', name: 'acct', args: [a] }); try { if (MP.role == 'guest' && !MP.started) guestLobby() } catch (e) { } };   // the host's visitors go to everyone (24 Dec 2026)
   function bcast(m, except) { Object.values(MP.clients).forEach(c => { if (c.on && c.w && c.cid != except) c.w.send(m) }) }
   const sendTo = (c, m) => { if (c.on && c.w) c.w.send(m) };
   MP.host = async function () {
@@ -460,7 +463,7 @@
       if (k < 0) { w.send({ t: 'deny', why: 'This room is full.' }); return }
       MP.slots[k] = cid; MP.clients[cid] = c;
     }
-    w._cl = c; c.w = w; c.seen = Date.now();
+    w._cl = c; c.w = w; c.seen = Date.now(); if (okAcct(m.acct)) c.acct = okAcct(m.acct);   // a friend signed in on their own phone
     w.send({ t: 'welcome', cid: c.cid, name: c.name, started: MP.started });
     if (MP.started) { w.send({ t: 'begin', snap: snapAll(), names: joinedList(), n: MP.seq }); try { const v = window.VZNOW && window.VZNOW(); if (v) w.send(v) } catch (e) { } }
     bcastLobby();
@@ -498,6 +501,7 @@
     }
     if (m.name == 'home') { if (S.ph != 'setup') window.goClubhouse(); return }
     if (m.name == 'tm') { if (MP.owners[S.cur] == c.cid) tmTake(m.key, m.r); return }
+    if (m.name == 'acct') { c.acct = okAcct((m.args || [])[0]); return }
     if (m.name == 'mull') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid) { MP.force = true; try { window.mull(i) } finally { MP.force = false } } }
     if (m.name == 'caddy') { const i = +(m.args || [])[0]; if (MP.owners[i] == c.cid && typeof window.caddy == 'function') { MP.force = true; try { window.caddy(i) } finally { MP.force = false } } }
   }
@@ -610,7 +614,7 @@
   /* ---------- guest ---------- */
   MP.joinDlg = function (code) {
     css(); let sv = {}; try { sv = JSON.parse(localStorage.getItem(SAVEJ) || '{}') } catch (e) { }
-    dlg('<div class="big">Join a game</div><small>Room code from the host</small><input id="mpc" class="mpcin" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(code || '') + '"><small>Your name</small><input id="mpn" maxlength="14" autocomplete="off" value="' + esc(sv.name || '') + '"><div class="mpe" id="mpje"></div><button class="on" onclick="TTG_MP.join()">Join</button><button onclick="TTG_MP.dlgClose()">Cancel</button><p><small>version ' + MP.ver + '</small></p>');
+    dlg('<div class="big">Join a game</div><small>Room code from the host</small><input id="mpc" class="mpcin" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(code || '') + '"><small>Your name</small><input id="mpn" maxlength="14" autocomplete="off" value="' + esc(sv.name || ((window.ACCTME && window.ACCTME()) || {}).name || '') + '"><div class="mpe" id="mpje"></div><button class="on" onclick="TTG_MP.join()">Join</button><button onclick="TTG_MP.dlgClose()">Cancel</button><p><small>version ' + MP.ver + '</small></p>');
     const i = $q('#mpc'); if (i) { i.addEventListener('input', () => { i.value = i.value.toUpperCase().replace(/[^A-Z]/g, '') }); setTimeout(() => (code ? $q('#mpn') : i).focus(), 50) }
   };
   MP.dlgClose = closeDlg;
@@ -631,7 +635,7 @@
       { const ow = MP.w; MP.w = null; if (ow && ow !== w) try { ow.close() } catch (e) { } }   // the old link (if any) is dropped before the new one says hello
       MP.w = w; MP.code = code; MP.myname = name; MP.role = 'guest'; MP.connected = true; MP.heard = Date.now();
       try { localStorage.setItem(SAVEJ, JSON.stringify({ code, name, cid: cid || MP.cid || '', t: Date.now() })) } catch (e) { }
-      w.send({ t: 'hello', name, cid: cid || MP.cid || '' });
+      w.send({ t: 'hello', name, cid: cid || MP.cid || '', acct: (window.ACCTME && window.ACCTME()) || null });
       setTimeout(() => { if (!done) { done = true; no(new Error('The host did not answer.')) } }, 12000);
     });
   }
@@ -670,6 +674,7 @@
     MP.heard = Date.now();
     if (m.t == 'hb') { turnCheck(m); return }
     if (m.t == 'tm') { tmTake(m.key, m.r); return }
+    if (m.t == 'recs') { try { window.RECIN && window.RECIN(m) } catch (e) { } return }
     if (m.t == 'vz' || m.t == 'vzs') { try { window.VZIN && window.VZIN(m) } catch (e) { } return }
     if (m.t == 'home') { shotsClear(); if (S.ph != 'setup') { MP.gen = (MP.gen || 0) + 1; MP.q.length = 0; MP.busy = false; window.MPQ = null; MP.replay = false; MP.pending = false; MP.tmIn = {}; window.goClubhouse() } return }   // the round was ended: everyone back to the clubhouse
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
