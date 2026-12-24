@@ -395,7 +395,7 @@
         + '<p><button onclick="TTG_MP.fixAll()">Fix everyone\'s screen</button><button onclick="TTG_MP.reopen()">Reopen room</button></p><div class="mpe" id="mpe"></div><button onclick="TTG_MP.dlgClose()">Done</button> <button class="mpx" onclick="TTG_MP.quit()">🚪 Close room</button><p><small>' + esc(MP.info) + ' · version ' + MP.ver + '</small></p>');
     } else {
       dlg('<div class="big">📱 Room</div><div class="mpcode">' + MP.code + '</div><p>' + (MP.connected ? 'Connected to the host as <b>' + esc(MP.myname || '') + '</b>.' : 'Not connected. Trying again by itself…') + '</p>'
-        + '<p><button onclick="TTG_MP.fixMe()">Fix my screen</button>' + (MP.connected ? '' : '<button class="on" onclick="TTG_MP.dlgClose();TTG_MP.rejoin()">Reconnect now</button>') + '</p><button onclick="TTG_MP.dlgClose()">Done</button> <button class="mpx" onclick="TTG_MP.quit()">🚪 Leave room</button><p><small>version ' + MP.ver + '</small></p>');
+        + '<p><button onclick="TTG_MP.fixMe()">Reconnect page</button>' + (MP.connected ? '' : '<button class="on" onclick="TTG_MP.dlgClose();TTG_MP.rejoin()">Reconnect now</button>') + '</p><button onclick="TTG_MP.dlgClose()">Done</button> <button class="mpx" onclick="TTG_MP.quit()">🚪 Leave room</button><p><small>version ' + MP.ver + '</small></p>');
     }
   };
   /* Close room (host) / Leave room (guest), from the room button, with one "are you sure" */
