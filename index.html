@@ -1770,11 +1770,11 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   const lab=(t,x,y)=>{if(!t)return;g.globalAlpha=L.o*a0;
    if(L.sw>0){g.lineWidth=L.sw*2*sc2;g.strokeStyle=L.sc;g.strokeText(t,x,y+.5)}g.fillStyle=col;g.fillText(t,x,y+.5)};
   let mw=0;for(let y=ymin;y<=ymax;y++)mw=Math.max(mw,g.measureText(L.rowL(y)).width);const lx=mw/2+pad+4*dp,ty=fs*.75+2*dp;
-  const xy=L.ht?(L.hb?null:bh-ty):ty,yx=L.hl?(L.hr?null:bw-lx):lx,th=Math.ceil(2*ty),lw=Math.ceil(2*lx);
+  const xy=L.hb?(L.ht?null:ty):bh-ty,yx=L.hr?(L.hl?null:lx):bw-lx,th=Math.ceil(2*ty),lw=Math.ceil(2*lx);
   MC.bandD=[yx===lx?lw:0,xy===ty?th:0,yx!=null&&yx!==lx?lw:0,xy!=null&&xy!==ty?th:0];   // left, top, right, bottom strip widths (canvas pixels)
   {const B=MC.bandD;if(B[0])g.clearRect(0,0,B[0],bh);if(B[1])g.clearRect(0,0,bw,B[1]);if(B[2])g.clearRect(bw-B[2],0,B[2],bh);if(B[3])g.clearRect(0,bh-B[3],bw,B[3])}
-  if(xy!=null)for(let x=xmin;x<=xmax;x++){const px=(X0(x)-ZW.vx)*za;if(px>lx+mw/2+pad&&px<bw-14*dp)lab(L.colL(x),px,xy)}
-  if(yx!=null)for(let y=ymax;y>=ymin;y--){const py=(Y0(y)-ZW.vy)*za;if(py>fs*1.6+2*dp&&py<bh-fs)lab(L.rowL(y),yx,py)}
+  if(xy!=null)for(let x=xmin;x<=xmax;x++){const px=(X0(x)-ZW.vx)*za;if(yx===lx?(px>lx+mw/2+pad&&px<bw-14*dp):(px>14*dp&&px<bw-lx-mw/2-pad))lab(L.colL(x),px,xy)}
+  if(yx!=null)for(let y=ymax;y>=ymin;y--){const py=(Y0(y)-ZW.vy)*za;if(xy===ty?(py>fs*1.6+2*dp&&py<bh-fs):(py>fs&&py<bh-fs*1.6-2*dp))lab(L.rowL(y),yx,py)}
   g.globalAlpha=1;L.load()};
  g.globalAlpha=1; MC.key=sk}
  const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);try{treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A)}catch(e){}g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
@@ -2707,9 +2707,9 @@ function tmGet(p,c,v,roll){const K=tmCfg(c,v);K.roll=roll||null;
 const tmSg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x);
 function tmRoll(c,v,R){const f=R&&R.f&&R.f.length?R.f:tmFake(c,v).f,sum=f.reduce((a,b)=>a+b,0);
  const math=c[2]?(f.length>1?'<i>=</i><b class="tmsum">'+sum+'</b>':'')+'<i>−</i><b class="tmsum">'+(-c[5])+'</b>':'';
- return '<div class="tmroll"><div class="tmrl">🎲 Curve roll · '+(c[2]?c[2]+'D'+c[3]+' − '+(-c[5]):'D4: 1 = −1, 2 or 3 = 0, 4 = +1')+'</div>'
+ return '<div class="tmroll"><div class="tmrl">🎲 Focus roll · '+(c[2]?c[2]+'D'+c[3]+' − '+(-c[5]):'D4: 1 = −1, 2 or 3 = 0, 4 = +1')+'</div>'
   +'<div class="tmdc">'+f.map(x=>'<span class="tmdie">'+x+'</span>').join('<i>+</i>')+math+'<i>→</i><b class="tmcv">'+tmSg(v)+'</b></div>'
-  +'<div class="tmds">The curve roll only sets this timing bar. '+(R&&R.d!=null?'Distance is already set: the D'+c[1]+' rolled <b>'+R.d+'</b>'+(c[4]&&R.d<c[4]?' (counts as '+c[4]+')':'')+'.':'Distance comes from the D'+c[1]+'.')+'</div></div>'}
+  +'<div class="tmds">The focus roll only sets this timing bar. '+(R&&R.d!=null?'Distance is already set: the D'+c[1]+' rolled <b>'+R.d+'</b>'+(c[4]&&R.d<c[4]?' (counts as '+c[4]+')':'')+'.':'Distance comes from the D'+c[1]+'.')+'</div></div>'}
 function tmHTML(p,c,v,K,msg,btn,mul){return '<div class="p tmp"><div class="hh">Timing: '+tmTier(c,v)+'</div>'
    +'<div class="tmw">'+chip(p)+'<b>'+p.nm+'</b>&nbsp;· '+c[0]+'</div>'+tmRoll(c,v,K.roll)
    +'<div class="tmt"'+(btn?' role="button" tabindex="-1" aria-label="Stop the dot"':'')+'><div class="tmz" style="left:'+(K.c-K.w/2)+'%;width:'+K.w+'%"></div><div class="tmpf" style="left:'+(K.c-K.p/2)+'%;width:'+K.p+'%"></div><div class="tmm"></div><div class="tmd"'+(btn?'':' hidden')+'></div></div>'
