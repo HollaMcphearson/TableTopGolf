@@ -10,6 +10,7 @@
      COURSE_CODE    secret: the code you give friends; their changes wait for your approval
      TRUSTED_CODE   secret, optional: a second code; changes sent with it go straight into the game
      REPO           text: owner/name of the repository, e.g. HollaMcphearson/TableTopGolf
+     ADMIN_CODE     secret: your own code for the account admin screen (8 characters or more). Tell nobody.
    Bindings (Settings > Bindings), for player accounts, round stats and records (24 Dec 2026):
      TTG_KV         KV namespace: player accounts, finished rounds, hole records and career stats
    ============================================================================ */
@@ -20,12 +21,12 @@ const MAX_FILES = 80;
 
 export default {
   async fetch(req, env) {
-    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-TTG-Code', 'Access-Control-Max-Age': '86400' };
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-TTG-Code, X-TTG-Admin', 'Access-Control-Max-Age': '86400' };
     const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/') return out({ ok: true, what: 'Table Top Golf relay', repo: env.REPO || '' });
-    if (url.pathname.startsWith('/acct') || url.pathname.startsWith('/stats') || url.pathname === '/round') {   // accounts and stats: no course code needed
+    if (url.pathname.startsWith('/acct') || url.pathname.startsWith('/stats') || url.pathname.startsWith('/admin') || url.pathname === '/round') {   // accounts and stats: no course code needed
       if (!env.TTG_KV) return out({ error: 'Accounts are not switched on yet: the relay needs its TTG_KV database (Cloudflare > the worker > Bindings).' }, 501);
       try { return await stats(req, env, url, out) } catch (e) { return out({ error: 'The relay had a problem: ' + (e && e.message || e) }, 500) }
     }
@@ -83,14 +84,18 @@ function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 function summary(c) { try { const e = c.entry || {}, n = Object.keys(e.holes || {}).map(k => +k + 1); return c.remove ? 'Puts the game back to its own version of this course.' : (e.idx == null ? 'A new 9-hole course.' : 'Changes hole' + (n.length > 1 ? 's ' : ' ') + n.join(', ') + '.') } catch (x) { return '' } }
 
 /* ============================================================================
-   Player accounts, rounds and records (24 Dec 2026). Everything lives in the TTG_KV database:
-     a:<key>        account: { name, key, salt, ph (PIN hash), av, col, at }       key = the name in lower case, letters and digits only
-     t:<token>      a sign-in on a device -> key
+   Player accounts, rounds, records and account admin (24 Dec 2026). Everything lives in the TTG_KV database:
+     a:<key>        account: { name, key, salt, ph (PIN hash), av, col, at, seen, dev, off, note, gen }
+                    key = the name in lower case, letters and digits only
+     t:<token>      a sign-in on a device -> "key|gen" (raising gen signs the account out everywhere)
      f:<key>        wrong-PIN count (expires after 15 minutes)
+     af:<address>   wrong admin-code count (expires after 15 minutes)
      idx            list of accounts: [{ key, name, av, col }]
-     r:<id>         one finished round
+     rlog           every finished round, oldest first: the source that stats and records are rebuilt from
      st:<key>       career stats for one player
      rec:<course>   records for one course: best 5 scores on each hole, best 10 rounds
+     cfg            { devLock, signup }
+     alog           what the admin did, newest first
    ============================================================================ */
 const nkey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
 const cname = s => String(s || '').replace(/[<>&"'`\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -101,47 +106,191 @@ const okPin = p => /^\d{4}$/.test(String(p || ''));
 const okAv = v => Number.isInteger(v) && v >= 0 && v < 100;
 const okCol = c => typeof c == 'string' && /^#[0-9a-f]{6}$/i.test(c);
 const pub = a => ({ key: a.key, name: a.name, av: a.av, col: a.col });
+const self = a => ({ ...pub(a), dev: !!a.dev });
 async function getJ(env, k, d) { const v = await env.TTG_KV.get(k); if (!v) return d; try { return JSON.parse(v) } catch (e) { return d } }
 const putJ = (env, k, v, o) => env.TTG_KV.put(k, JSON.stringify(v), o);
-async function idxSet(env, a) { const l = await getJ(env, 'idx', []); const i = l.findIndex(x => x.key == a.key); if (i >= 0) l[i] = pub(a); else l.push(pub(a)); l.sort((x, y) => x.name.localeCompare(y.name)); await putJ(env, 'idx', l) }
-async function who(env, tok) { if (!/^[0-9a-f]{32}$/.test(String(tok || ''))) return null; const k = await env.TTG_KV.get('t:' + tok); return k ? await getJ(env, 'a:' + k, null) : null }
+const getCfg = async env => ({ devLock: false, signup: true, ...(await getJ(env, 'cfg', {})) });
+async function idxSet(env, a, gone) { const l = (await getJ(env, 'idx', [])).filter(x => x.key != a.key && x.key != gone); if (!a.removed) l.push(pub(a)); l.sort((x, y) => x.name.localeCompare(y.name)); await putJ(env, 'idx', l) }
+async function who(env, tok) {
+  if (!/^[0-9a-f]{32}$/.test(String(tok || ''))) return null; const v = await env.TTG_KV.get('t:' + tok); if (!v) return null;
+  const [k, g] = v.split('|'), a = await getJ(env, 'a:' + k, null); return a && !a.off && (a.gen || 0) === +(g || 0) ? a : null;
+}
+async function token(env, a) { const tok = rhex(16); await env.TTG_KV.put('t:' + tok, a.key + '|' + (a.gen || 0)); return tok }
+async function setPin(a, pin) { a.salt = rhex(8); a.ph = await phash(a.salt, pin) }
+async function makeAccount(env, m, out) {
+  const name = cname(m.name), key = nkey(name); if (key.length < 2) return out({ error: 'Pick a name with at least 2 letters or numbers.' }, 400); if (!okPin(m.pin)) return out({ error: 'The PIN must be 4 digits.' }, 400);
+  if (await env.TTG_KV.get('a:' + key)) return out({ error: 'Someone already has the name ' + name + '. Pick another, or sign in if it is you.' }, 409);
+  const at = new Date().toISOString(), a = { name, key, av: okAv(m.av) ? m.av : 0, col: okCol(m.col) ? m.col : '', at, seen: at, gen: Date.now() % 1e9 };   // a new gen, so an old sign-in never fits a re-used name
+  await setPin(a, m.pin); await putJ(env, 'a:' + key, a); await idxSet(env, a); return a;
+}
+
+/* ---- stats: one round added to a player's numbers and to the course's records ---- */
+const newSt = name => ({ name, rounds: 0, holes: 0, strokes: 0, birdies: 0, eagles: 0, aces: 0, pars: 0, best: {}, bird: {}, recent: [], bstreak: 0, ach: {} });
+const newRec = () => ({ holes: [], rounds: [] });
+function applyPlayer(rd, p, st, rec, before, res) {
+  const { pars, ck, at, id, course } = rd, u = [];
+  const done = p.sc.length === pars.length && p.sc.every(v => v != null), tot = done ? p.sc.reduce((a, b) => a + b, 0) : null;
+  st.name = p.name; let hasB = false;
+  p.sc.forEach((v, h) => {
+    if (v == null) return; st.holes++; st.strokes += v; const d = v - pars[h];
+    if (v == 1) st.aces++; if (d <= -2) st.eagles++; else if (d == -1) st.birdies++; else if (d == 0) st.pars++;
+    if (d <= -1) { hasB = true; (st.bird[ck] = st.bird[ck] || Array(pars.length).fill(0))[h] = 1 }
+    const H = rec.holes[h] = rec.holes[h] || [];
+    if (H.length < 5 || v < H[H.length - 1].s) {
+      H.push({ s: v, key: p.key, name: p.name, at }); H.sort((a, b) => a.s - b.s || a.at.localeCompare(b.at)); H.length = Math.min(H.length, 5);
+      if (before[h] != null && v < before[h]) { const o = res.newRecords.find(x => x.hole == h + 1); if (!o) res.newRecords.push({ hole: h + 1, s: v, name: p.name, key: p.key }); else if (v < o.s) Object.assign(o, { s: v, name: p.name, key: p.key }) }
+    }
+  });
+  if (done) {
+    st.rounds++; const b = st.best[ck]; if (b && tot < b.tot) { res.pbs.push({ key: p.key, name: p.name, tot, was: b.tot }); if (!st.ach.c_pb) u.push('c_pb') }
+    if (!b || tot < b.tot) st.best[ck] = { tot, at, id };
+    rec.rounds.push({ tot, key: p.key, name: p.name, at, id }); rec.rounds.sort((a, b) => a.tot - b.tot || a.at.localeCompare(b.at)); rec.rounds.length = Math.min(rec.rounds.length, 10);
+    st.recent.unshift({ id, course, tot, at }); st.recent.length = Math.min(st.recent.length, 20);
+    st.bstreak = hasB ? (st.bstreak || 0) + 1 : 0;
+    if (st.rounds >= 10 && !st.ach.c_r10) u.push('c_r10');
+    if (st.bstreak >= 3 && !st.ach.c_bstr) u.push('c_bstr');
+    if ((st.bird[ck] || []).length >= pars.length && st.bird[ck].every(Boolean) && !(st.ach.c_coll || {})[ck]) u.push('c_coll');
+  }
+  u.forEach(k => { if (k == 'c_coll') { st.ach.c_coll = st.ach.c_coll || {}; st.ach.c_coll[ck] = at } else st.ach[k] = st.ach[k] || at });
+  if (u.length) res.unlocks[p.key] = [...new Set(u)];
+}
+const holeBests = (rec, pars) => pars.map((_, h) => rec.holes[h] && rec.holes[h].length ? rec.holes[h][0].s : null);
+
+// after rounds are removed or moved: work out every player's stats and every course's records again
+async function rebuild(env, log, oldCourses, goneKeys) {
+  const sts = {}, recs = {}, res = { newRecords: [], unlocks: {}, pbs: [] };
+  for (const rd of log) { const rec = recs[rd.ck] = recs[rd.ck] || newRec(), before = holeBests(rec, rd.pars); for (const p of rd.players) if (p.key) applyPlayer(rd, p, sts[p.key] = sts[p.key] || newSt(p.name), rec, before, res) }
+  await putJ(env, 'rlog', log);
+  const keys = new Set([...(await getJ(env, 'idx', [])).map(x => x.key), ...(goneKeys || [])]);
+  for (const k of keys) { if (sts[k]) await putJ(env, 'st:' + k, sts[k]); else await env.TTG_KV.delete('st:' + k) }
+  for (const ck of new Set([...(oldCourses || []), ...Object.keys(recs)])) { if (recs[ck]) await putJ(env, 'rec:' + ck, recs[ck]); else await env.TTG_KV.delete('rec:' + ck) }
+}
+// change the players in the saved rounds (f returns the new entry, or null to take it out), then rebuild
+async function rewrite(env, f, goneKeys) {
+  const log = await getJ(env, 'rlog', []), courses = [...new Set(log.map(r => r.ck))];
+  const next = log.map(rd => ({ ...rd, players: rd.players.map(p => f(p, rd)).filter(Boolean) })).filter(rd => rd.players.some(p => p.key));
+  await rebuild(env, next, courses, goneKeys);
+}
+async function removeAccount(env, a) {
+  await env.TTG_KV.delete('a:' + a.key); await env.TTG_KV.delete('f:' + a.key); await idxSet(env, { ...a, removed: true });
+  await rewrite(env, p => p.key === a.key ? null : p, [a.key]);
+}
 
 async function stats(req, env, url, out) {
   const P = url.pathname;
   if (req.method === 'GET') {
     if (P === '/acct/list') return out({ ok: true, players: await getJ(env, 'idx', []) });
-    if (P === '/stats/records') { const c = ckey(url.searchParams.get('course')); return out({ ok: true, course: c, rec: await getJ(env, 'rec:' + c, { holes: [], rounds: [] }) }) }
+    if (P === '/acct/config') return out({ ok: true, ...(await getCfg(env)) });
+    if (P === '/stats/records') { const c = ckey(url.searchParams.get('course')); return out({ ok: true, course: c, rec: await getJ(env, 'rec:' + c, newRec()) }) }
     if (P === '/stats/player') { const k = nkey(url.searchParams.get('key')); const a = await getJ(env, 'a:' + k, null); if (!a) return out({ error: 'No such player.' }, 404); return out({ ok: true, player: pub(a), st: await getJ(env, 'st:' + k, null) }) }
-    if (P === '/stats/players') { const l = await getJ(env, 'idx', []); const r = []; for (const p of l.slice(0, 60)) { const st = await getJ(env, 'st:' + p.key, null); r.push({ ...p, rounds: st ? st.rounds : 0, birdies: st ? st.birdies : 0, eagles: st ? st.eagles : 0, avg: st && st.holes ? Math.round(st.strokes / st.holes * 100) / 100 : null }) } return out({ ok: true, players: r }) }
+    if (P === '/stats/players') { const l = await getJ(env, 'idx', []); const r = []; for (const p of l.slice(0, 200)) { const st = await getJ(env, 'st:' + p.key, null); r.push({ ...p, rounds: st ? st.rounds : 0, birdies: st ? st.birdies : 0, eagles: st ? st.eagles : 0, avg: st && st.holes ? Math.round(st.strokes / st.holes * 100) / 100 : null }) } return out({ ok: true, players: r }) }
     return out({ error: 'Not found' }, 404);
   }
   if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
-  const m = await req.json().catch(() => ({}));
+  const m = await req.json().catch(() => ({})) || {};
+  if (P.startsWith('/admin/')) return admin(req, env, P.slice(7), m, out);
   if (P === '/acct/create') {
-    const name = cname(m.name), key = nkey(name); if (key.length < 2) return out({ error: 'Pick a name with at least 2 letters or numbers.' }, 400); if (!okPin(m.pin)) return out({ error: 'The PIN must be 4 digits.' }, 400);
-    if (await env.TTG_KV.get('a:' + key)) return out({ error: 'Someone already has the name ' + name + '. Pick another, or sign in if it is you.' }, 409);
-    const salt = rhex(8), a = { name, key, salt, ph: await phash(salt, m.pin), av: okAv(m.av) ? m.av : 0, col: okCol(m.col) ? m.col : '', at: new Date().toISOString() };
-    await putJ(env, 'a:' + key, a); await idxSet(env, a); const tok = rhex(16); await env.TTG_KV.put('t:' + tok, key);
-    return out({ ok: true, token: tok, player: pub(a) });
+    if (!(await getCfg(env)).signup) return out({ error: 'New accounts are closed. Ask the course owner to make one for you.' }, 403);
+    const a = await makeAccount(env, m, out); if (a instanceof Response) return a;
+    return out({ ok: true, token: await token(env, a), player: self(a) });
   }
   if (P === '/acct/login') {
     const key = nkey(m.name), a = await getJ(env, 'a:' + key, null); if (!a) return out({ error: 'No player called ' + cname(m.name) + '. Check the name, or make a new account.' }, 404);
+    if (a.off) return out({ error: 'This account is suspended. Ask the course owner.' }, 403);
     const fk = 'f:' + key, fails = +(await env.TTG_KV.get(fk) || 0); if (fails >= 5) return out({ error: 'Too many wrong PINs. Try again in 15 minutes, or ask the course owner to reset it.' }, 429);
     if (!okPin(m.pin) || await phash(a.salt, m.pin) !== a.ph) { await env.TTG_KV.put(fk, String(fails + 1), { expirationTtl: 900 }); return out({ error: 'That PIN is not right.' }, 403) }
-    if (fails) await env.TTG_KV.delete(fk); const tok = rhex(16); await env.TTG_KV.put('t:' + tok, key);
-    return out({ ok: true, token: tok, player: pub(a) });
-  }
-  if (P === '/acct/update') {
-    const a = await who(env, m.token); if (!a) return out({ error: 'Please sign in again.' }, 401);
-    if (okAv(m.av)) a.av = m.av; if (okCol(m.col)) a.col = m.col; if (okPin(m.pin)) { a.salt = rhex(8); a.ph = await phash(a.salt, m.pin) }
-    await putJ(env, 'a:' + a.key, a); await idxSet(env, a); return out({ ok: true, player: pub(a) });
-  }
-  if (P === '/acct/reset') {   // the owner resets a forgotten PIN with the Course_Push code
-    const code = req.headers.get('X-TTG-Code') || ''; if (!env.TRUSTED_CODE || !same(code, env.TRUSTED_CODE)) return out({ error: 'Only the course owner (Course_Push code) can reset a PIN.' }, 403);
-    const key = nkey(m.name), a = await getJ(env, 'a:' + key, null); if (!a) return out({ error: 'No such player.' }, 404); if (!okPin(m.pin)) return out({ error: 'The new PIN must be 4 digits.' }, 400);
-    a.salt = rhex(8); a.ph = await phash(a.salt, m.pin); await putJ(env, 'a:' + key, a); await env.TTG_KV.delete('f:' + key); return out({ ok: true });
+    if (fails) await env.TTG_KV.delete(fk); a.seen = new Date().toISOString(); await putJ(env, 'a:' + key, a);
+    return out({ ok: true, token: await token(env, a), player: self(a) });
   }
   if (P === '/round') return round(env, m, out);
+  // the rest is a signed-in player looking after their own account
+  const a = await who(env, m.token); if (!a) return out({ error: 'Please sign in again.' }, 401);
+  if (P === '/acct/me') return out({ ok: true, player: self(a) });
+  if (P === '/acct/update') {
+    if (okAv(m.av)) a.av = m.av; if (okCol(m.col)) a.col = m.col;
+    let changed = false;
+    if (m.pin != null) {
+      const fk = 'f:' + a.key, fails = +(await env.TTG_KV.get(fk) || 0); if (fails >= 5) return out({ error: 'Too many wrong PINs. Try again in 15 minutes.' }, 429);
+      if (!okPin(m.oldPin) || await phash(a.salt, m.oldPin) !== a.ph) { await env.TTG_KV.put(fk, String(fails + 1), { expirationTtl: 900 }); return out({ error: 'Your current PIN is not right.' }, 403) }
+      if (!okPin(m.pin)) return out({ error: 'The new PIN must be 4 digits.' }, 400);
+      await setPin(a, m.pin); a.gen = (a.gen || 0) + 1; changed = true;   // a new PIN signs out other devices
+    }
+    await putJ(env, 'a:' + a.key, a); await idxSet(env, a); return out({ ok: true, player: self(a), ...(changed ? { token: await token(env, a) } : {}) });
+  }
+  if (P === '/acct/signout') { a.gen = (a.gen || 0) + 1; await putJ(env, 'a:' + a.key, a); return out({ ok: true }) }
+  if (P === '/acct/delete') {
+    if (!okPin(m.pin) || await phash(a.salt, m.pin) !== a.ph) return out({ error: 'That PIN is not right.' }, 403);
+    await removeAccount(env, a); return out({ ok: true });
+  }
+  return out({ error: 'Not found' }, 404);
+}
+
+/* ---- the course owner's account admin: every request carries the ADMIN_CODE ---- */
+async function admin(req, env, op, m, out) {
+  if (!env.ADMIN_CODE || env.ADMIN_CODE.length < 8) return out({ error: 'Account admin is not switched on: add a secret named ADMIN_CODE (8 characters or more) to the relay in Cloudflare.' }, 501);
+  const ip = req.headers.get('CF-Connecting-IP') || 'local', fk = 'af:' + ip, fails = +(await env.TTG_KV.get(fk) || 0);
+  if (fails >= 10) return out({ error: 'Too many wrong admin codes. Try again in 15 minutes.' }, 429);
+  if (!same(req.headers.get('X-TTG-Admin') || '', env.ADMIN_CODE)) { await env.TTG_KV.put(fk, String(fails + 1), { expirationTtl: 900 }); return out({ error: 'That admin code is not right.' }, 403) }
+  const note = async t => { const l = await getJ(env, 'alog', []); l.unshift({ at: new Date().toISOString(), t }); l.length = Math.min(l.length, 200); await putJ(env, 'alog', l) };
+  const info = async a => { const st = await getJ(env, 'st:' + a.key, null); return { ...self(a), at: a.at, seen: a.seen, off: !!a.off, note: a.note || '', locked: +(await env.TTG_KV.get('f:' + a.key) || 0) >= 5, rounds: st ? st.rounds : 0 } };
+
+  if (op === 'overview') {
+    const players = []; for (const p of (await getJ(env, 'idx', [])).slice(0, 200)) { const a = await getJ(env, 'a:' + p.key, null); if (a) players.push(await info(a)) }
+    return out({ ok: true, players, cfg: await getCfg(env), rounds: (await getJ(env, 'rlog', [])).length, log: await getJ(env, 'alog', []) });
+  }
+  if (op === 'rounds') { const k = m.key ? nkey(m.key) : ''; return out({ ok: true, rounds: (await getJ(env, 'rlog', [])).filter(r => !k || r.players.some(p => p.key === k)).slice(-100).reverse() }) }
+  if (op === 'delround') {
+    const log = await getJ(env, 'rlog', []), r = log.find(x => x.id === m.id); if (!r) return out({ error: 'No such round.' }, 404);
+    await rebuild(env, log.filter(x => x !== r), [...new Set(log.map(x => x.ck))]); await note('Deleted a round: ' + r.course + ', ' + r.players.map(p => p.name).join(', ') + ' (' + r.at.slice(0, 10) + ')'); return out({ ok: true });
+  }
+  if (op === 'cfg') {
+    const c = await getCfg(env);
+    if (typeof m.signup === 'boolean') c.signup = m.signup;
+    if (typeof m.devLock === 'boolean') {
+      if (m.devLock) { let any = false; for (const p of await getJ(env, 'idx', [])) { const a = await getJ(env, 'a:' + p.key, null); if (a && a.dev && !a.off) { any = true; break } } if (!any) return out({ error: 'Give at least one account developer status first.' }, 400) }
+      c.devLock = m.devLock;
+    }
+    await putJ(env, 'cfg', c); await note('Settings: Developer menu ' + (c.devLock ? 'for developer accounts only' : 'open to everyone') + ', new accounts ' + (c.signup ? 'open' : 'closed')); return out({ ok: true, cfg: c });
+  }
+  if (op === 'export') {
+    const accounts = []; for (const p of await getJ(env, 'idx', [])) { const a = await getJ(env, 'a:' + p.key, null); if (a) { const { salt, ph, gen, ...rest } = a; accounts.push(rest) } }
+    return out({ ok: true, at: new Date().toISOString(), accounts, rounds: await getJ(env, 'rlog', []), cfg: await getCfg(env), log: await getJ(env, 'alog', []) });   // PINs are never included
+  }
+  if (op === 'create') { const a = await makeAccount(env, m, out); if (a instanceof Response) return a; await note('Made the account ' + a.name); return out({ ok: true, player: self(a) }) }
+
+  // everything below is about one account
+  const a = await getJ(env, 'a:' + nkey(m.key), null); if (!a) return out({ error: 'No such account. Refresh the list.' }, 404);
+  if (op === 'player') return out({ ok: true, player: await info(a), st: await getJ(env, 'st:' + a.key, null) });
+  if (op === 'edit') {
+    const did = [], oldKey = a.key, oldName = a.name;
+    let name = a.name, key = a.key;
+    if (m.name != null && cname(m.name) !== a.name) {
+      name = cname(m.name); key = nkey(name); if (key.length < 2) return out({ error: 'The name needs at least 2 letters or numbers.' }, 400);
+      if (key !== oldKey && await env.TTG_KV.get('a:' + key)) return out({ error: 'Another account already has that name. Use Merge to join them.' }, 409);
+    }
+    if (m.pin != null && m.pin !== '') { if (!okPin(m.pin)) return out({ error: 'The new PIN must be 4 digits.' }, 400); await setPin(a, m.pin); a.gen = (a.gen || 0) + 1; await env.TTG_KV.delete('f:' + oldKey); did.push('new PIN') }
+    if (okAv(m.av) && m.av !== a.av) { a.av = m.av; did.push('golfer') }
+    if (okCol(m.col) && m.col !== a.col) { a.col = m.col; did.push('colour') }
+    if (typeof m.note === 'string') { const n = m.note.replace(/[<>`\u0000-\u0008\u000b-\u001f]/g, '').slice(0, 300); if (n !== (a.note || '')) { a.note = n; did.push('note') } }
+    if (typeof m.dev === 'boolean' && m.dev !== !!a.dev) { a.dev = m.dev; did.push(m.dev ? 'developer status given' : 'developer status removed') }
+    if (typeof m.off === 'boolean' && m.off !== !!a.off) { a.off = m.off; if (m.off) a.gen = (a.gen || 0) + 1; did.push(m.off ? 'suspended' : 'restored') }
+    const renamed = name !== oldName; a.name = name; a.key = key;
+    await putJ(env, 'a:' + key, a); if (key !== oldKey) { await env.TTG_KV.delete('a:' + oldKey); await env.TTG_KV.delete('f:' + oldKey) }
+    await idxSet(env, a, oldKey);
+    if (renamed) { await rewrite(env, p => p.key === oldKey ? { ...p, key, name } : p, [oldKey]); did.unshift('renamed from ' + oldName) }
+    if (did.length) await note(name + ': ' + did.join(', '));
+    return out({ ok: true, player: await info(a) });
+  }
+  if (op === 'signout') { a.gen = (a.gen || 0) + 1; await putJ(env, 'a:' + a.key, a); await note(a.name + ': signed out on every device'); return out({ ok: true }) }
+  if (op === 'unlock') { await env.TTG_KV.delete('f:' + a.key); await note(a.name + ': PIN lock cleared'); return out({ ok: true }) }
+  if (op === 'resetstats') { await rewrite(env, p => p.key === a.key ? null : p, [a.key]); await note(a.name + ': stats and records reset'); return out({ ok: true }) }
+  if (op === 'delete') { await removeAccount(env, a); await note('Deleted the account ' + a.name); return out({ ok: true }) }
+  if (op === 'merge') {   // a's rounds move to the other account, then a is deleted
+    const b = await getJ(env, 'a:' + nkey(m.into), null); if (!b || b.key === a.key) return out({ error: 'Pick a different account to merge into.' }, 400);
+    await env.TTG_KV.delete('a:' + a.key); await env.TTG_KV.delete('f:' + a.key); await idxSet(env, { ...a, removed: true });
+    await rewrite(env, (p, rd) => p.key !== a.key ? p : rd.players.some(q => q.key === b.key) ? null : { ...p, key: b.key, name: b.name }, [a.key]);
+    await note('Merged ' + a.name + ' into ' + b.name); return out({ ok: true });
+  }
   return out({ error: 'Not found' }, 404);
 }
 
@@ -149,35 +298,19 @@ async function stats(req, env, url, out) {
 async function round(env, m, out) {
   const me = await who(env, m.token); if (!me) return out({ error: 'Please sign in again.' }, 401);
   const id = String(m.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (id.length < 8) return out({ error: 'Bad round.' }, 400);
-  if (await env.TTG_KV.get('r:' + id)) return out({ ok: true, dup: true, newRecords: [], unlocks: {}, pbs: [] });
+  const log = await getJ(env, 'rlog', []); if (log.some(r => r.id === id)) return out({ ok: true, dup: true, newRecords: [], unlocks: {}, pbs: [] });
   const pars = Array.isArray(m.pars) ? m.pars.slice(0, 18).map(v => Math.max(1, Math.min(9, v | 0))) : []; if (!pars.length) return out({ error: 'Bad round.' }, 400);
   const course = String(m.courseName || 'Course').replace(/[<>&"'`\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Course', ck = ckey(course), at = new Date().toISOString();
-  const players = (Array.isArray(m.players) ? m.players : []).slice(0, 8).map(p => ({ key: nkey(p.key), name: cname(p.name), sc: (Array.isArray(p.sc) ? p.sc : []).slice(0, pars.length).map(v => v == null ? null : Math.max(1, Math.min(8, v | 0))) }));
-  const rd = { id, course, ck, tee: String(m.tee || '').slice(0, 2), pars, at, by: me.key, players };
-  await putJ(env, 'r:' + id, rd);
-  const rec = await getJ(env, 'rec:' + ck, { holes: [], rounds: [] }), newRecords = [], unlocks = {}, pbs = [];
-  const before = pars.map((_, h) => rec.holes[h] && rec.holes[h].length ? rec.holes[h][0].s : null);   // records as they stood before this round
-  for (const p of players) {
-    if (!p.key || !(await env.TTG_KV.get('a:' + p.key))) continue;   // a guest: not recorded
-    const done = p.sc.every(v => v != null), tot = done ? p.sc.reduce((a, b) => a + b, 0) : null, st = await getJ(env, 'st:' + p.key, { name: p.name, rounds: 0, holes: 0, strokes: 0, birdies: 0, eagles: 0, aces: 0, pars: 0, best: {}, bird: {}, recent: [], bstreak: 0, ach: {} });
-    const u = [];
-    st.name = p.name; let hasB = false;
-    p.sc.forEach((v, h) => { if (v == null) return; st.holes++; st.strokes += v; const d = v - pars[h]; if (v == 1) st.aces++; if (d <= -2) st.eagles++; else if (d == -1) st.birdies++; else if (d == 0) st.pars++; if (d <= -1) { hasB = true; (st.bird[ck] = st.bird[ck] || Array(pars.length).fill(0))[h] = 1 }
-      const H = rec.holes[h] = rec.holes[h] || []; if (H.length < 5 || v < H[H.length - 1].s) { H.push({ s: v, key: p.key, name: p.name, at }); H.sort((a, b) => a.s - b.s || a.at.localeCompare(b.at)); H.length = Math.min(H.length, 5); if (before[h] != null && v < before[h]) { const o = newRecords.find(x => x.hole == h + 1); if (!o) newRecords.push({ hole: h + 1, s: v, name: p.name, key: p.key }); else if (v < o.s) Object.assign(o, { s: v, name: p.name, key: p.key }) } } });
-    if (done) {
-      st.rounds++; const b = st.best[ck]; if (b && tot < b.tot) { pbs.push({ key: p.key, name: p.name, tot, was: b.tot }); if (!st.ach.c_pb) u.push('c_pb') }
-      if (!b || tot < b.tot) st.best[ck] = { tot, at, id };
-      rec.rounds.push({ tot, key: p.key, name: p.name, at, id }); rec.rounds.sort((a, b) => a.tot - b.tot || a.at.localeCompare(b.at)); rec.rounds.length = Math.min(rec.rounds.length, 10);
-      st.recent.unshift({ id, course, tot, at }); st.recent.length = Math.min(st.recent.length, 20);
-      st.bstreak = hasB ? (st.bstreak || 0) + 1 : 0;
-      if (st.rounds >= 10 && !st.ach.c_r10) u.push('c_r10');
-      if (st.bstreak >= 3 && !st.ach.c_bstr) u.push('c_bstr');
-      if ((st.bird[ck] || []).length >= pars.length && st.bird[ck].every(Boolean) && !(st.ach.c_coll || {})[ck]) u.push('c_coll');
-    }
-    u.forEach(k => { if (k == 'c_coll') { st.ach.c_coll = st.ach.c_coll || {}; st.ach.c_coll[ck] = at } else st.ach[k] = st.ach[k] || at });
-    if (u.length) unlocks[p.key] = [...new Set(u)];
-    await putJ(env, 'st:' + p.key, st);
+  const players = [];
+  for (const p of (Array.isArray(m.players) ? m.players : []).slice(0, 8)) {
+    let key = nkey(p.key); const a = key ? await getJ(env, 'a:' + key, null) : null; if (!a || a.off) key = '';   // a guest or a suspended account: not recorded
+    players.push({ key, name: a ? a.name : cname(p.name), sc: (Array.isArray(p.sc) ? p.sc : []).slice(0, pars.length).map(v => v == null ? null : Math.max(1, Math.min(8, v | 0))) });
   }
+  const rd = { id, course, ck, tee: String(m.tee || '').slice(0, 2), pars, at, by: me.key, players };
+  const rec = await getJ(env, 'rec:' + ck, newRec()), res = { newRecords: [], unlocks: {}, pbs: [] }, before = holeBests(rec, pars);   // records as they stood before this round
+  if (!players.some(p => p.key)) return out({ ok: true, ...res });
+  log.push(rd); await putJ(env, 'rlog', log);
+  for (const p of players) { if (!p.key) continue; const st = await getJ(env, 'st:' + p.key, newSt(p.name)); applyPlayer(rd, p, st, rec, before, res); await putJ(env, 'st:' + p.key, st) }
   await putJ(env, 'rec:' + ck, rec);
-  return out({ ok: true, newRecords, unlocks, pbs });
+  return out({ ok: true, ...res });
 }
