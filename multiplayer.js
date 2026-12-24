@@ -8,10 +8,18 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v15-own-device-shots', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v16-room-leave-kick', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
+  /* 23 Dec 2026: every connection this page opens (direct-route peers, relay clients) is kept in one list and shut properly when it
+     fails, when someone leaves, and when the page is closed or reloaded. Before, failed reconnect tries left connections open in the
+     background; they piled up until the matchmaking server refused new ones and only closing the browser cleared them. */
+  const SOCKS = new Set();
+  const track = o => { SOCKS.add(o); return o };
+  const shut = o => { if (!o) return; SOCKS.delete(o); try { o.destroy ? o.destroy() : o.end && o.end(true) } catch (e) { } };
+  MP.socks = () => SOCKS.size;
+  addEventListener('pagehide', () => { SOCKS.forEach(shut) });
 
   /* ---------- connection layer (PeerJS); tests replace MP.net with an in-memory version ---------- */
   function loadPeer() {
@@ -21,25 +29,26 @@
       add('https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', () => add('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', () => no(new Error('the direct-connection library would not load (the network may block it)'))));
     });
   }
-  function wrap(c) {
-    const w = { send: m => { try { c.send(m) } catch (e) { } }, onmsg: null, onclose: null, close: () => { try { c.close() } catch (e) { } } };
+  function wrap(c, peer) {   // peer: the guest's own peer object, shut along with the connection
+    const w = { send: m => { try { c.send(m) } catch (e) { } }, onmsg: null, onclose: null, close: () => { try { c.close() } catch (e) { } if (peer) shut(peer) } };
+    if (peer) { c.on('close', () => shut(peer)); c.on('error', () => shut(peer)) }
     c.on('data', d => w.onmsg && w.onmsg(d)); c.on('close', () => w.onclose && w.onclose()); c.on('error', () => w.onclose && w.onclose());
     return w;
   }
   const PeerNet = {
     host(code, onconn) {
       return loadPeer().then(() => new Promise((ok, no) => {
-        const p = new Peer('ttgolf-' + code);
-        p.on('open', () => { p.on('connection', c => { const w = wrap(c); onconn(w) }); ok({ close: () => { p._closing = true; p.destroy() } }) });
+        const p = track(new Peer('ttgolf-' + code)); let opened = false;
+        p.on('open', () => { opened = true; p.on('connection', c => { const w = wrap(c); onconn(w) }); ok({ close: () => { p._closing = true; shut(p) } }) });
         p.on('disconnected', () => { const again = () => { if (p._closing || p.destroyed || !p.disconnected) return; try { p.reconnect() } catch (e) { } setTimeout(again, 5000) }; setTimeout(again, 1000) });   // lost the matchmaking server (phone slept, wifi blip): keep the room's name and reconnect
-        p.on('error', e => no(e));
+        p.on('error', e => { if (!opened) { p._closing = true; shut(p) } no(e) });   // never opened (name taken, no network): shut it, or it lingers
       }));
     },
     join(code) {
       return loadPeer().then(() => new Promise((ok, no) => {
-        const p = new Peer(), t = setTimeout(() => no(new Error('the direct connection timed out')), 15000);
-        p.on('open', () => { const c = p.connect('ttgolf-' + code, { reliable: true, serialization: 'json' }); c.on('open', () => { clearTimeout(t); ok(wrap(c)) }); });
-        p.on('error', e => { clearTimeout(t); no(e.type == 'peer-unavailable' ? new Error('No game with that code. Check the code and that the host has opened the room.') : new Error('direct connection error: ' + (e.type || e.message || 'unknown'))) });
+        const p = track(new Peer()), t = setTimeout(() => { shut(p); no(new Error('the direct connection timed out')) }, 15000);
+        p.on('open', () => { const c = p.connect('ttgolf-' + code, { reliable: true, serialization: 'json' }); c.on('open', () => { clearTimeout(t); ok(wrap(c, p)) }); });
+        p.on('error', e => { clearTimeout(t); shut(p); no(e.type == 'peer-unavailable' ? new Error('No game with that code. Check the code and that the host has opened the room.') : new Error('direct connection error: ' + (e.type || e.message || 'unknown'))) });
       }));
     }
   };
@@ -56,8 +65,8 @@
   }
   function mqttOpen(url, ms) {
     return new Promise((ok, no) => {
-      let c; try { c = mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: ms || 6000, clean: true, clientId: 'ttg_' + Math.random().toString(36).slice(2, 10) }) } catch (e) { return no(e) }
-      const t = setTimeout(() => { try { c.end(true) } catch (e) { } no(new Error('timeout')) }, (ms || 6000) + 500);
+      let c; try { c = track(mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: ms || 6000, clean: true, clientId: 'ttg_' + Math.random().toString(36).slice(2, 10) })) } catch (e) { return no(e) }
+      const t = setTimeout(() => { shut(c); no(new Error('timeout')) }, (ms || 6000) + 500);
       c.once('connect', () => { clearTimeout(t); ok(c) }); c.on('error', () => { });
     });
   }
@@ -79,7 +88,7 @@
       for (const url of BROKERS) {
         let c; try { c = await mqttOpen(url, 4000) } catch (e) { continue }
         const hit = await new Promise(ok => { const t = setTimeout(() => ok(false), 2500); c.on('message', (tp, pl) => { try { if (JSON.parse(pl.toString()).k == 'ack') { clearTimeout(t); ok(true) } } catch (e) { } }); c.subscribe(P + '/g/' + gid, { qos: 1 }, () => c.publish(P + '/h', JSON.stringify({ k: 'probe', g: gid }), { qos: 1 })) });
-        try { c.end(true) } catch (e) { } return hit;
+        shut(c); return hit;
       }
       return false;
     },
@@ -88,7 +97,7 @@
       const pubAll = (topic, o) => conns.forEach(c => { try { c.publish(topic, JSON.stringify(o), { qos: 1 }) } catch (e) { } });
       let closed = false;
       await new Promise((ok, no) => { let left = BROKERS.length; BROKERS.forEach(u => mqttOpen(u, 5000).then(c => {
-        if (closed) { try { c.end(true) } catch (e) { } return }
+        if (closed) { shut(c); return }
         conns.push(c); MP.relayUp = conns.length; c.subscribe(P + '/h', { qos: 1 });
         c.on('message', (tp, pl) => {
           let o; try { o = JSON.parse(pl.toString()) } catch (e) { return } if (!o || !o.g) return;
@@ -99,7 +108,7 @@
         });
         ok();
       }).catch(() => { if (--left == 0 && !conns.length) no(new Error('no relay server could be reached from this network')) })) });   // ready at the first server that answers
-      return { close: () => { closed = true; Object.values(guests).forEach(w => { try { w.close() } catch (e) { } }); conns.forEach(c => { try { c.end(true) } catch (e) { } }) } };
+      return { close: () => { closed = true; Object.values(guests).forEach(w => { try { w.close() } catch (e) { } }); conns.forEach(c => { shut(c); }) } };
     },
     async join(code) {
       await loadMqtt(); const P = 'ttgolf/v1/' + code, gid = 'g' + Math.random().toString(36).slice(2, 10); let reached = false;
@@ -108,10 +117,10 @@
         reached = true;
         const w = await new Promise(ok => {
           const t = setTimeout(() => ok(null), 3500); let ww = null;
-          c.on('message', (tp, pl) => { let o; try { o = JSON.parse(pl.toString()) } catch (e) { return } if (o.k == 'ack' && !ww) { clearTimeout(t); ww = relayWrap(x => c.publish(P + '/h', JSON.stringify(Object.assign({ g: gid }, x)), { qos: 1 })); const cl = ww.close; ww.close = function () { cl.apply(this, arguments); try { c.end(true) } catch (e) { } }; ok(ww) } else if (ww) ww._in(o) });
+          c.on('message', (tp, pl) => { let o; try { o = JSON.parse(pl.toString()) } catch (e) { return } if (o.k == 'ack' && !ww) { clearTimeout(t); ww = relayWrap(x => c.publish(P + '/h', JSON.stringify(Object.assign({ g: gid }, x)), { qos: 1 }), () => shut(c)); const cl = ww.close; ww.close = function () { cl.apply(this, arguments); shut(c); }; ok(ww) } else if (ww) ww._in(o) });
           c.subscribe(P + '/g/' + gid, { qos: 1 }, () => c.publish(P + '/h', JSON.stringify({ k: 'probe', g: gid }), { qos: 1 }));
         });
-        if (w) return w; try { c.end(true) } catch (e) { }
+        if (w) return w; shut(c);
       }
       throw new Error(reached ? 'No game with that code. Check the code and that the host has opened the room.' : 'no relay server could be reached from this network');
     }
@@ -168,7 +177,7 @@
 .mpc .mpl{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.mpc .mpl span{padding:3px 10px;border-radius:999px;border:2px solid var(--ln,#333);font-weight:800}.mpc .mpl span.off{opacity:.45}
 .mpd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}.mpd .p{max-width:420px;width:100%;box-sizing:border-box;margin:0}.mpd input{width:100%;box-sizing:border-box;margin:3px 0 8px;font-size:18px}
 .mplk{margin:8px 0}.mplk .avg{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:230px;overflow:auto}.mplk .avg button.on{outline:3px solid var(--ac,#e52521)}.mplk .avg span{font-size:11px}.mpsw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mpsw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ln,#333);padding:0;margin:0}.mpsw button.on{outline:3px solid var(--ac,#e52521);outline-offset:2px}.mpsw button:disabled{opacity:.25}
-.mpd .mpcin{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:26px}.mpd .mpe{color:var(--pen,#c00);font-weight:800;min-height:1.2em;white-space:pre-line}
+.mpd .mpx{background:#b3261e!important;border-color:#b3261e!important;color:#fff!important}.mpd .mprm button{margin:4px 6px 0 0}.mpd .mpcin{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:26px}.mpd .mpe{color:var(--pen,#c00);font-weight:800;min-height:1.2em;white-space:pre-line}
 .mpbn{margin:0 0 8px;padding:8px 12px;border-radius:12px;border:3px dashed var(--ln,#333);background:color-mix(in srgb,var(--act,#ffd200) 35%,var(--pn,#fff));color:var(--ink,#000);font-weight:800;text-align:center}
 #app.mpwait .swb{pointer-events:none;opacity:.5;filter:grayscale(.4)}\n.swb button.mpplw{opacity:.55;filter:grayscale(.6);cursor:not-allowed;animation:none!important}.swb .mppl{font-size:.7em;opacity:.8;margin-right:6px;text-transform:uppercase;letter-spacing:.5px}
 .mpguest #top button[onclick="undo()"],.mpguest .rmp{display:none!important}
@@ -381,12 +390,19 @@
       const cl = Object.values(MP.clients);
       dlg('<div class="big">📱 Room</div><div class="mpcode">' + MP.code + '</div><p><small>' + esc(link) + '</small></p><p><button onclick="TTG_MP.copy()">Copy link</button></p>'
         + '<div class="mpl"><span>📱 Host (you)</span>' + cl.map(c => '<span class="' + (c.on ? '' : 'off') + '">📱 ' + esc(c.name) + (c.on ? '' : ' · offline') + '</span>').join('') + '</div>'
+        + (() => { if (!MP.started || !(S.ph == 'play' || S.ph == 'holedone') || S.P.length < 2) return ''; const b = []; S.P.forEach((p, i) => { const o = MP.owners[i]; if (o && o != 'host' && MP.clients[o]) b.push('<button onclick="TTG_MP.dlgClose();rmAsk(' + i + ')">✕ Remove ' + esc(p.nm) + '</button>') }); return b.length ? '<p class="mprm"><small>Take a friend\'s player out of this round (they can keep watching):</small><br>' + b.join('') + '</p>' : '' })()
         + '<p><small>Friends who drop out reconnect by themselves. If someone\'s screen looks wrong, use Fix everyone\'s screen. If everyone is stuck, use Reopen room: it keeps the same code and everyone comes back on their own.</small></p>'
-        + '<p><button onclick="TTG_MP.fixAll()">Fix everyone\'s screen</button><button onclick="TTG_MP.reopen()">Reopen room</button></p><div class="mpe" id="mpe"></div><button onclick="TTG_MP.dlgClose()">Done</button><p><small>' + esc(MP.info) + ' · version ' + MP.ver + '</small></p>');
+        + '<p><button onclick="TTG_MP.fixAll()">Fix everyone\'s screen</button><button onclick="TTG_MP.reopen()">Reopen room</button></p><div class="mpe" id="mpe"></div><button onclick="TTG_MP.dlgClose()">Done</button> <button class="mpx" onclick="TTG_MP.quit()">🚪 Close room</button><p><small>' + esc(MP.info) + ' · version ' + MP.ver + '</small></p>');
     } else {
       dlg('<div class="big">📱 Room</div><div class="mpcode">' + MP.code + '</div><p>' + (MP.connected ? 'Connected to the host as <b>' + esc(MP.myname || '') + '</b>.' : 'Not connected. Trying again by itself…') + '</p>'
-        + '<p><button onclick="TTG_MP.fixMe()">Fix my screen</button>' + (MP.connected ? '' : '<button class="on" onclick="TTG_MP.dlgClose();TTG_MP.rejoin()">Reconnect now</button>') + '</p><button onclick="TTG_MP.dlgClose()">Done</button><p><small>version ' + MP.ver + '</small></p>');
+        + '<p><button onclick="TTG_MP.fixMe()">Fix my screen</button>' + (MP.connected ? '' : '<button class="on" onclick="TTG_MP.dlgClose();TTG_MP.rejoin()">Reconnect now</button>') + '</p><button onclick="TTG_MP.dlgClose()">Done</button> <button class="mpx" onclick="TTG_MP.quit()">🚪 Leave room</button><p><small>version ' + MP.ver + '</small></p>');
     }
+  };
+  /* Close room (host) / Leave room (guest), from the room button, with one "are you sure" */
+  MP.quit = function (sure) {
+    const host = MP.role == 'host', mid = MP.started && S.ph != 'setup';
+    if (!sure) { const d = $q('#mpd .p'); if (!d) return; d.innerHTML = '<div class="big">' + (host ? '🚪 Close the room?' : '🚪 Leave the room?') + '</div><p>' + (host ? (mid ? 'Everyone else is disconnected. Your round carries on here on this device, and you can play the other players\' turns yourself.' : 'Everyone who joined is disconnected.') : (mid ? 'You leave this round. The host can carry on without you.' : 'You leave the room.')) + '</p><button class="on" style="background:#b3261e;border-color:#b3261e;color:#fff" onclick="TTG_MP.quit(1)">' + (host ? 'Close room' : 'Leave room') + '</button> <button onclick="TTG_MP.room()">Cancel</button>'; return }
+    closeDlg(); if (host) MP.close(); else MP.leave(); try { roomPill() } catch (e) { }
   };
   MP.fixAll = function () { if (MP.role != 'host' || !MP.started) return closeDlg(); Object.values(MP.clients).forEach(c => sendTo(c, { t: 'snap', snap: snapAll(), force: 1, n: MP.seq })); const e = $q('#mpe'); if (e) e.textContent = 'Sent the current game to everyone.'; setTimeout(closeDlg, 900) };
   MP.fixMe = function () { closeDlg(); if (MP.role != 'guest') return; if (!MP.connected) { MP.rejoin(); return } if (!MP.started) return; MP.lastRs = 0; resync() };
@@ -409,7 +425,7 @@
     } catch (e) { MP.opening = false; const b = $q('#mphost'); if (b) { b.disabled = false; b.textContent = 'Host a game' } const el = $q('#mpe'); if (el) el.textContent = (e && e.message) || 'Could not open a room.'; }
     finally { MP.opening = false }
   };
-  MP.close = function () { try { MP.srv && MP.srv.close() } catch (e) { } Object.values(MP.clients).forEach(c => { try { c.w.send({ t: 'bye', why: 'The host closed the room.' }); c.w.close() } catch (e) { } }); MP.role = null; MP.clients = {}; MP.slots = []; MP.owners = []; MP.started = false; MP.code = ''; document.documentElement.classList.remove('mpon', 'mpguest'); const a = $q('#app'); if (a) a.classList.remove('mpwait'); render(); roomPill() };
+  MP.close = function () { try { MP.srv && MP.srv.close() } catch (e) { } try { const d = JSON.parse(localStorage.getItem(SAVEK) || 'null'); if (d && d.mp) { delete d.mp; localStorage.setItem(SAVEK, JSON.stringify(d)) } } catch (e) { } MP.tmWait = null; MP.tmIn = {}; Object.values(MP.clients).forEach(c => { try { c.w.send({ t: 'bye', why: 'The host closed the room.' }); c.w.close() } catch (e) { } }); MP.role = null; MP.clients = {}; MP.slots = []; MP.owners = []; MP.started = false; MP.code = ''; document.documentElement.classList.remove('mpon', 'mpguest'); const a = $q('#app'); if (a) a.classList.remove('mpwait'); render(); roomPill() };
   MP.copy = function () { const link = location.href.split('#')[0].split('?')[0] + '?join=' + MP.code; try { navigator.clipboard.writeText(link); const el = $q('#mpe'); if (el) el.textContent = 'Link copied.' } catch (e) { } };
   function onConn(w) {
     w.onmsg = m => { try { const c = w._cl; if (c && c.w === w) { c.seen = Date.now(); if (!c.on) { c.on = true; S.ph == 'setup' ? setupCard() : banner(); roomPill() } } hostMsg(w, m) } catch (e) { console.error(e) } };
@@ -492,7 +508,7 @@
   function hostFix(fn) { const f = window[fn]; if (typeof f != 'function') return; window[fn] = function () {
     if (MP.role == 'guest') return;
     if (MP.role != 'host' || !MP.started || MP.replay) return f.apply(this, arguments);
-    if (S.an || dxBusy()) return;
+    if (S.an || dxBusy()) { if (fn == 'removePlayer') f.apply(this, arguments); return }   // mid-shot: the game queues the removal and comes back through here once the shot is done
     const before = S.P.length, args = [...arguments], r = f.apply(this, args);
     if (fn == 'removePlayer' && r && S.P.length < before) {
       const i = +args[0], gone = MP.owners[i], fix = j => j > i ? j - 1 : j; MP.owners.splice(i, 1);
@@ -561,6 +577,7 @@
      the host sends it to everyone else, and everyone else sees where the dot stopped. If the guest never answers, the host's game
      stops the dot at a random place. Results are matched to the shot by hole, player and stroke. */
   MP.tmIn = {}; MP.tmWait = null;
+  window.TMSKIP = function () { if (MP.role == 'host' && MP.tmWait) { const f = MP.tmWait.f; MP.tmWait = null; f(null) } };   // the host removed the shooter: stop waiting, the shot finishes by itself
   const tmKey = () => S.h + ':' + S.cur + ':' + ((S.P[S.cur] || {}).st | 0);
   const tmOk = r => r && typeof r == 'object' && r.mull ? { mull: 1, sq: 0, g: 'Mulligan', pos: 50 } : r && typeof r == 'object' && Number.isInteger(r.sq) && Math.abs(r.sq) <= 6 ? { sq: r.sq, g: ['Perfect', 'Good', 'Early', 'Late'].includes(r.g) ? r.g : (r.sq ? (r.sq < 0 ? 'Early' : 'Late') : 'Perfect'), pos: Math.max(0, Math.min(100, +r.pos || 50)) } : null;
   function tmTake(key, r) { r = tmOk(r); if (!r || typeof key != 'string') return; if (MP.tmWait && MP.tmWait.key == key) { const f = MP.tmWait.f; MP.tmWait = null; f(r) } else MP.tmIn = { [key]: r } }
@@ -629,7 +646,7 @@
   };
   function autoRejoin() {   // keeps trying for as long as this page is open, so when the host's room comes back everyone finds it
     if (MP.rj || MP.role != 'guest') return; MP.rj = true;
-    (async () => { for (let i = 0; MP.role == 'guest' && !MP.connected; i++) { await new Promise(r => { MP.rjWake = r; setTimeout(r, i ? Math.min(10000, 2000 + i * 1000) : 1200) }); if (MP.role != 'guest' || MP.connected) break; const e = await MP.rejoin(); if (!e) break; if (/no open seat|room is full|nothing saved/.test(e)) break } MP.rj = false })();
+    (async () => { for (let i = 0; MP.role == 'guest' && !MP.connected; i++) { await new Promise(r => { MP.rjWake = r; setTimeout(r, i ? Math.min(10000, 2000 + i * 1000) : 1200) }); if (MP.role != 'guest' || MP.connected) break; const e = await MP.rejoin(); if (!e) break; if (/no open seat|room is full|nothing saved/.test(e)) break; if (/No game with that code/.test(e)) { MP.gone = MP.gone || Date.now(); if (Date.now() - MP.gone > 180000) { MP.gone = 0; const a = $q('#mprm') || $q('#app .mpe'); if (a) a.textContent = 'Room ' + MP.code + ' is not open any more. Tap Reconnect if the host opens it again.'; break } } else MP.gone = 0 } MP.rj = false })();
   }
   setInterval(() => { try {
     if (MP.role != 'guest') return;
@@ -645,7 +662,7 @@
   }
   const readJoin = () => { try { const d = JSON.parse(localStorage.getItem(SAVEJ) || 'null'); return d && d.code && Date.now() - d.t < 432e5 ? d : null } catch (e) { return null } };
   MP.forget = function () { try { localStorage.removeItem(SAVEJ) } catch (e) { } render() };
-  MP.leave = function () { try { MP.w && MP.w.send({ t: 'bye' }); MP.w && MP.w.close() } catch (e) { } MP.w = null; MP.role = null; MP.started = false; MP.code = ''; try { localStorage.removeItem(SAVEJ) } catch (e) { } document.documentElement.classList.remove('mpon', 'mpguest'); S.ph = 'setup'; render(); };
+  MP.leave = function () { try { MP.w && MP.w.send({ t: 'bye' }) } catch (e) { } const ow = MP.w; MP.w = null; setTimeout(() => { try { ow && ow.close() } catch (e) { } }, 150); MP.role = null; MP.connected = false; MP.started = false; MP.code = ''; MP.q.length = 0; MP.busy = false; MP.replay = false; window.MPQ = null; MP.pending = false; MP.tmIn = {}; MP.tmWait = null; MP.gen = (MP.gen || 0) + 1; if (MP.rjWake) try { MP.rjWake() } catch (e) { } try { localStorage.removeItem(SAVEJ) } catch (e) { } document.documentElement.classList.remove('mpon', 'mpguest'); S.ph = 'setup'; render(); };
   function bannerOff() { const app = $q('#app'); if (!app) return; const o = $q('#app .mpbn'); if (o) o.remove(); app.classList.add('mpwait'); app.insertAdjacentHTML('afterbegin', '<div class="mpbn">⚠ Disconnected from the host. <button class="on" onclick="TTG_MP.rejoin()">Reconnect</button></div>') }
   function guestMsg(w, m) {
     if (!m || typeof m != 'object') return;
