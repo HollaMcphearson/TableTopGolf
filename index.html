@@ -1666,8 +1666,7 @@ const DRP=[
  {k:'pin',n:'Golfer picture over the ball',g:'course',d:'The golfer above the ball of the player whose turn it is.',f:[['pvs','Show it','b',1],['pvf','Size far from the hole','n',36,10,80,1,'px'],['pvn','Size near the hole','n',22,10,80,1,'px'],['pvc','Pointer color','c','#10235a']]},
  {k:'offp',n:'Hole marker (close-up)',g:'course',d:'The round marker on the edge of the close-up view that points to the hole when it is out of sight.',f:[['opb','Fill','c','#ffffff'],['opr','Border','c','#10235a'],['opa','Arrow','c','#ee0000'],['opt','Text','c','#10235a']]},
  {k:'vis',n:'Visitors',g:'course',d:'The animals, birds and planes that cross the course. 64 Bit and HD draw them smooth; 8 and 16 Bit draw them as pixel art.',f:[['vson','Show visitors','b',1],['vpx8','Pixel size in 8 Bit','n',3,1,8,.5,''],['vpx16','Pixel size in 16 Bit','n',1.5,.5,6,.25,''],['vsg','Seconds between visitors (about)','n',35,8,120,1,'s'],['vsa','Animal size','n',100,40,200,5,'%'],['vsf','Bird and plane size','n',100,40,200,5,'%'],['vbt','Banner text','t','TABLE TOP GOLF']]},
- {k:'trees',n:'Trees in the wind',g:'course',d:'Tree tops lean and spring back in the direction the wind blows, in waves, more on windy holes. Still on calm holes.',f:[['tws','Sway with the wind','b',1],['twa','How far they sway','n',100,0,300,10,'%'],['twp','Sway speed','n',100,25,300,5,'%']]},
- {k:'zoom',n:'Zoom and close-up',g:'course',f:[['zms','Zoom glide time (0 = jump)','n',750,0,2500,50,'ms'],['zmx','Closest zoom on a computer','n',260,120,500,10,'%'],['zmp','Closest zoom on a phone','n',400,150,600,10,'%'],['zmr','Room around the ball and hole','n',100,40,250,5,'%'],['zmh','Open each hole on the whole hole','b',1]]},
+  {k:'zoom',n:'Zoom and close-up',g:'course',f:[['zms','Zoom glide time (0 = jump)','n',750,0,2500,50,'ms'],['zmx','Closest zoom on a computer','n',260,120,500,10,'%'],['zmp','Closest zoom on a phone','n',400,150,600,10,'%'],['zmr','Room around the ball and hole','n',100,40,250,5,'%'],['zmh','Open each hole on the whole hole','b',1]]},
  {k:'dice',n:'3D dice',g:'fx',d:'Changes show from the next roll.',f:[['dbd','Dice color','c','#ffffff'],['dst','Stitches','c','#dc1428'],['dnm','Numbers','c','#16233a'],['dno','Number outline','c','#ffffff'],['dsn','Shine','n',30,0,120,5,''],['dsz','Dice size','n',100,50,200,5,'%'],['dkp','Dice stay on the course for','n',9,2,30,1,'s']]},
  {k:'score',n:'Score colors',g:'fx',d:'Every scorecard and results cell, by score.',f:[['sce','Eagle or better','c','#ffd23f'],['sceT','Eagle text','c','#222222'],['scb','Birdie','c','#8fe08f'],['scbT','Birdie text','c','#222222'],['scp','Par','c','#bfe0ff'],['scpT','Par text','c','#222222'],['sco','Bogey','c','#f3a99f'],['scoT','Bogey text','c','#222222'],['scd','Double bogey or worse','c','#e2685a'],['scdT','Double bogey text','c','#ffffff']]},
  {k:'fx',n:'Celebrations',g:'fx',d:'Fireworks and confetti for birdies, eagles, holes in one and the end of the round.',f:[['fxk1','Confetti color 1','c','#ff4d4d'],['fxk2','Confetti color 2','c','#ffd23f'],['fxk3','Confetti color 3','c','#4dd0ff'],['fxk4','Confetti color 4','c','#7dff6b'],['fxk5','Confetti color 5','c','#ff7bd5'],['fxk6','Confetti color 6','c','#ffffff'],['fxk7','Confetti color 7','c','#ff9020'],['fxn','Fireworks','n',100,0,300,10,'%'],['fxc','Confetti','n',100,0,300,10,'%'],['fxs','Screen shake (hole in one, albatross)','b',1]]},
@@ -1680,45 +1679,9 @@ const drA=(c,a)=>{const h=drHex(c)||'#ffffff';return 'rgba('+parseInt(h.slice(1,
 const drMix=(c,t,f)=>{const a=drHex(c)||'#ffffff',b=drHex(t)||'#000000',m=i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0');return '#'+m(1)+m(3)+m(5)};
 /* the course picture: brightness, contrast, color strength and hue, worked out once per hole and look */
 const DRA={};
-/* Trees in the wind (23 Dec 2026): the tree tops (found with the visitors' tree mask) are drawn again a little way downwind,
-   in waves that roll across the hole in the wind's direction, over the course picture and under the grid lines, balls and flag.
-   Calm holes stay still. Drawing only: nothing in the game changes. */
-const TW={key:'',c:null,o:null,tiles:null};
 function mvOk(){return S.ph=='play'&&H[S.h]&&H[S.h][3]>0&&!S.dxHide&&!document.documentElement.classList.contains('noanim')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function twOn(){try{return !!drv('tws')&&drv('twa')>0&&mvOk()}catch(e){return false}}
+function twOn(){return false}
 function flagOn(){try{return !!drv('flf')&&mvOk()}catch(e){return false}}
-const TC8=[[[61,127,36],[25,155,0]],[[61,127,36]],[[50,79,0]],[[26,129,7],[25,156,0]]];   // tree colours in each course's small (8 Bit) pictures
-function treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A){if(!imOk||!twOn())return;const pix=art===t.im,M=pix?null:vzMask();if(!pix&&(!M||!M.tree))return;   // 8 Bit: its own picture's trees; other looks: the tree mask from the HD picture
- const key=[M?M.key:'',art.src,drArtKey(),pix,document.documentElement.hasAttribute('data-night')].join('|');
- if(TW.key!==key){const w=pix?art.naturalWidth:M.tree.width,h=pix?art.naturalHeight:M.tree.height,c=TW.c||(TW.c=document.createElement('canvas'));c.width=w;c.height=h;
-  const x=c.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,w,h);let a;
-  if(pix){x.imageSmoothingEnabled=false;x.drawImage(art,0,0);const o=x.getImageData(0,0,w,h).data,ci0=Math.max(0,COURSES.findIndex(cc=>cc.T.includes(t))),ci=COURSES[ci0]&&COURSES[ci0].look!=null?COURSES[ci0].look:ci0,tc=TC8[ci]||[];
-   x.clearRect(0,0,w,h);x.drawImage(drArt(art),0,0,w,h);const d=x.getImageData(0,0,w,h);a=d.data;
-   for(let i=0;i<a.length;i+=4){let tr=0;for(const q of tc)if(Math.abs(o[i]-q[0])+Math.abs(o[i+1]-q[1])+Math.abs(o[i+2]-q[2])<=6){tr=1;break}a[i+3]=tr?255:0}x.putImageData(d,0,0)}
-  else{x.imageSmoothingEnabled=true;x.drawImage(drArt(art),0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(M.tree,0,0,w,h);x.globalCompositeOperation='source-over';
-   const d=x.getImageData(0,0,w,h);a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>127?255:0;x.putImageData(d,0,0)}
-  const ts=pix?Math.max(4,Math.round(w/28)):Math.max(10,Math.round(w/44)),tl=[];
-  for(let sy=0;sy<h;sy+=ts)for(let sx=0;sx<w;sx+=ts){const sw=Math.min(ts,w-sx),sh=Math.min(ts,h-sy);let n=0;for(let yy=sy;yy<sy+sh&&!n;yy+=2)for(let xx=sx;xx<sx+sw;xx+=2)if(a[(yy*w+xx)*4+3]){n=1;break}
-   if(n)tl.push([sx,sy,sw,sh,Math.sin(sx*12.9898+sy*78.233)*43758.5453%1])}
-  TW.key=key;TW.tiles=tl;TW.w=w;TW.h=h}
- if(!TW.tiles.length||ZV.from)return;   // while the view glides, the trees rest (the picture underneath already has them)
- const cv=g.canvas,BW=cv.width,BH=cv.height,ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=MDPR(),tm=performance.now()/1000*drv('twp')/100,
-  ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,kx=fx*za,ky=fy*za,dx0=(ax-ZW.vx)*za,dy0=(ay-ZW.vy)*za,
-  aD=Math.min(9,2+1.5*ws)*drv('twa')/100*dp,mg=Math.ceil(aD*1.4)+2,sp=2.7+.45*ws,skn=document.documentElement.dataset.skin,psD=skn=='8'||skn=='16'?A.w*k/art.naturalWidth*za:0,sn=v=>psD?Math.round(v/psD)*psD:v;
- // the sprite: the trees of the visible part of the hole, already at screen size (made again only when the view changes)
- const RX=Math.max(0,Math.floor(dx0)-mg),RY=Math.max(0,Math.floor(dy0)-mg),RX2=Math.min(BW,Math.ceil(dx0+TW.w*kx)+mg),RY2=Math.min(BH,Math.ceil(dy0+TW.h*ky)+mg);if(RX2-RX<4||RY2-RY<4)return;
- const dk=TW.key+'|'+MC.key+'|'+[RX,RY,RX2,RY2,dx0.toFixed(2),dy0.toFixed(2),kx.toFixed(4)].join(',');
- if(TW.dk!==dk){const d=TW.d||(TW.d=document.createElement('canvas'));d.width=RX2-RX;d.height=RY2-RY;const q=d.getContext('2d');q.imageSmoothingEnabled=!pix;if(!pix)q.imageSmoothingQuality='high';q.drawImage(TW.c,dx0-RX,dy0-RY,TW.w*kx,TW.h*ky);if(MC.gl){const v=szv('gro');q.globalCompositeOperation='source-atop';q.globalAlpha=v==null?.22:v/100;q.drawImage(MC.gl,RX,RY,RX2-RX,RY2-RY,0,0,RX2-RX,RY2-RY);q.globalAlpha=1;q.globalCompositeOperation='source-over'}TW.dk=dk}
- g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';const x=g;
- for(const [sx,sy,sw,sh] of TW.tiles){const X1=Math.round(dx0+sx*kx),Y1=Math.round(dy0+sy*ky),X2=Math.round(dx0+(sx+sw)*kx),Y2=Math.round(dy0+(sy+sh)*ky);
-  if(X2<-mg||Y2<-mg||X1>BW+mg||Y1>BH+mg)continue;   // off screen
-  const u=(sx*V[0]+sy*V[1])/TW.w*9,nz=1.4*Math.sin(sx/TW.w*5.1+1.3)+1.1*Math.cos(sy/TW.h*4.3+.7),
-   qq=(((u-tm*sp+nz)/6.2832)%1+1)%1,s=qq<.26?1-(1-qq/.26)*(1-qq/.26):(z=>1-z*z*(3-2*z))((qq-.26)/.74),
-   av=.8+.25*Math.sin(sx/TW.w*3.7+sy/TW.h*2.9),gu=.62+.38*Math.max(0,Math.sin(tm*.95-u*.25+nz*.3))*(.75+.25*Math.sin(tm*.37+1)),m=aD*s*gu*av,
-   fl=aD*(.09*Math.sin(tm*2.3+u*.8+nz)+.05*Math.sin(tm*3.7-nz*1.7))*(.4+s),ox2=Math.round(sn(V[0]*m-V[1]*fl)),oy2=Math.round(sn(V[1]*m+V[0]*fl));
-  const a1=Math.max(X1,RX),b1=Math.max(Y1,RY),a2=Math.min(X2,RX2),b2=Math.min(Y2,RY2);if(a2<=a1||b2<=b1)continue;
-  x.drawImage(TW.d,a1-RX,b1-RY,a2-a1,b2-b1,a1+ox2,b1+oy2,a2-a1,b2-b1)}
- g.restore()}
 (function(){let last=0;const f=now=>{requestAnimationFrame(f);if(now-last<100)return;last=now;if(document.hidden||S.an||TMRUN||!(twOn()||flagOn())||!$('#cv'))return;try{map()}catch(e){}};requestAnimationFrame(f)})();
 /* pixel art for things drawn in code (the flag in 8 and 16 Bit): drawn small, snapped to the look's colours, then blown up
    with hard edges, the same way the visitors are. bx..bh: the area, in the units the canvas is drawing in. */
@@ -1786,7 +1749,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
   if(yx!=null)for(let y=ymax;y>=ymin;y--){const py=(Y0(y)-ZW.vy)*za;if(xy===ty?(py>fs*1.6+2*dp&&py<bh-fs):(py>fs&&py<bh-fs*1.6-2*dp))lab(L.rowL(y),yx,py)}
   g.globalAlpha=1;L.load()};
  g.globalAlpha=1; MC.key=sk}
- const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);try{treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A)}catch(e){}g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
+ const g=g0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(MC.cv,0,0);g.setTransform(sc2*zm,0,0,sc2*zm,0,0);if(imOk)g.imageSmoothingEnabled=false;
  if(ZW.z>1.001){const f=ZW.z/zm;X=x=>(X0(x)-ZW.vx)*f;Y=y=>(Y0(y)-ZW.vy)*f}
  const h=hole(),cp=S.P[S.cur],now=performance.now(),an=S.an&&now-S.an.t0<S.an.dur?S.an:null;S.mg={w0:W0,h0:H0,sc:cssW/W0,bx:X(cp.x),by:Y(cp.y),hx:X(h[0]),hy:Y(h[1])};
  if(!S.dxHide&&drv('tsh')){const z=drv('tsz'),hz=z/2,tw=drv('tbw');g.fillStyle=COL[cp.nm]||'#fff';g.fillRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z);if(tw>0){g.strokeStyle=drv('tbc');g.lineWidth=tw;g.strokeRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z)}}
