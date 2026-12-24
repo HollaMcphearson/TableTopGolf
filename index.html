@@ -1704,13 +1704,13 @@ function treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A){if(!imOk||!twOn())return;c
  if(!TW.tiles.length)return;const cv=g.canvas,o=TW.o||(TW.o=document.createElement('canvas'));if(o.width!=cv.width)o.width=cv.width;if(o.height!=cv.height)o.height=cv.height;
  const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,o.width,o.height);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);x.imageSmoothingEnabled=!pix;
  const ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=MDPR(),amp=Math.min(9,2+1.5*ws)*drv('twa')/100*dp/za,tm=performance.now()/1000*drv('twp')/100,
-  ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,sp=1.5+.25*ws,skn=document.documentElement.dataset.skin,ps=skn=='8'||skn=='16'?A.w*k/art.naturalWidth:0,sn=v=>ps?Math.round(v/ps)*ps:v;   // 8 and 16 Bit: steps of one picture pixel
- for(const [sx,sy,sw,sh,r] of TW.tiles){const u=(sx*V[0]+sy*V[1])/TW.w*9,s=.5+.5*Math.sin(u-tm*sp+r*.35),gu=.65+.35*Math.sin(tm*.41-u*.25),m=amp*s*gu,fl=amp*.15*Math.sin(tm*2.3+u*.8);
+  ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,sp=2.7+.45*ws,skn=document.documentElement.dataset.skin,ps=skn=='8'||skn=='16'?A.w*k/art.naturalWidth:0,sn=v=>ps?Math.round(v/ps)*ps:v;   // 8 and 16 Bit: steps of one picture pixel
+ for(const [sx,sy,sw,sh,r] of TW.tiles){const u=(sx*V[0]+sy*V[1])/TW.w*9,s=.5+.5*Math.sin(u-tm*sp+r*.35),gu=.65+.35*Math.sin(tm*.95-u*.25),m=amp*s*gu,fl=amp*.15*Math.sin(tm*2.3+u*.8);
   x.drawImage(TW.c,sx,sy,sw,sh,ax+sx*fx+sn(V[0]*m-V[1]*fl),ay+sy*fy+sn(V[1]*m+V[0]*fl),sw*fx,sh*fy)}
  x.setTransform(1,0,0,1,0,0);if(MC.gl){const v=szv('gro');x.globalCompositeOperation='source-atop';x.globalAlpha=v==null?.22:v/100;x.drawImage(MC.gl,0,0);x.globalAlpha=1}   // the grid lines stay over the trees
  x.globalCompositeOperation='destination-out';(MC.labR||[]).forEach(q=>x.fillRect(...q));x.globalCompositeOperation='source-over';   // and the close-up's edge numbers stay on top
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(o,0,0);g.restore()}
-(function(){let last=0;const f=now=>{requestAnimationFrame(f);if(now-last<80)return;last=now;if(document.hidden||S.an||TMRUN||!(twOn()||flagOn())||!$('#cv'))return;try{map()}catch(e){}};requestAnimationFrame(f)})();
+(function(){let last=0;const f=now=>{requestAnimationFrame(f);if(now-last<66)return;last=now;if(document.hidden||S.an||TMRUN||!(twOn()||flagOn())||!$('#cv'))return;try{map()}catch(e){}};requestAnimationFrame(f)})();
 /* pixel art for things drawn in code (the flag in 8 and 16 Bit): drawn small, snapped to the look's colours, then blown up
    with hard edges, the same way the visitors are. bx..bh: the area, in the units the canvas is drawing in. */
 const PXD={};
