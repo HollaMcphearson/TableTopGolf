@@ -3713,7 +3713,9 @@ function swHook(){const sp=swSp();if(!sp)return;try{dvHdrBtns()}catch(e){}const 
    far side; the crab ducks under water it has to cross. Drawn on their own see-through layer over the map (clicks pass
    through), only in the HD skin and only while Animations is on. Purely for looks: nothing here touches play. */
 {
-const rnd=(a,b)=>a+Math.random()*(b-a);
+const vR=()=>VZ.r?VZ.r():Math.random(),rnd=(a,b)=>a+vR()*(b-a);   // 24 Dec 2026: online, the host's seed makes every device pick the same visitor
+const vzSeed=n=>{let a=n>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const vzRole=()=>{const M=window.TTG_MP;return M&&M.role&&M.started?M.role:null};
 const VIS={Tropical:{k:'crab',v:24,z:.55},Fairway:{k:'deer',v:30,z:.55},Coyote:{k:'coyote',v:34,z:.55},Grizzly:{k:'bear',v:24,z:.682}};   // animal sizes (+10% on 6 Dec)
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),band=(u,a,b,r=.08)=>ease((u-a)/r)*(1-ease((u-b)/r));
 function visDraw(f,c,z){if(c.fly)return flyDraw(f,c,z);if(c.k=='crab'&&c.wet)return;const p=c.dist/c.z,idle=c.state=='idle',u=idle?c.it/c.idur:0,T=c.it;f.save();f.translate(c.x,c.y);f.scale(z,z);
@@ -3856,16 +3858,16 @@ function vzPix(o){const sk=document.documentElement.dataset.skin;if(sk!='8'&&sk!
  x.putImageData(d,0,0);const f=o.getContext('2d');f.save();f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);f.imageSmoothingEnabled=false;f.drawImage(c,0,0,w*px,h*px);f.restore()}
 function vzOn(){const r=document.documentElement;return !!drv('vson')&&!r.classList.contains('noanim')&&S.ph=='play'&&!!$('#cv')&&!!S.vzG}
 function vzSq(cx,cy){const G=S.vzG,A=G.A,t=G.t,ax=(cx+G.ox)/G.k+G.ul-G.ox/G.k,ay=cy/G.k+G.vt,sx=Math.round((ax-A.c0)/4),sy=Math.round((A.r0-ay)/4),r=t.rows[t.y1-sy];return r?r[sx-t.x0]||'.':'.'}
-function vzPick(want){let w=want||(()=>{const r=Math.random();return r<.4?'animal':r<.58?'fish':r<.85?['gull','geese','hawk'][(Math.random()*3)|0]:['prop','jet','banner'][(Math.random()*3)|0]})();
- const G=S.vzG,dir=Math.random()<.5?1:-1;
+function vzPick(want){let w=want||(()=>{const r=vR();return r<.4?'animal':r<.58?'fish':r<.85?['gull','geese','hawk'][(vR()*3)|0]:['prop','jet','banner'][(vR()*3)|0]})();
+ const G=S.vzG,dir=vR()<.5?1:-1;
  if(w=='fish'){if(vzFish(dir))return;if(want)return;w='animal'}
  if(w=='animal'){const n=COURSES[S.course||0].n;let V=VIS.Tropical;for(const k in VIS)if(n.startsWith(k))V=VIS[k];
   const bh=95*V.z*SZ*drv('vsa')/100;   // how tall the animal stands: its lane must be clear of buildings from its feet to its head
   let best=null;for(let j=0;j<30;j++){const y=G.RH*rnd(.3,.88);let wt=0,c=0,bd=0;for(let x=0;x<G.RW;x+=6){const q=vzSq(x,y);if(q!='.'){c++;if(q=='W')wt++}for(let yy=y-bh;yy<=y+2;yy+=bh/4)if(vzBld(x,yy)){bd++;break}}const sc=(c?wt/c:1)+(bd?10:0);if(!best||sc<best.sc)best={y,sc,bd}}
-  if(best.bd){if(want)return;vzPick(['gull','geese','hawk'][(Math.random()*3)|0]);return}   // no lane clears the buildings on this hole: a bird comes instead
-  const m=60,stop=Math.random()<.6?G.RW*rnd(.28,.72):null;
-  VZ.cr={...V,v:V.v*POS,dir,x:dir>0?-m:G.RW+m,y:best.y,dist:0,seed:Math.random()*1e4,curves:null,state:'walk',stopX:stop,it:0,idur:rnd(5,9)}}
- else{const F=FLY[w],ang=rnd(-.12,.12);VZ.cr={k:w,fly:1,...F,v:F.v*POS,dir,x:dir>0?-150:G.RW+150,y:G.RH*rnd(.18,.82),vy:F.v*POS*Math.sin(ang),t:0,trail:[],seed:Math.random()*1e4,z:1}}}
+  if(best.bd){if(want)return;vzPick(['gull','geese','hawk'][(vR()*3)|0]);return}   // no lane clears the buildings on this hole: a bird comes instead
+  const m=60,stop=vR()<.6?G.RW*rnd(.28,.72):null;
+  VZ.cr={...V,v:V.v*POS,dir,x:dir>0?-m:G.RW+m,y:best.y,dist:0,seed:vR()*1e4,curves:null,state:'walk',stopX:stop,it:0,idur:rnd(5,9)}}
+ else{const F=FLY[w],ang=rnd(-.12,.12);VZ.cr={k:w,fly:1,...F,v:F.v*POS,dir,x:dir>0?-150:G.RW+150,y:G.RH*rnd(.18,.82),vy:F.v*POS*Math.sin(ang),t:0,trail:[],seed:vR()*1e4,z:1}}}
 /* ---- fish (23 Dec 2026): jump out of the water in arcs. The water decides the fish: open sea, a pond or a river ---- */
 const FISH={ocean:[['mahi','#2fb4a6','#f2d23c','#1d6f8a'],['flying','#3d7fd6','#d9e8f7','#24508f']],pond:[['bass','#5f8f3a','#d8d9a8','#2f4d1d'],['koi','#f26b1d','#fff4e6','#c93d0c']],river:[['trout','#8a9a68','#e9a6a0','#4d5a33'],['salmon','#b6bcc4','#f0a07a','#5d6670']]};
 function vzWater(cx,cy){const M=vzMask();if(!M||!M.wat)return null;const q=vzCell(cx,cy);if(!q||!M.wat[q[1]])return null;M.wkind=M.wkind||{};const id=q[1];if(M.wkind[id])return M.wkind[id];
@@ -3875,9 +3877,9 @@ function vzWater(cx,cy){const M=vzMask();if(!M||!M.wat)return null;const q=vzCel
  const box=(x1-x0+1)*(y1-y0+1),fill=n/box,big=n>ww*wh*.12,trop=(COURSES[S.course||0].n||'').startsWith('Tropical');
  const kind=trop&&big?'ocean':(fill<.42||edge>0)&&!(!edge&&fill>.5)?'river':'pond';   // thin or running off the map: river; enclosed and round: pond; the open sea at Tropical Paradise
  for(let p=0;p<seen.length;p++)if(seen[p])M.wkind[p]=kind;return kind}
-function vzFish(dir){const G=S.vzG,M=vzMask();if(!M||!M.wat)return false;const sz=SZ*drv('vsa')/100*.5,len=34*sz/.43*.6,ht=26*sz/.43*.6,jumps=1+((Math.random()*3)|0);
+function vzFish(dir){const G=S.vzG,M=vzMask();if(!M||!M.wat)return false;const sz=SZ*drv('vsa')/100*.5,len=34*sz/.43*.6,ht=26*sz/.43*.6,jumps=1+((vR()*3)|0);
  for(let tries=0;tries<60;tries++){const x=G.RW*rnd(.06,.94),y=G.RH*rnd(.12,.92);let ok=true;for(let j=0;j<=jumps&&ok;j++){const xx=x+dir*len*1.15*j;if(!vzWet(xx,y)||vzBridge(xx,y)||xx<4||xx>G.RW-4)ok=false}if(!ok)continue;
-  const kind=vzWater(x,y)||'pond',L=FISH[kind],sp=L[(Math.random()*L.length)|0];
+  const kind=vzWater(x,y)||'pond',L=FISH[kind],sp=L[(vR()*L.length)|0];
   VZ.cr={k:'fish',fish:1,kind,sp,x0:x,y0:y,dir,len,ht,jumps,jt:1.05,gap:.55,t:0,z:sz,last:-1,splash:{}};return true}
  return false}
 function fishPos(c){const per=c.jt+c.gap,i=Math.floor(c.t/per),u=(c.t-i*per)/c.jt;if(i>=c.jumps||u>1)return {i,air:false};const sx=c.x0+c.dir*c.len*1.15*i;
@@ -3929,14 +3931,24 @@ function vzWet(cx,cy){if(vzBridge(cx,cy))return false;const M=vzMask(),G=S.vzG;i
  return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh&&!!M.wat[iy*M.ww+ix]}
 let VSC=null;
 /* a ball that lands within one square of an animal visitor scares it off (23 Dec 2026): it bolts away from the ball, and the golfer earns Frightened a Friend */
-function vzScare(c){if(!S.P||!S.P.length)return;VZ.lens=VZ.lens||{};const key=(S.course||0)+'|'+S.h;if(VZ.lensKey!==key){VZ.lensKey=key;VZ.lens={};VZ.land=null}
+function vzScare(c){if(!S.P||!S.P.length||vzRole()=='guest')return;VZ.lens=VZ.lens||{};const key=(S.course||0)+'|'+S.h;if(VZ.lensKey!==key){VZ.lensKey=key;VZ.lens={};VZ.land=null}
  S.P.forEach((p,i)=>{const n=(p.path||[]).length;if(VZ.lens[i]==null){VZ.lens[i]=n;return}if(n>VZ.lens[i]){VZ.lens[i]=n;VZ.land={i,x:p.x,y:p.y}}});
  if(!VZ.land||S.an||(typeof dxBusy=='function'&&dxBusy()))return;const L=VZ.land;VZ.land=null;if(c.scared||c.fly||c.fish)return;
  const g=vzGrid(c.x,c.y-2);if(Math.max(Math.abs(g[0]-L.x),Math.abs(g[1]-L.y))>1)return;
  const G=S.vzG,A=G.A,bx=((L.x*4+A.c0)-G.ul)*G.k;c.scared=1;c.sct=0;c.state='walk';c.stopX=null;c.dir=bx<c.x?1:-1;c.v*=3.4;
- const p=S.P[L.i];if(p&&typeof unlock=='function')unlock(p,'fright',300)}
+ const p=S.P[L.i];if(p&&typeof unlock=='function')unlock(p,'fright',300);
+ if(vzRole()=='host'&&window.VZOUT)try{VZOUT({t:'vzs',key:VZ.key,x:c.x,y:c.y,dir:c.dir,i:L.i})}catch(e){}}
+/* online visitors (24 Dec 2026): what the host sends, played on a friend's device. VZNOW: the visitor on screen now, for someone who joins. */
+window.VZNOW=()=>VZ.cr&&VZ.sync&&VZ.sync.key===VZ.key?{t:'vz',seed:VZ.sync.seed,want:VZ.sync.want,key:VZ.key,age:(performance.now()-VZ.sync.t0)/1000}:null;
+window.VZIN=m=>{if(!m||typeof m!='object')return;if(m.t=='vz'&&Number.isFinite(m.seed)){VZ.pend={seed:m.seed>>>0,want:typeof m.want=='string'?m.want:null,key:String(m.key||''),age:Math.max(0,Math.min(60,+m.age||0)),at:performance.now()};vzTake()}
+ else if(m.t=='vzs'){const c=VZ.cr;if(!c||String(m.key)!==VZ.key||c.fly||c.fish||c.scared)return;if(Number.isFinite(m.x))c.x=m.x;if(Number.isFinite(m.y))c.y=m.y;c.scared=1;c.sct=0;c.state='walk';c.stopX=null;c.dir=m.dir<0?-1:1;c.v*=3.4;
+  const p=S.P&&S.P[m.i];if(p&&typeof unlock=='function')unlock(p,'fright',300)}};
+function vzTake(){const q=VZ.pend;if(!q||!S.vzG||q.key!==VZ.key)return;VZ.pend=null;VZ.cr=null;VZ.r=vzSeed(q.seed);try{vzPick(q.want)}finally{VZ.r=null}VZ.next=1e9;
+ if(VZ.cr){VZ.sync={seed:q.seed,want:q.want,key:q.key,t0:performance.now()-q.age*1000};let left=q.age+(performance.now()-q.at)/1000;while(left>0&&VZ.cr){const d=Math.min(.05,left);vzStep(d);left-=d}}}   // catch up with the host
 function vzStep(dt){const c=VZ.cr,G=S.vzG;
- if(!c){VZ.next-=dt;if(VZ.next<=0){vzPick(VZ.want);VZ.want=null;VZ.next=rnd(drv('vsg')*.7,drv('vsg')*1.3)}return}
+ if(!c){VZ.next-=dt;if(VZ.next<=0){const role=vzRole();if(role=='guest'){VZ.next=1e9;return}   // a friend's device: the host sends the visitor
+   const seed=(Math.random()*4294967296)>>>0,want=VZ.want;VZ.r=vzSeed(seed);try{vzPick(want)}finally{VZ.r=null}VZ.want=null;VZ.next=rnd(drv('vsg')*.7,drv('vsg')*1.3);
+   if(VZ.cr){VZ.sync={seed,want:want||null,key:VZ.key,t0:performance.now()};if(role=='host'&&window.VZOUT)try{VZOUT({t:'vz',seed,want:want||null,key:VZ.key,age:0})}catch(e){}}}return}
  if(c.fish){c.t+=dt;const P=fishPos(c);const per=c.jt+c.gap;
   for(let i=0;i<c.jumps;i++){const s0=i*per,s1=s0+c.jt,sx=c.x0+c.dir*c.len*1.15*i;if(c.t>=s0&&!c.splash['a'+i]){c.splash['a'+i]=1;VZ.rings.push({x:sx,y:c.y0,t:0})}if(c.t>=s1&&!c.splash['b'+i]){c.splash['b'+i]=1;VZ.rings.push({x:sx+c.dir*c.len,y:c.y0,t:0},{x:sx+c.dir*c.len,y:c.y0,t:-.25})}}
   if(c.t>c.jumps*per+.4)VZ.cr=null;return}
@@ -3959,7 +3971,7 @@ function vzLayer(){const cv=$('#cv');if(!cv)return null;const par=cv.parentEleme
  if(o.width!=G.bw)o.width=G.bw;if(o.height!=G.bh)o.height=G.bh;return o}
 function vzFrame(now){requestAnimationFrame(vzFrame);if(TMRUN){VZ.last=now;return}if(now-VZ.last<33)return;const dt=Math.min(.1,(now-VZ.last)/1000);VZ.last=now;
  if(!vzOn()){if(VZ.dirty&&VZ.cv&&VZ.cv.isConnected){VZ.cv.getContext('2d').clearRect(0,0,VZ.cv.width,VZ.cv.height);VZ.dirty=0}return}   // only clear when something was drawn
- const key=(S.course||0)+'|'+S.h;if(key!==VZ.key){VZ.key=key;VZ.cr=null;VZ.rings=[];VZ.next=rnd(4,10)}
+ const key=(S.course||0)+'|'+S.h;if(key!==VZ.key){VZ.key=key;VZ.cr=null;VZ.rings=[];VZ.next=rnd(4,10);VZ.sync=null}if(VZ.pend)vzTake();
  if(!$('#cv'))return;const G=S.vzG;
  vzStep(dt);
  if(!VZ.cr&&!VZ.rings.length){if(VZ.dirty&&VZ.cv&&VZ.cv.isConnected){VZ.cv.getContext('2d').clearRect(0,0,VZ.cv.width,VZ.cv.height);VZ.dirty=0}return}   // nothing to draw: skip the layer work

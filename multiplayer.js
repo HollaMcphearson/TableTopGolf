@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v16-room-leave-kick', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v17-shared-visitors', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -409,6 +409,7 @@
 
   /* ---------- host ---------- */
   const randCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++)s += A[Math.floor(Math.random() * A.length)]; return s };
+  window.VZOUT = msg => { if (MP.role == 'host' && MP.started) bcast(msg) };   // the host's visitors go to everyone (24 Dec 2026)
   function bcast(m, except) { Object.values(MP.clients).forEach(c => { if (c.on && c.w && c.cid != except) c.w.send(m) }) }
   const sendTo = (c, m) => { if (c.on && c.w) c.w.send(m) };
   MP.host = async function () {
@@ -461,7 +462,7 @@
     }
     w._cl = c; c.w = w; c.seen = Date.now();
     w.send({ t: 'welcome', cid: c.cid, name: c.name, started: MP.started });
-    if (MP.started) w.send({ t: 'begin', snap: snapAll(), names: joinedList(), n: MP.seq });
+    if (MP.started) { w.send({ t: 'begin', snap: snapAll(), names: joinedList(), n: MP.seq }); try { const v = window.VZNOW && window.VZNOW(); if (v) w.send(v) } catch (e) { } }
     bcastLobby();
     if (S.ph == 'setup') { applyLobby(); setupCard() } else banner();
   }
@@ -669,6 +670,7 @@
     MP.heard = Date.now();
     if (m.t == 'hb') { turnCheck(m); return }
     if (m.t == 'tm') { tmTake(m.key, m.r); return }
+    if (m.t == 'vz' || m.t == 'vzs') { try { window.VZIN && window.VZIN(m) } catch (e) { } return }
     if (m.t == 'home') { shotsClear(); if (S.ph != 'setup') { MP.gen = (MP.gen || 0) + 1; MP.q.length = 0; MP.busy = false; window.MPQ = null; MP.replay = false; MP.pending = false; MP.tmIn = {}; window.goClubhouse() } return }   // the round was ended: everyone back to the clubhouse
     if (m.t == 'welcome') { MP.cid = m.cid; MP.myname = m.name; try { localStorage.setItem(SAVEJ, JSON.stringify({ code: MP.code, name: m.name, cid: m.cid, t: Date.now() })) } catch (e) { } if (!m.started && S.ph != 'setup') { S.ph = 'setup'; render() } else if (S.ph == 'setup') guestLobby(); return }
     if (m.t == 'lobby') { MP.names = m.names || []; MP.me = m.me || MP.me; MP.taken = m.taken || { av: [], col: [] }; MP.rd = !!m.ready; MP.mv = Number.isInteger(m.mv) ? m.mv : null; MP.votes = m.votes || []; if (MP.started && S.ph == 'end') { MP.started = false; S.ph = 'setup'; render() } else if (!MP.started) guestLobby(); return }
