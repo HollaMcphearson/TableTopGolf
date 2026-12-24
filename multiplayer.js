@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   if (window.TTG_MP || typeof S === 'undefined') return;
-  const MP = window.TTG_MP = { ver: 'v17-shared-visitors', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
+  const MP = window.TTG_MP = { ver: 'v18-plan-kept', info: '', role: null, code: '', cid: '', owners: [], clients: {}, slots: [], started: false, n: 0, seq: 0, mm: 0, q: [], busy: false, net: null, names: [], pending: false };
   const $q = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   const SAVEJ = 'ttg_mp_join';
@@ -478,7 +478,7 @@
       if (S.ph != 'play' || MP.owners[S.cur] != c.cid || m.key !== tmKey()) { sendTo(c, { t: 'shotok', id: m.id }); sendTo(c, { t: 'snap', snap: snapAll(), force: 1, clr: 1, n: MP.seq }); return }   // out of step: put their screen right
       if (dxBusy() || S.an || MP.hb) { if (!m.wq) { m.wq = 1; idle().then(() => { m.wq = 0; onReq(c, m) }) } return }
       MP.shots[m.id] = { key: m.key, n: 0 }; sendTo(c, { t: 'shotok', id: m.id });
-      const x = m.ctx || {}; S.club = Math.max(0, Math.min(5, x.club | 0)); S.aim = x.aim | 0; S.tok = (Array.isArray(x.tok) ? x.tok : [0, 0, 0, 0, 0]).slice(0, 5).map(v => v ? 1 : 0); S.pk = 1;
+      const x = m.ctx || {}; S.club = Math.max(0, Math.min(5, x.club | 0)); S.aim = x.aim | 0; S.tok = (Array.isArray(x.tok) ? x.tok : [0, 0, 0, 0, 0]).slice(0, 5).map(v => v ? 1 : 0); S.pk = 1; lastSw = false;
       const rolls = shotRolls(m.rolls); MP.shots[m.id].n = rolls.length; MP.gkey = m.key; MP.tmIn = {};
       window.MPQ = rolls.slice(); MP.hb = (MP.hb || 0) + 1; MP.replay = true; let r;
       try { r = window.swing() } catch (e) { console.error(e) } finally { MP.replay = false }
@@ -494,7 +494,7 @@
     if (m.name == 'swing') {
       if (S.ph != 'play' || MP.owners[S.cur] != c.cid) return;
       if (dxBusy() || S.an) { const cur = S.cur, st = (S.P[cur] || {}).st; idle().then(() => { if (S.cur == cur && (S.P[cur] || {}).st == st) onReq(c, m) }); return }
-      const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).map(v => v ? 1 : 0); S.pk = 1; MP.force = true; try { window.swing() } finally { MP.force = false } return;
+      const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).map(v => v ? 1 : 0); S.pk = 1; lastSw = false; MP.force = true; try { window.swing() } finally { MP.force = false } return;
     }
     if (m.name == 'home') { if (S.ph != 'setup') window.goClubhouse(); return }
     if (m.name == 'tm') { if (MP.owners[S.cur] == c.cid) tmTake(m.key, m.r); return }
@@ -702,7 +702,7 @@
           if (m.self && m.self === MP.cid) continue;   // our own shot, already played on this device
           MP.gkey = m.gkey || null;
           if (!Array.isArray(S.hist)) S.hist = [];
-          if (typeof window.tmHost == 'function') window.tmHost(m.tms); if (m.name == 'swing') { const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).slice(); S.pk = 1 }
+          if (typeof window.tmHost == 'function') window.tmHost(m.tms); if (m.name == 'swing') { const x = m.ctx || {}; S.club = x.club | 0; S.aim = x.aim | 0; S.tok = (x.tok || [0, 0, 0, 0, 0]).slice(); S.pk = 1; lastSw = false }
           window.MPQ = (m.rolls || []).slice(); MP.replay = true; let r;
           try { r = window[m.name].apply(null, m.args || []) } catch (e) { console.error(e) } finally { MP.replay = false }
           try { await upTo(r, 30000) } catch (e) { }
@@ -726,7 +726,8 @@
     if (!full && JSON.stringify(snapS()) === JSON.stringify(d.S)) { banner(); return }   // already identical
     if (!full) MP.fixes = (MP.fixes || 0) + 1;
     const r0 = S.res, l0 = S.last, h0 = S.h;
-    Object.assign(S, d.S); S.an = null; S.res = r0 && S.last === l0 && S.h === h0 ? r0 : null; if (!Array.isArray(S.tok)) S.tok = [0, 0, 0, 0, 0]; if (!Array.isArray(S.hist)) S.hist = []; if (!full) render();
+    const keepPlan = planIdx() != null && lastSw ? { club: S.club, aim: S.aim, tok: (S.tok || []).slice(), pk: S.pk, pkKey: S.pkKey } : null;   // planning your next shot: an update from the host never replaces it
+    Object.assign(S, d.S); if (keepPlan) Object.assign(S, keepPlan); S.an = null; S.res = r0 && S.last === l0 && S.h === h0 ? r0 : null; if (!Array.isArray(S.tok)) S.tok = [0, 0, 0, 0, 0]; if (!Array.isArray(S.hist)) S.hist = []; if (!full) render();
   }
   /* what a guest's controls send instead of acting locally */
   function guestWrap(name, build) {

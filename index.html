@@ -1719,7 +1719,7 @@ function drCSS(){let c='';const ch=k=>drv(k)!==DRF[k].d;
  return c}
 /* 3D dice colors, read by the dice when they build their faces */
 window.TTG_DC=()=>{const b=drv('dbd'),o={st:drv('dst'),nm:drv('dnm'),no:drv('dno'),sn:drv('dsn')};o.b=drHex(b)=='#ffffff'?['#fdfdfb','#f2f2ed','#e4e4de','#f8f8f4']:[drMix(b,'#000',.008),drMix(b,'#000',.05),drMix(b,'#000',.105),drMix(b,'#000',.027)];return o};
-function map(){MAPOV=mapOv($('#cv'));const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)return;
+function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)return;
  const xmin=t.x0,xmax=t.x0+t.rows[0].length-1,ymax=t.y1,ymin=t.y1-t.rows.length+1,ul=Math.min(A.cl,A.c0+4*(xmin-.5)),ur=Math.max(A.cl+A.w,A.c0+4*(xmax+.5)),vt=Math.min(A.ct,A.r0-4*(ymax+.5)),vb=Math.max(A.ct+A.h,A.r0-4*(ymin-.5)),RW=(ur-ul)*k,RH=(vb-vt)*k;
  const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*MDPR())),bw=Math.round(W0*sc2);
  S.mapCW=cw;const X0=x=>ox+(A.c0+4*x-ul)*k,Y0=y=>oy+(A.r0-4*y-vt)*k,ZW=zoomView(W0,H0,X0,Y0,cssW),za=sc2*ZW.z,zm=Math.sqrt(ZW.z),bh=Math.round(bw*ZW.asp);ZW.m=zm;   // the view: zoom, top-left corner (map units), height/width
@@ -2232,6 +2232,13 @@ let GMC=null;const GFL={};
 let MAPOV={t:0,b:0};
 function mapOv(cv){const o={t:0,b:0};try{const p=cv&&cv.parentElement;if(!p)return o;const c=cv.getBoundingClientRect();if(c.height<20)return o;const a=p.querySelector(':scope>.mproll'),b=p.querySelector(':scope>.mpball');
  if(a&&a.offsetHeight&&a.getBoundingClientRect().bottom-c.top>2)o.t=1;if(b&&b.offsetHeight&&c.bottom-b.getBoundingClientRect().top>2)o.b=1}catch(e){}return o}   // a design can pull the text lines over the course
+/* 24 Dec 2026: if a design pulls the text line above or below the course over it, the course gets just enough room so the line and the grid numbers never meet */
+function mapGap(){const c=$('#cv');if(!c)return;const p=c.parentElement,a=p&&p.querySelector(':scope>.mproll'),b=p&&p.querySelector(':scope>.mpball'),r=c.getBoundingClientRect();if(r.height<20)return;
+ const t0=+(c.dataset.gt||0),b0=+(c.dataset.gb||0);let nt=0,nb=0;
+ if(a&&a.offsetHeight){const o=a.getBoundingClientRect().bottom-(r.top-t0);if(o>0)nt=Math.ceil(o)+4}
+ if(b&&b.offsetHeight){const o=r.bottom-(b.getBoundingClientRect().top-b0);if(o>0)nb=Math.ceil(o)+4}
+ if(nt!==t0){c.style.marginTop=nt?nt+'px':'';c.dataset.gt=nt}if(nb!==b0){c.style.marginBottom=nb?nb+'px':'';c.dataset.gb=nb}}
+addEventListener('resize',()=>{try{mapGap()}catch(e){}});
 function gridCfg(t){const r=Object.assign({},(typeof DEV=='object'&&DEV&&DEV.grid)||{},MAPOV.t?{ht:1}:{},MAPOV.b?{hb:1}:{}),s=+r.s||10,w=+r.w||400,fm=r.f?(SYSF.includes(r.f)?r.f:'"'+devSafe(r.f)+'",monospace'):'monospace',font=(r.i?'italic ':'')+w+' '+s+'px '+fm,
  gd=r.gd!=null&&r.gd!==''?+r.gd:6,ev=Math.max(1,+r.ge||1),sw=+r.sw||0,xmin=t.x0,xmax=t.x0+t.rows[0].length-1,ymax=t.y1,ymin=t.y1-t.rows.length+1;
  const let_=i=>{let o='';i++;while(i>0){const m=(i-1)%26;o=String.fromCharCode(65+m)+o;i=Math.floor((i-1)/26)}return o},cu=v=>v?String(v).split(','):null,CX=cu(r.cx),CY=cu(r.cy);
@@ -2878,7 +2885,7 @@ const render_ck=render;render=function(){if(S.ph=='play'&&S.P[S.cur]){const p=S.
  const sw=document.querySelector('#app button[onclick="swing()"]');if(sw&&!S.pk){sw.textContent='👇 SELECT CLUB';sw.classList.add('selclub')}else if(sw&&S.pk&&S.ph=='play')sw.classList.add('rdy')};
 /* loose label text (info card labels, the Tokens: label) gets its own element so it can be designed */
 function wrapLoose(root){(root||document).querySelectorAll('#app .p.inf,#app .swb .tkr').forEach(el=>{[...el.childNodes].forEach(n=>{if(n.nodeType==3&&n.textContent.trim()){const sp=document.createElement('span');sp.className=el.classList.contains('tkr')?'lbl':'il';sp.textContent=n.textContent;n.replaceWith(sp)}})})}
-const render_lb=render;render=function(){render_lb.apply(this,arguments);wrapLoose();try{fitGroup()}catch(e){}try{const c=$('#cv'),w=c&&c.parentElement&&c.parentElement.clientWidth;if(c&&w&&!S.an){const o=mapOv(c);if((S.mapCW&&Math.abs(Math.min(w,2600)-S.mapCW)>1)||o.t!==MAPOV.t||o.b!==MAPOV.b)map()}}catch(e){}fitSoon()};
+const render_lb=render;render=function(){render_lb.apply(this,arguments);wrapLoose();try{fitGroup()}catch(e){}try{mapGap()}catch(e){}try{const c=$('#cv'),w=c&&c.parentElement&&c.parentElement.clientWidth;if(c&&w&&S.mapCW&&Math.abs(Math.min(w,2600)-S.mapCW)>1&&!S.an)map()}catch(e){}fitSoon()};
 /* ===== Fit (23 Dec 2026): fonts stay the size they are designed; when something would not fit its card, the card rearranges
    in steps instead - only as far as needed, re-checked after every redraw, resize, rotation and font load.
    Info card: label and value pairs (TEE / WHITES) stay together; step 1 stacks each label above its value, step 2 puts them in rows of three.
