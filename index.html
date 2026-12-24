@@ -277,7 +277,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] h1,:root[data-skin="hd"] .big,:root[data-skin="hd"] .hh,:root[data-skin="hd"] .sg,:root[data-skin="hd"] .ct1,:root[data-skin="hd"] .ct2,:root[data-skin="hd"] .rh,:root[data-skin="hd"] .inf .big,:root[data-skin="hd"] .inf b:first-child,:root[data-skin="hd"] button[onclick="swing()"]{font-family:"Nunito",system-ui,sans-serif;font-weight:900;letter-spacing:-.2px}
 :root[data-skin="hd"] h1{font-size:clamp(24px,4.4vw,42px);color:var(--ink);margin:6px 0 14px;letter-spacing:-.8px}
 :root[data-skin="hd"] .big{font-size:18px;font-weight:800}:root[data-skin="hd"] .sg{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;opacity:.75;font-weight:800}
-:root[data-skin="hd"] .p{background:color-mix(in srgb,var(--pn) 86%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent);border-radius:22px;padding:14px;
+:root[data-skin="hd"] .p{background:color-mix(in srgb,var(--pn) 92%,transparent);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent);border-radius:22px;padding:14px;
  box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(10,20,40,.14)}
 :root[data-skin="hd"] .act{outline:3px solid var(--act);outline-offset:3px;animation:hdglow 1.6s ease-in-out infinite alternate}
 @keyframes hdglow{to{box-shadow:0 0 0 7px color-mix(in srgb,var(--act) 22%,transparent),0 12px 32px rgba(10,20,40,.14)}}
@@ -288,7 +288,7 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] button.on{background:var(--ac);color:var(--onac);box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 40%,transparent)}
 :root[data-skin="hd"] button:disabled{opacity:.4}:root[data-skin="hd"] button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 :root[data-skin="hd"] button[onclick="swing()"]{font-size:21px;padding:14px 46px;color:#fff;background:linear-gradient(135deg,#ff4554,#ff8a3d);box-shadow:0 10px 26px rgba(255,69,84,.38);letter-spacing:.5px}
-:root[data-skin="hd"] #top button{background:color-mix(in srgb,var(--pn) 80%,transparent);color:var(--ink);backdrop-filter:blur(10px)}:root[data-skin="hd"] #top button.on{background:var(--ac);color:var(--onac)}
+:root[data-skin="hd"] #top button{background:color-mix(in srgb,var(--pn) 90%,transparent);color:var(--ink)}:root[data-skin="hd"] #top button.on{background:var(--ac);color:var(--onac)}
 :root[data-skin="hd"] #top span{color:var(--ink)}
 :root[data-skin="hd"] input,:root[data-skin="hd"] select{font:600 15px "Nunito",system-ui,sans-serif;border:1px solid var(--ln);border-radius:12px;padding:7px 10px;background:var(--bt);color:var(--btx)}
 :root[data-skin="hd"] table{font-size:12.5px;border-collapse:separate;border-spacing:0}
@@ -297,13 +297,13 @@ html:root #app .avb{padding:0!important;overflow:hidden!important}html:root #app
 :root[data-skin="hd"] .chip{border-radius:50%;border:0;box-shadow:0 0 0 2px var(--pn),0 0 0 3px var(--ln)}
 :root[data-skin="hd"] .inf .big{font-size:28px;color:var(--ac)}:root[data-skin="hd"] .inf b:first-child{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
 :root[data-skin="hd"] canvas{border:0;border-radius:0;box-shadow:none}
-:root[data-skin="hd"] .ov{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root[data-skin="hd"] .ov{}
 :root[data-skin="hd"] .ov .p{background:var(--pp);border-radius:26px;border:0;animation:hdpop .28s cubic-bezier(.2,.9,.3,1.1) both;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 @keyframes hdpop{from{transform:scale(.94) translateY(8px);opacity:0}}
 :root[data-skin="hd"] .hh{font-size:17px;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--ln);text-shadow:none}
 :root[data-skin="hd"] .ov .hp,:root[data-skin="hd"] .ov .p.tpc,:root[data-skin="hd"] .ov .p.rp{border:0}
 :root[data-skin="hd"] .hg div{border:1px solid var(--ln);border-radius:16px;box-shadow:none}
-:root[data-skin="hd"] .dxl .dxc{border:0;border-radius:18px;font-family:"Nunito",sans-serif;background:color-mix(in srgb,var(--pp) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+:root[data-skin="hd"] .dxl .dxc{border:0;border-radius:18px;font-family:"Nunito",sans-serif;background:color-mix(in srgb,var(--pp) 94%,transparent);box-shadow:0 10px 28px rgba(0,0,0,.25)}
 :root[data-skin="hd"] .swb .clubs button{border-radius:16px}
 :root[data-skin="hd"] .avi{filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 
@@ -1649,11 +1649,11 @@ function zoomView(W0,H0,X,Y,cssW){const tg=zoomTarget(W0,H0,X,Y,cssW),now=perfor
  if(!ZV.raf)ZV.raf=requestAnimationFrame(()=>{ZV.raf=0;try{if(!S.an)map()}catch(e){}});return ZV.cur=v}
 function zoomButtons(cv){const par=cv.parentElement;if(!par)return;let zb=par.querySelector(':scope>.zmb');
  if(!zb){par.insertAdjacentHTML('beforeend','<div class="zmb" role="group" aria-label="Zoom"><span class="zml">🔍 Zoom</span><button type="button" data-z="whole" title="Zoom out: see the whole hole" aria-label="Zoom out">−</button><button type="button" data-z="close" title="Zoom in on the ball and the pin" aria-label="Zoom in">+</button></div>');zb=par.querySelector(':scope>.zmb');zb.onclick=e=>{const b=e.target.closest('[data-z]');if(b)zoomSet(b.dataset.z)}}
- zb.hidden=S.ph!='play';const ln=par.querySelector(':scope>.mproll'),zh=zb.offsetHeight||26;
+ {const hd=S.ph!='play';if(zb.hidden!==hd)zb.hidden=hd}const ln=par.querySelector(':scope>.mproll');
  if(ln&&ln.style.paddingRight){ln.style.paddingLeft='';ln.style.paddingRight=''}   // the text above the map keeps its whole line (23 Dec 2026: the buttons sit inside the map's bottom-right corner)
  if(zb.style.left||zb.style.top){zb.style.left='';zb.style.top='';zb.style.right=''}   // 24 Dec 2026: the buttons sit in their own row under the course, never on it
 
- [...zb.children].forEach(b=>b.classList.toggle('on',b.dataset.z==ZV.mode))}
+ [...zb.children].forEach(b=>{const on=b.dataset.z==ZV.mode;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)})}
 /* ===== Drawn parts (22 Dec 2026): settings for things the game draws with code (course map, dice, effects, zoom).
    Stored per look in DEV.dr, so undo, Copy all skins, Back to built-in and Send your design all include them.
    Every setting falls back to the value the game used before, so nothing changes until it is changed here. ===== */
@@ -1703,7 +1703,7 @@ function treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A){if(!imOk||!twOn())return;c
   TW.key=key;TW.tiles=tl;TW.w=w;TW.h=h}
  if(!TW.tiles.length)return;const cv=g.canvas,o=TW.o||(TW.o=document.createElement('canvas'));if(o.width!=cv.width)o.width=cv.width;if(o.height!=cv.height)o.height=cv.height;
  const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,o.width,o.height);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);x.imageSmoothingEnabled=!pix;
- const ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=window.devicePixelRatio||1,amp=Math.min(9,2+1.5*ws)*drv('twa')/100*dp/za,tm=performance.now()/1000*drv('twp')/100,
+ const ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=MDPR(),amp=Math.min(9,2+1.5*ws)*drv('twa')/100*dp/za,tm=performance.now()/1000*drv('twp')/100,
   ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,sp=1.5+.25*ws,skn=document.documentElement.dataset.skin,ps=skn=='8'||skn=='16'?A.w*k/art.naturalWidth:0,sn=v=>ps?Math.round(v/ps)*ps:v;   // 8 and 16 Bit: steps of one picture pixel
  for(const [sx,sy,sw,sh,r] of TW.tiles){const u=(sx*V[0]+sy*V[1])/TW.w*9,s=.5+.5*Math.sin(u-tm*sp+r*.35),gu=.65+.35*Math.sin(tm*.41-u*.25),m=amp*s*gu,fl=amp*.15*Math.sin(tm*2.3+u*.8);
   x.drawImage(TW.c,sx,sy,sw,sh,ax+sx*fx+sn(V[0]*m-V[1]*fl),ay+sy*fy+sn(V[1]*m+V[0]*fl),sw*fx,sh*fy)}
@@ -1723,6 +1723,7 @@ function pixDraw(g,draw,bx,by,bw,bh,sk,pal){const m=g.getTransform(),s=m.a,px=Ma
   if(P.length){let b=0,bd=1e9;P.forEach((q,j)=>{const e=(a[i]-q[0])**2+(a[i+1]-q[1])**2+(a[i+2]-q[2])**2;if(e<bd){bd=e;b=j}});a[i]=P[b][0];a[i+1]=P[b][1];a[i+2]=P[b][2]}
   else if(sk=='8'){const q=nesQ(a[i],a[i+1],a[i+2]);a[i]=q>>16;a[i+1]=q>>8&255;a[i+2]=q&255}else{a[i]=(a[i]>>4)*17;a[i+1]=(a[i+1]>>4)*17;a[i+2]=(a[i+2]>>4)*17}}
  x.putImageData(d,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(c,X0,Y0,w*px,h*px);g.restore()}
+function MDPR(){return Math.min(2,window.devicePixelRatio||1)}
 function drArt(im){const b=drv('mbr')/100,c=drv('mco')/100,s=drv('msa')/100,hu=drv('mhu');if(b==1&&c==1&&s==1&&!hu)return im;const key=im.src+'|'+[b,c,s,hu];if(DRA.key===key&&DRA.cv)return DRA.cv;
  try{const w=im.naturalWidth,ht=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=ht;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,ht),a=d.data;
   const co=Math.cos(hu*Math.PI/180),si=Math.sin(hu*Math.PI/180),H=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072],
@@ -1740,7 +1741,7 @@ function drCSS(){let c='';const ch=k=>drv(k)!==DRF[k].d;
 window.TTG_DC=()=>{const b=drv('dbd'),o={st:drv('dst'),nm:drv('dnm'),no:drv('dno'),sn:drv('dsn')};o.b=drHex(b)=='#ffffff'?['#fdfdfb','#f2f2ed','#e4e4de','#f8f8f4']:[drMix(b,'#000',.008),drMix(b,'#000',.05),drMix(b,'#000',.105),drMix(b,'#000',.027)];return o};
 function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)return;
  const xmin=t.x0,xmax=t.x0+t.rows[0].length-1,ymax=t.y1,ymin=t.y1-t.rows.length+1,ul=Math.min(A.cl,A.c0+4*(xmin-.5)),ur=Math.max(A.cl+A.w,A.c0+4*(xmax+.5)),vt=Math.min(A.ct,A.r0-4*(ymax+.5)),vb=Math.max(A.ct+A.h,A.r0-4*(ymin-.5)),RW=(ur-ul)*k,RH=(vb-vt)*k;
- const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*(window.devicePixelRatio||1))),bw=Math.round(W0*sc2);
+ const FR=mapFrame(),ox=GC.ml+Math.round((FR[0]-RW)/2),oy=GC.mt+Math.round((FR[1]-RH)/2),W0=GC.ml+FR[0]+GC.mr,H0=GC.mt+FR[1]+GC.mb,wr=cv.parentElement,cw=(wr&&wr.clientWidth)||W0,cssW=Math.min(cw,2600),sc2=Math.max(1,Math.min(8,cssW/W0*MDPR())),bw=Math.round(W0*sc2);
  S.mapCW=cw;const X0=x=>ox+(A.c0+4*x-ul)*k,Y0=y=>oy+(A.r0-4*y-vt)*k,ZW=zoomView(W0,H0,X0,Y0,cssW),za=sc2*ZW.z,zm=Math.sqrt(ZW.z),bh=Math.round(bw*ZW.asp);ZW.m=zm;   // the view: zoom, top-left corner (map units), height/width
  if(cv.width!=bw)cv.width=bw;if(cv.height!=bh)cv.height=bh;
  const g0=cv.getContext('2d'),cs0=getComputedStyle(document.documentElement),cvar=(n,d)=>{try{return cs0.getPropertyValue(n).trim()||d}catch(e){return d}};
@@ -1764,7 +1765,7 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  {const v=szv('grn');g.globalAlpha=v==null?1:v/100}MC.labFn=null;MC.bandD=null;if(ZW.z<=1.001)GC.draw(g,X,Y,ox,oy,RW,RH,cvar('--mapt','#222222'));else MC.labFn=g=>{   // close-up: the grid numbers sit in clear strips along the visible edges, drawn after everything else (24 Dec 2026)
   {const v=szv('grn');g.globalAlpha=v==null?1:v/100}
   // the same font, size, colour, outline, numbering and hidden sides as the whole-hole numbers (Developer > Grid), on a backing in the map's background colour
-  const L=GC.lab,dp=window.devicePixelRatio||1,fs=Math.max(6,Math.round(L.s*sc2)),pad=3*dp,a0=g.globalAlpha,col=L.c||cvar('--mapt','#222222'),bk=cvar('--pn','#ffffff');
+  const L=GC.lab,dp=MDPR(),fs=Math.max(6,Math.round(L.s*sc2)),pad=3*dp,a0=g.globalAlpha,col=L.c||cvar('--mapt','#222222'),bk=cvar('--pn','#ffffff');
   g.setTransform(1,0,0,1,0,0);g.font=(L.it?'italic ':'')+L.w+' '+fs+'px '+L.fm;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   const lab=(t,x,y)=>{if(!t)return;g.globalAlpha=L.o*a0;
    if(L.sw>0){g.lineWidth=L.sw*2*sc2;g.strokeStyle=L.sc;g.strokeText(t,x,y+.5)}g.fillStyle=col;g.fillText(t,x,y+.5)};
@@ -3589,7 +3590,7 @@ function achDemo(k){if(!S.P||!S.P.length||!['play','holedone'].includes(S.ph)){a
 :root[data-skin="64"] .at .at1{font:400 13px/1.2 "Lilita One",sans-serif;letter-spacing:1.5px;color:#ffd93b;-webkit-text-stroke:2px #10235a;paint-order:stroke fill}
 :root[data-skin="64"] .at .at2 b{font:400 19px/1.1 "Lilita One",sans-serif;letter-spacing:.5px}
 :root[data-skin="64"] .at .at3{color:var(--ink);font-weight:800}
-:root[data-skin="hd"] .at{background:color-mix(in srgb,var(--pn) 86%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);color:var(--ink);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent);border-radius:22px;padding:11px 16px;font-family:"Nunito",system-ui,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(10,20,40,.22)}
+:root[data-skin="hd"] .at{background:color-mix(in srgb,var(--pn) 93%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent);border-radius:22px;padding:11px 16px;font-family:"Nunito",system-ui,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(10,20,40,.22)}
 :root[data-skin="hd"] .at .at1{font-weight:900;letter-spacing:1.5px;color:var(--ac)}
 :root[data-skin="hd"] .at .at2 b{font-weight:900;letter-spacing:-.2px}
 :root[data-skin="hd"] .at .at3{color:var(--ink);opacity:.8;font-weight:700}`;document.head.appendChild(st)})();
