@@ -1654,7 +1654,7 @@ function zoomButtons(cv){const par=cv.parentElement;if(!par)return;let zb=par.qu
    Every setting falls back to the value the game used before, so nothing changes until it is changed here. ===== */
 const DRP=[
  {k:'map',n:'Course picture',g:'course',d:'The hole artwork under the grid. Also tints the course cards and hole preview on the tee-up screen.',f:[['mbr','Brightness','n',100,40,160,5,'%'],['mco','Contrast','n',100,40,160,5,'%'],['msa','Color strength','n',100,0,200,5,'%'],['mhu','Hue shift','n',0,-180,180,5,'°']]},
- {k:'flag',n:'Flag and cup',g:'course',f:[['flc','Flag color','c',''],['flo','Flag outline','c','#000000'],['fpc','Pole color','c','#000000'],['fph','Pole height','n',16,6,40,1,'px'],['fls','Flag size','n',100,40,250,5,'%'],['cpc','Cup color','c','#000000'],['cps','Cup size','n',4,1,12,.5,'px']]},
+ {k:'flag',n:'Flag and cup',g:'course',f:[['flc','Flag color','c',''],['flo','Flag outline','c','#000000'],['fpc','Pole color','c','#000000'],['fph','Pole height','n',16,6,40,1,'px'],['fls','Flag size','n',100,40,250,5,'%'],['cpc','Cup color','c','#000000'],['cps','Cup size','n',4,1,12,.5,'px'],['flf','Flutter in the wind','b',1],['flw','How much it flutters','n',100,0,300,10,'%']]},
  {k:'tee',n:'Tee box marker',g:'course',d:'The square on the tee box of the player whose turn it is, in their ball color.',f:[['tsh','Show it','b',1],['tsz','Size','n',22,8,48,1,'px'],['tbc','Border color','c','#000000'],['tbw','Border thickness','n',2,0,8,.5,'px']]},
  {k:'ball',n:'Balls and turn ring',g:'course',f:[['bsz','Ball size','n',7,3,16,.5,'px'],['bfc','Fireball color (max power)','c','#ff8a1f'],['bsh','Shadow under a flying ball','n',35,0,100,5,'%'],['rgc','Turn ring color','c','#000000'],['rgw','Turn ring thickness','n',3,0,8,.5,'px'],['rgs','Turn ring size','n',11,6,30,1,'px']]},
  {k:'trail',n:'Shot trails',g:'course',d:'The dotted line each ball leaves behind.',f:[['tlw','Line thickness','n',2,.5,8,.5,'px'],['tld','Dash length (0 = solid)','n',3,0,20,1,'px'],['tlg','Gap','n',4,0,20,1,'px'],['tlf','Trails of finished players','n',45,0,100,5,'%'],['tlc','One color for every trail','c','']]},
@@ -1679,7 +1679,9 @@ const DRA={};
    in waves that roll across the hole in the wind's direction, over the course picture and under the grid lines, balls and flag.
    Calm holes stay still. Drawing only: nothing in the game changes. */
 const TW={key:'',c:null,o:null,tiles:null};
-function twOn(){try{return !!drv('tws')&&drv('twa')>0&&S.ph=='play'&&H[S.h]&&H[S.h][3]>0&&!S.dxHide&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
+function mvOk(){return S.ph=='play'&&H[S.h]&&H[S.h][3]>0&&!S.dxHide&&!document.documentElement.classList.contains('noanim')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function twOn(){try{return !!drv('tws')&&drv('twa')>0&&mvOk()}catch(e){return false}}
+function flagOn(){try{return !!drv('flf')&&mvOk()}catch(e){return false}}
 const TC8=[[[61,127,36],[25,155,0]],[[61,127,36]],[[50,79,0]],[[26,129,7],[25,156,0]]];   // tree colours in each course's small (8 Bit) pictures
 function treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A){if(!imOk||!twOn())return;const pix=art===t.im,M=pix?null:vzMask();if(!pix&&(!M||!M.tree))return;   // 8 Bit: its own picture's trees; other looks: the tree mask from the HD picture
  const key=[M?M.key:'',art.src,drArtKey(),pix,document.documentElement.hasAttribute('data-night')].join('|');
@@ -1696,14 +1698,26 @@ function treeSway(g,t,art,imOk,ZW,za,ox,oy,ul,vt,k,A){if(!imOk||!twOn())return;c
   TW.key=key;TW.tiles=tl;TW.w=w;TW.h=h}
  if(!TW.tiles.length)return;const cv=g.canvas,o=TW.o||(TW.o=document.createElement('canvas'));if(o.width!=cv.width)o.width=cv.width;if(o.height!=cv.height)o.height=cv.height;
  const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,o.width,o.height);x.setTransform(za,0,0,za,-za*ZW.vx,-za*ZW.vy);x.imageSmoothingEnabled=!pix;
- const ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=window.devicePixelRatio||1,amp=Math.min(4.5,.8+.6*ws)*drv('twa')/100*dp/za,tm=performance.now()/1000*drv('twp')/100,
-  ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,sp=1.5+.25*ws;
- for(const [sx,sy,sw,sh,r] of TW.tiles){const u=(sx*V[0]+sy*V[1])/TW.w*9,s=.5+.5*Math.sin(u-tm*sp+r*.9),gu=.6+.4*Math.sin(tm*.41-u*.25),m=amp*s*gu,fl=amp*.18*Math.sin(tm*2.3+r*6);
-  x.drawImage(TW.c,sx,sy,sw,sh,ax+sx*fx+V[0]*m-V[1]*fl,ay+sy*fy+V[1]*m+V[0]*fl,sw*fx,sh*fy)}
+ const ws=H[S.h][3],V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[H[S.h][2]]||[0,1],dp=window.devicePixelRatio||1,amp=Math.min(9,2+1.5*ws)*drv('twa')/100*dp/za,tm=performance.now()/1000*drv('twp')/100,
+  ax=ox+(A.cl-ul)*k,ay=oy+(A.ct-vt)*k,fx=A.w*k/TW.w,fy=A.h*k/TW.h,sp=1.5+.25*ws,skn=document.documentElement.dataset.skin,ps=skn=='8'||skn=='16'?A.w*k/art.naturalWidth:0,sn=v=>ps?Math.round(v/ps)*ps:v;   // 8 and 16 Bit: steps of one picture pixel
+ for(const [sx,sy,sw,sh,r] of TW.tiles){const u=(sx*V[0]+sy*V[1])/TW.w*9,s=.5+.5*Math.sin(u-tm*sp+r*.35),gu=.65+.35*Math.sin(tm*.41-u*.25),m=amp*s*gu,fl=amp*.15*Math.sin(tm*2.3+u*.8);
+  x.drawImage(TW.c,sx,sy,sw,sh,ax+sx*fx+sn(V[0]*m-V[1]*fl),ay+sy*fy+sn(V[1]*m+V[0]*fl),sw*fx,sh*fy)}
  x.setTransform(1,0,0,1,0,0);if(MC.gl){const v=szv('gro');x.globalCompositeOperation='source-atop';x.globalAlpha=v==null?.22:v/100;x.drawImage(MC.gl,0,0);x.globalAlpha=1}   // the grid lines stay over the trees
  x.globalCompositeOperation='destination-out';(MC.labR||[]).forEach(q=>x.fillRect(...q));x.globalCompositeOperation='source-over';   // and the close-up's edge numbers stay on top
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(o,0,0);g.restore()}
-(function(){let last=0;const f=now=>{requestAnimationFrame(f);if(now-last<80)return;last=now;if(document.hidden||S.an||!twOn()||!$('#cv'))return;try{map()}catch(e){}};requestAnimationFrame(f)})();
+(function(){let last=0;const f=now=>{requestAnimationFrame(f);if(now-last<80)return;last=now;if(document.hidden||S.an||!(twOn()||flagOn())||!$('#cv'))return;try{map()}catch(e){}};requestAnimationFrame(f)})();
+/* pixel art for things drawn in code (the flag in 8 and 16 Bit): drawn small, snapped to the look's colours, then blown up
+   with hard edges, the same way the visitors are. bx..bh: the area, in the units the canvas is drawing in. */
+const PXD={};
+function pixDraw(g,draw,bx,by,bw,bh,sk,pal){const m=g.getTransform(),s=m.a,px=Math.max(1.5,(sk=='8'?drv('vpx8'):drv('vpx16'))*s);
+ const X0=Math.floor((m.a*bx+m.e)/px)*px,Y0=Math.floor((m.d*by+m.f)/px)*px,w=Math.max(1,Math.ceil(bw*s/px)+1),h=Math.max(1,Math.ceil(bh*s/px)+1);
+ const c=PXD.c||(PXD.c=document.createElement('canvas'));if(c.width!=w)c.width=w;if(c.height!=h)c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.setTransform(s/px,0,0,s/px,(m.e-X0)/px,(m.f-Y0)/px);draw(x);
+ const P=(pal||[]).map(c=>{x.fillStyle='#000';x.fillStyle=c;const v=x.fillStyle;if(v[0]=='#')return [parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16)];const n=v.match(/[\d.]+/g)||[0,0,0];return [+n[0],+n[1],+n[2]]});   // the exact colours of the thing drawn: every pixel takes the nearest one
+ const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){if(a[i+3]<110){a[i+3]=0;continue}a[i+3]=255;
+  if(P.length){let b=0,bd=1e9;P.forEach((q,j)=>{const e=(a[i]-q[0])**2+(a[i+1]-q[1])**2+(a[i+2]-q[2])**2;if(e<bd){bd=e;b=j}});a[i]=P[b][0];a[i+1]=P[b][1];a[i+2]=P[b][2]}
+  else if(sk=='8'){const q=nesQ(a[i],a[i+1],a[i+2]);a[i]=q>>16;a[i+1]=q>>8&255;a[i+2]=q&255}else{a[i]=(a[i]>>4)*17;a[i+1]=(a[i+1]>>4)*17;a[i+2]=(a[i+2]>>4)*17}}
+ x.putImageData(d,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(c,X0,Y0,w*px,h*px);g.restore()}
 function drArt(im){const b=drv('mbr')/100,c=drv('mco')/100,s=drv('msa')/100,hu=drv('mhu');if(b==1&&c==1&&s==1&&!hu)return im;const key=im.src+'|'+[b,c,s,hu];if(DRA.key===key&&DRA.cv)return DRA.cv;
  try{const w=im.naturalWidth,ht=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=ht;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,ht),a=d.data;
   const co=Math.cos(hu*Math.PI/180),si=Math.sin(hu*Math.PI/180),H=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072],
@@ -1759,7 +1773,9 @@ function map(){const t=T[S.h],A=t.a,k=6,cs=4*k,GC=gridCfg(t),cv=$('#cv');if(!cv)
  const h=hole(),cp=S.P[S.cur],now=performance.now(),an=S.an&&now-S.an.t0<S.an.dur?S.an:null;S.mg={w0:W0,h0:H0,sc:cssW/W0,bx:X(cp.x),by:Y(cp.y),hx:X(h[0]),hy:Y(h[1])};
  if(!S.dxHide&&drv('tsh')){const z=drv('tsz'),hz=z/2,tw=drv('tbw');g.fillStyle=COL[cp.nm]||'#fff';g.fillRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z);if(tw>0){g.strokeStyle=drv('tbc');g.lineWidth=tw;g.strokeRect(X(cp.sx)-hz,Y(cp.sy)-hz,z,z)}}
  {const wd=H[S.h][2],ws=H[S.h][3],hx=X(h[0]),hy=Y(h[1]),fz=drv('fls')/100,ph=drv('fph'),ty=hy-ph,V={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]}[wd]||[0,1],u=ws?V:[.3,.95],ln=(ws?7+ws*4:6)*fz,q=[-u[1],u[0]],bw=(ws?4:3)*fz,mx=hx+u[0]*ln*.5,my=ty+u[1]*ln*.5;
-  g.fillStyle=drv('fpc');g.fillRect(hx-1,ty,2,ph);g.beginPath();g.moveTo(hx+q[0]*bw,ty+q[1]*bw);g.quadraticCurveTo(mx+q[0]*3*fz,my+q[1]*3*fz,hx+u[0]*ln,ty+u[1]*ln);g.quadraticCurveTo(mx-q[0]*3*fz,my-q[1]*3*fz,hx-q[0]*bw,ty-q[1]*bw);g.closePath();g.fillStyle=drv('flc')||cvar('--flag','#e00');g.fill();g.strokeStyle=drv('flo');g.lineWidth=1;g.stroke();g.beginPath();g.arc(hx,hy,drv('cps'),0,7);g.fillStyle=drv('cpc');g.fill()}
+  const FT=now/1000*(5+1.6*ws),fa=flagOn()?(.9+.45*ws)*fz*drv('flw')/100:0,w1=fa*Math.sin(FT),w2=fa*.8*Math.sin(FT-1.3),sh=1-(fa?.07*(.5+.5*Math.sin(2*FT+.4)):0),tx=hx+u[0]*ln*sh+q[0]*w2,tyy=ty+u[1]*ln*sh+q[1]*w2;   // flutter: a wave runs down the flag, the tip snaps
+  let pxm=0;const fd=g=>{g.fillStyle=drv('fpc');g.fillRect(hx-1,ty,2,ph);g.beginPath();g.moveTo(hx+q[0]*bw,ty+q[1]*bw);g.quadraticCurveTo(mx+q[0]*(3*fz+w1),my+q[1]*(3*fz+w1),tx,tyy);g.quadraticCurveTo(mx-q[0]*(3*fz-w1),my-q[1]*(3*fz-w1),hx-q[0]*bw,ty-q[1]*bw);g.closePath();g.fillStyle=drv('flc')||cvar('--flag','#e00');g.fill();if(!pxm){g.strokeStyle=drv('flo');g.lineWidth=1;g.stroke()}g.beginPath();g.arc(hx,hy,drv('cps'),0,7);g.fillStyle=drv('cpc');g.fill()};
+  const skn=document.documentElement.dataset.skin;if(skn=='8'||skn=='16'){const r=Math.max(ln,ph)+14*fz+8;try{pxm=1;pixDraw(g,fd,hx-r,ty-r,2*r,ph+2*r+drv('cps'),skn,[drv('flc')||cvar('--flag','#e00'),drv('fpc'),drv('cpc')])}catch(e){pxm=0;fd(g)}}else fd(g)}
  const ord=S.P.map((p,i)=>i).sort((a,b)=>(a==S.cur)-(b==S.cur));
  const line=(pts,c,fade)=>{g.save();if(fade)g.globalAlpha=drv('tlf')/100;g.strokeStyle=drv('tlc')||c;{const dl=drv('tld'),gp=drv('tlg');g.setLineDash(dl>0&&gp>0?[dl,gp]:[])}g.lineWidth=drv('tlw');g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([]);g.restore()};   // a finished player's trail stays, a little lighter
  /* balls sharing a square: split the ball between the players' colours; on one of their turns, that player's colour shows */
