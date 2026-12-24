@@ -635,6 +635,9 @@ html:root .p>.big.pch .mg{margin:0!important;justify-content:flex-start;flex-wra
 html:root .g>.inf{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:space-evenly!important;align-items:stretch!important;row-gap:6px;column-gap:10px}
 html:root .g>.inf .ip{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.15;text-align:center}   /* labels share a top line, values a bottom line */
 html:root .g>.inf .ip>*{margin:0 2px!important}html:root .g>.inf>b.ic-title,html:root .g>.inf>b:first-child{display:none}
+html:root #dvprev .p.inf{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:space-evenly!important;align-items:stretch!important;row-gap:6px;column-gap:10px;text-align:center;line-height:1.9;padding:6px 10px;width:auto!important;max-width:100%}
+html:root #dvprev .p.inf br{display:none}html:root #dvprev .p.inf>b:first-child,html:root #dvprev .p.inf>b.ic-title{display:none}
+html:root #dvprev .p.inf .ip{display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.15;text-align:center}html:root #dvprev .p.inf .ip>*{margin:0 2px!important}:root #dvprev .p.inf .big{font-size:19px!important}
 .dvclip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.dvbef.on{outline:3px solid var(--ac)}.dvcr i{font-style:normal;opacity:.8}.tmprevw{max-width:440px;margin:6px 0 10px}.tmprevw .tmt{pointer-events:none;cursor:default}.dvr.tmcr{display:flex;align-items:center;gap:8px}.dvr.tmcr label{min-width:130px}.dvr.tmcr input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}.dvr.tmcr small{opacity:.7;font-size:11px}.dxl canvas{border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}   /* the 3D dice are drawn on a canvas laid over the course: no skin frame on it */
 @media (orientation:landscape) and (max-height:500px){
  h1{font-size:22px!important;margin:2px 0 4px!important;line-height:1.15!important}#top{margin-bottom:4px!important}#top button{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
@@ -3119,7 +3122,7 @@ function drRow(f){const r=(DEV.dr||{}),v=drv(f.k),set=f.t=='c'?(f.k in r||(f.k+'
  if(f.t=='b')return tgl(!!v,"drSet("+q+","+(v?0:1)+")",f.l,'');
  return '<div class="dvr drr" data-k="'+f.k+'"><label for="dr_'+f.k+'">'+f.l+'</label><input id="dr_'+f.k+'" type="text" maxlength="40" value="'+dvEsc(v)+'" onchange="drSet('+q+',this.value)" style="flex:1;min-width:0">'+rs+'</div>'}
 function drEditor(pk){const P=DRP.find(p=>p.k==pk);if(!P)return '';const play=S.ph=='play'&&!!$('#cv');let sh='';
- if(pk=='vis')sh=play?'<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+[['animal','Animal'],['gull','Gull'],['geese','Geese'],['hawk','Hawk'],['prop','Plane'],['jet','Jet'],['banner','Banner plane']].map(o=>'<button onclick="vzSend(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>':'<p class="dvd">Start a round to send a visitor across the course.</p>';
+ if(pk=='vis')sh=play?'<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+[['animal','Animal'],['fish','Fish'],['gull','Gull'],['geese','Geese'],['hawk','Hawk'],['prop','Plane'],['jet','Jet'],['banner','Banner plane']].map(o=>'<button onclick="vzSend(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>':'<p class="dvd">Start a round to send a visitor across the course.</p>';
  else if(pk=='dice')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span><button onclick="drDice()">🎲 Roll sample dice</button></div>';
  else if(pk=='fx'||pk=='sa')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span>'+(pk=='fx'?[['b1','🐦 Birdie'],['b2','🦅 Eagle'],['b3','🕊️ Albatross'],['ace','⛳ Hole in one'],['party','🎉 End of round']]:[['s0','Par'],['s1','Bogey'],['s2','Double'],['s3','Triple'],['s4','Quadruple'],['s5','+5']]).map(o=>'<button onclick="drFx(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div><p class="dvd">Needs a round in progress. The settings close so you can watch.</p>';
  else if(pk=='cred')sh='<div class="dvtop dvpvb"><span class="dvl">Show it</span><button onclick="'+dvEsc(BOXR.crd.show)+'">🎬 Roll the credits</button></div>';
@@ -3412,7 +3415,8 @@ const ACH=[
  ['short','🎯','Short Game','Hole out from 3 squares or less','Little putting flourish at the cup'],
  ['long','CLUB','Long Ball','Hit a shot longer than 20 squares','Gold club icon'],
  ['max','💥','Max Power','Roll the top number with a Driver or Wood','Your ball turns into a fireball on the arc'],
- ['snow','⛄','Snowman','Score an 8 on a hole','Snowman badge']];
+ ['snow','⛄','Snowman','Score an 8 on a hole','Snowman badge'],
+ ['fright','🐾','Frightened a Friend','Land a ball within one square of an animal visitor and scare it off','Paw-print badge']];
 const AK={};ACH.forEach(a=>AK[a[0]]=a);
 const aic=k=>AK[k][1]=='CLUB'?GOLDCLUB:AK[k][1];
 const cheb=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
@@ -3782,40 +3786,94 @@ function vzPix(o){const sk=document.documentElement.dataset.skin;if(sk!='8'&&sk!
  x.putImageData(d,0,0);const f=o.getContext('2d');f.save();f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);f.imageSmoothingEnabled=false;f.drawImage(c,0,0,w*px,h*px);f.restore()}
 function vzOn(){const r=document.documentElement;return !!drv('vson')&&!r.classList.contains('noanim')&&S.ph=='play'&&!!$('#cv')&&!!S.vzG}
 function vzSq(cx,cy){const G=S.vzG,A=G.A,t=G.t,ax=(cx+G.ox)/G.k+G.ul-G.ox/G.k,ay=cy/G.k+G.vt,sx=Math.round((ax-A.c0)/4),sy=Math.round((A.r0-ay)/4),r=t.rows[t.y1-sy];return r?r[sx-t.x0]||'.':'.'}
-function vzPick(want){const w=want||(()=>{const r=Math.random();return r<.5?'animal':r<.83?['gull','geese','hawk'][(Math.random()*3)|0]:['prop','jet','banner'][(Math.random()*3)|0]})();
+function vzPick(want){let w=want||(()=>{const r=Math.random();return r<.4?'animal':r<.58?'fish':r<.85?['gull','geese','hawk'][(Math.random()*3)|0]:['prop','jet','banner'][(Math.random()*3)|0]})();
  const G=S.vzG,dir=Math.random()<.5?1:-1;
+ if(w=='fish'){if(vzFish(dir))return;if(want)return;w='animal'}
  if(w=='animal'){const n=COURSES[S.course||0].n;let V=VIS.Tropical;for(const k in VIS)if(n.startsWith(k))V=VIS[k];
-  let best=null;for(let j=0;j<14;j++){const y=G.RH*rnd(.3,.88);let wt=0,c=0;for(let x=0;x<G.RW;x+=6){const q=vzSq(x,y);if(q=='.')continue;c++;if(q=='W')wt++}const sc=c?wt/c:1;if(!best||sc<best.sc)best={y,sc}}
+  const bh=95*V.z*SZ*drv('vsa')/100;   // how tall the animal stands: its lane must be clear of buildings from its feet to its head
+  let best=null;for(let j=0;j<30;j++){const y=G.RH*rnd(.3,.88);let wt=0,c=0,bd=0;for(let x=0;x<G.RW;x+=6){const q=vzSq(x,y);if(q!='.'){c++;if(q=='W')wt++}for(let yy=y-bh;yy<=y+2;yy+=bh/4)if(vzBld(x,yy)){bd++;break}}const sc=(c?wt/c:1)+(bd?10:0);if(!best||sc<best.sc)best={y,sc,bd}}
+  if(best.bd){if(want)return;vzPick(['gull','geese','hawk'][(Math.random()*3)|0]);return}   // no lane clears the buildings on this hole: a bird comes instead
   const m=60,stop=Math.random()<.6?G.RW*rnd(.28,.72):null;
   VZ.cr={...V,v:V.v*POS,dir,x:dir>0?-m:G.RW+m,y:best.y,dist:0,seed:Math.random()*1e4,curves:null,state:'walk',stopX:stop,it:0,idur:rnd(5,9)}}
  else{const F=FLY[w],ang=rnd(-.12,.12);VZ.cr={k:w,fly:1,...F,v:F.v*POS,dir,x:dir>0?-150:G.RW+150,y:G.RH*rnd(.18,.82),vy:F.v*POS*Math.sin(ang),t:0,trail:[],seed:Math.random()*1e4,z:1}}}
+/* ---- fish (23 Dec 2026): jump out of the water in arcs. The water decides the fish: open sea, a pond or a river ---- */
+const FISH={ocean:[['mahi','#2fb4a6','#f2d23c','#1d6f8a'],['flying','#3d7fd6','#d9e8f7','#24508f']],pond:[['bass','#5f8f3a','#d8d9a8','#2f4d1d'],['koi','#f26b1d','#fff4e6','#c93d0c']],river:[['trout','#8a9a68','#e9a6a0','#4d5a33'],['salmon','#b6bcc4','#f0a07a','#5d6670']]};
+function vzWater(cx,cy){const M=vzMask();if(!M||!M.wat)return null;const q=vzCell(cx,cy);if(!q||!M.wat[q[1]])return null;M.wkind=M.wkind||{};const id=q[1];if(M.wkind[id])return M.wkind[id];
+ const ww=M.ww,wh=M.wh,seen=new Uint8Array(ww*wh),st=[id];seen[id]=1;let n=0,x0=1e9,x1=-1,y0=1e9,y1=-1,edge=0;
+ while(st.length&&n<200000){const p=st.pop();n++;const x=p%ww,y=(p/ww)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x==0||y==0||x==ww-1||y==wh-1)edge++;
+  for(const d of[1,-1,ww,-ww]){const q2=p+d;if(q2<0||q2>=ww*wh||seen[q2]||!M.wat[q2])continue;if((d==1&&x==ww-1)||(d==-1&&x==0))continue;seen[q2]=1;st.push(q2)}}
+ const box=(x1-x0+1)*(y1-y0+1),fill=n/box,big=n>ww*wh*.12,trop=(COURSES[S.course||0].n||'').startsWith('Tropical');
+ const kind=trop&&big?'ocean':(fill<.42||edge>0)&&!(!edge&&fill>.5)?'river':'pond';   // thin or running off the map: river; enclosed and round: pond; the open sea at Tropical Paradise
+ for(let p=0;p<seen.length;p++)if(seen[p])M.wkind[p]=kind;return kind}
+function vzFish(dir){const G=S.vzG,M=vzMask();if(!M||!M.wat)return false;const sz=SZ*drv('vsa')/100,len=34*sz/.43*.6,ht=26*sz/.43*.6,jumps=1+((Math.random()*3)|0);
+ for(let tries=0;tries<60;tries++){const x=G.RW*rnd(.06,.94),y=G.RH*rnd(.12,.92);let ok=true;for(let j=0;j<=jumps&&ok;j++){const xx=x+dir*len*1.15*j;if(!vzWet(xx,y)||vzBridge(xx,y)||xx<4||xx>G.RW-4)ok=false}if(!ok)continue;
+  const kind=vzWater(x,y)||'pond',L=FISH[kind],sp=L[(Math.random()*L.length)|0];
+  VZ.cr={k:'fish',fish:1,kind,sp,x0:x,y0:y,dir,len,ht,jumps,jt:1.05,gap:.55,t:0,z:sz,last:-1,splash:{}};return true}
+ return false}
+function fishPos(c){const per=c.jt+c.gap,i=Math.floor(c.t/per),u=(c.t-i*per)/c.jt;if(i>=c.jumps||u>1)return {i,air:false};const sx=c.x0+c.dir*c.len*1.15*i;
+ return {i,air:true,u,x:sx+c.dir*c.len*u,y:c.y0-c.ht*4*u*(1-u),ang:Math.atan2(-c.ht*4*(1-2*u),c.dir*c.len),sx,ex:sx+c.dir*c.len}}
+function fishDraw(f,c){const P=fishPos(c);if(!P.air)return;const [nm,body,belly,dark]=c.sp,z=c.z/.43*.6;f.save();f.translate(P.x,P.y);f.rotate(P.ang);f.scale(z,z*(c.dir));
+ const L=nm=='mahi'?15:nm=='salmon'||nm=='trout'?13:nm=='koi'?12:11;
+ f.fillStyle=body;f.beginPath();f.ellipse(0,0,L,L*.34,0,0,7);f.fill();f.fillStyle=belly;f.beginPath();f.ellipse(1,L*.14,L*.78,L*.16,0,0,7);f.fill();
+ f.fillStyle=dark;f.beginPath();f.moveTo(-L*.88,0);f.lineTo(-L*1.42,-L*.42);f.lineTo(-L*1.25,0);f.lineTo(-L*1.42,L*.42);f.closePath();f.fill();   // tail
+ f.beginPath();f.moveTo(-L*.2,-L*.3);f.quadraticCurveTo(L*.1,-L*.62,L*.4,-L*.3);f.closePath();f.fill();   // back fin
+ if(nm=='flying'){f.fillStyle='rgba(220,235,250,.85)';f.beginPath();f.moveTo(L*.2,0);f.lineTo(-L*.3,-L*.95);f.lineTo(-L*.6,-L*.2);f.closePath();f.fill()}
+ if(nm=='mahi'){f.fillStyle=dark;f.beginPath();f.moveTo(L*.55,-L*.32);f.lineTo(-L*.75,-L*.28);f.lineTo(-L*.7,-L*.42);f.quadraticCurveTo(L*.1,-L*.58,L*.6,-L*.4);f.fill()}
+ if(nm=='koi'){f.fillStyle='#ffffff';f.beginPath();f.ellipse(-L*.25,-L*.06,L*.22,L*.15,0,0,7);f.fill()}
+ if(nm=='trout'||nm=='salmon'){f.fillStyle='rgba(30,30,30,.55)';for(let k=0;k<5;k++){f.beginPath();f.arc(-L*.5+k*L*.22,-L*.12+(k%2)*L*.08,L*.035,0,7);f.fill()}if(nm=='trout'){f.fillStyle='rgba(220,90,110,.6)';f.fillRect(-L*.7,-L*.03,L*1.3,L*.09)}}
+ f.fillStyle='#111';f.beginPath();f.arc(L*.62,-L*.06,L*.07,0,7);f.fill();f.fillStyle='rgba(255,255,255,.35)';f.beginPath();f.ellipse(L*.1,-L*.15,L*.45,L*.06,0,0,7);f.fill();
+ f.restore();
+ if(P.u<.18||P.u>.82){const tx=P.u<.5?P.sx:P.ex,a=P.u<.5?1-P.u/.18:(P.u-.82)/.18;f.fillStyle='rgba(255,255,255,'+(.7*a)+')';for(let k=0;k<5;k++){const ang=-Math.PI*(.15+k*.175),r=6*z+8*z*(1-a);f.beginPath();f.arc(tx+Math.cos(ang)*r,c.y0+Math.sin(ang)*r*.8,1.4*z,0,7);f.fill()}}}   // spray at the take-off and the splash-down
 /* tree and water masks, read from the hole artwork's own pixels: tree colors per course, water = clearly blue */
 const TCOL=[[[25,155,0],[139,126,37]],[[61,127,36]],[[50,79,0],[103,103,22]],[[26,129,7],[25,156,0]]],VM={key:null};
-const BRC=[[[236,241,181],[203,207,155],[226,230,173]],[[109,111,64],[79,80,46]],[],[[108,89,26]]];   // what visitors walk on over water: the dam (Coyote Canyon), bridges (Fairway Falls), docks (Tropical Paradise)
+const BRC=[[[236,241,181],[203,207,155],[226,230,173]],[[109,111,64],[79,80,46]],[],[[108,89,26]]];
+/* buildings (23 Dec 2026), read from the HD artwork like trees and water: the clubhouse (Coyote Canyon), gazebo and grandstand (Fairway Falls),
+   lodge and hut (Grizzly Peak), tiki and over-water huts (Tropical Paradise). Thin lines of the same colours (paths) are left out. */
+const BLC=[[[200,205,144],[81,83,62],[250,255,191]],[[169,169,169],[219,59,38],[117,27,13],[137,89,109],[193,77,52],[107,189,209],[47,111,174],[94,94,94],[206,206,206],[232,243,254],[255,255,255],[165,42,22]],[[109,98,0],[88,79,0]],[[218,198,53],[192,175,52],[233,213,63]]];   // what visitors walk on over water: the dam (Coyote Canyon), bridges (Fairway Falls), docks (Tropical Paradise)
 function vzMask(){const G=S.vzG;if(!G)return null;const t=G.t,im=holeArtK(t,'256');if(!im||!im.complete||!im.naturalWidth)return null;const key=im.src;if(VM.key===key)return VM;
- VM.key=key;VM.tree=null;VM.wat=null;const ci0=Math.max(0,COURSES.findIndex(c=>c.T.includes(t))),ci=COURSES[ci0]&&COURSES[ci0].look!=null?COURSES[ci0].look:ci0,cols=TCOL[ci]||[],bc=BRC[ci]||[],brn=new Uint8Array((Math.min(im.naturalWidth,1984)>>2)*(Math.round(im.naturalHeight*Math.min(im.naturalWidth,1984)/im.naturalWidth)>>2));
+ VM.key=key;VM.tree=null;VM.wat=null;VM.bld=null;VM.wkind=null;const ci0=Math.max(0,COURSES.findIndex(c=>c.T.includes(t))),ci=COURSES[ci0]&&COURSES[ci0].look!=null?COURSES[ci0].look:ci0,cols=TCOL[ci]||[],bc=BRC[ci]||[],bl=BLC[ci]||[],brn=new Uint8Array((Math.min(im.naturalWidth,1984)>>2)*(Math.round(im.naturalHeight*Math.min(im.naturalWidth,1984)/im.naturalWidth)>>2));
  const w=Math.min(im.naturalWidth,1984),h=Math.round(im.naturalHeight*w/im.naturalWidth),tc=document.createElement('canvas');tc.width=w;tc.height=h;
  const x=tc.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(im,0,0,w,h);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return VM}
- const a=d.data,ww=w>>2,wh=h>>2,cnt=new Uint8Array(ww*wh);
+ const a=d.data,ww=w>>2,wh=h>>2,cnt=new Uint8Array(ww*wh),bcn=new Uint8Array(ww*wh);
  for(let i=0,p=0;i<a.length;i+=4,p++){const r=a[i],g=a[i+1],b=a[i+2];let tr=0;for(const q of cols)if(Math.abs(r-q[0])+Math.abs(g-q[1])+Math.abs(b-q[2])<=12){tr=1;break}
   if(b>150&&b>r+80&&b>g+40){const px=p%w,py=(p/w)|0;if(px>>2<ww&&py>>2<wh)cnt[(py>>2)*ww+(px>>2)]++}
-  for(const q of bc)if(Math.abs(r-q[0])+Math.abs(g-q[1])+Math.abs(b-q[2])<=10){const px=p%w,py=(p/w)|0;if(px>>2<ww&&py>>2<wh)brn[(py>>2)*ww+(px>>2)]++;break}a[i+3]=tr?255:0}
+  for(const q of bc)if(Math.abs(r-q[0])+Math.abs(g-q[1])+Math.abs(b-q[2])<=10){const px=p%w,py=(p/w)|0;if(px>>2<ww&&py>>2<wh)brn[(py>>2)*ww+(px>>2)]++;break}
+  for(const q of bl)if(Math.abs(r-q[0])+Math.abs(g-q[1])+Math.abs(b-q[2])<=6){const px=p%w,py=(p/w)|0;if(px>>2<ww&&py>>2<wh)bcn[(py>>2)*ww+(px>>2)]++;break}a[i+3]=tr?255:0}
  {const n=w*h,R=12,L=new Uint8Array(n),Rt=new Uint8Array(n),U=new Uint8Array(n),D=new Uint8Array(n),T=i=>a[i*4+3]>0;   // fill small holes inside tree shapes (hollow bushes)
   for(let y=0;y<h;y++){let l=99,r=99;for(let x=0;x<w;x++){const i=y*w+x;l=T(i)?0:Math.min(99,l+1);L[i]=l}for(let x=w-1;x>=0;x--){const i=y*w+x;r=T(i)?0:Math.min(99,r+1);Rt[i]=r}}
   for(let x=0;x<w;x++){let u=99,dd=99;for(let y=0;y<h;y++){const i=y*w+x;u=T(i)?0:Math.min(99,u+1);U[i]=u}for(let y=h-1;y>=0;y--){const i=y*w+x;dd=T(i)?0:Math.min(99,dd+1);D[i]=dd}}
   for(let i=0;i<n;i++)if(L[i]&&L[i]<=R&&Rt[i]<=R&&U[i]<=R&&D[i]<=R)a[i*4+3]=255}
  x.putImageData(d,0,0);const wat=new Uint8Array(ww*wh);for(let q=0;q<wat.length;q++)wat[q]=cnt[q]>=8?1:0;
  const brg=new Uint8Array(ww*wh);for(let yy=0;yy<wh;yy++)for(let xx=0;xx<ww;xx++){if(brn[yy*ww+xx]<2)continue;for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++){const X=xx+k,Y=yy+j;if(X>=0&&Y>=0&&X<ww&&Y<wh)brg[Y*ww+X]=1}}   // bridge planks and rails, widened a little so a visitor's feet at the edge still count as on the bridge
- Object.assign(VM,{tree:tc,wat,brg,ww,wh});return VM}
+ const bld=(()=>{const B=new Uint8Array(ww*wh);for(let q=0;q<B.length;q++)B[q]=bcn[q]>=9?1:0;
+  const E=new Uint8Array(ww*wh),R=ci==3?6:4;   // Tropical Paradise: its wide plank bridges share the huts' thatch colour
+ for(let y=R;y<wh-R;y++)for(let x=R;x<ww-R;x++){let ok=1;for(let j=-R;j<=R&&ok;j++)for(let k=-R;k<=R;k++)if(!B[(y+j)*ww+x+k]){ok=0;break}E[y*ww+x]=ok}   // drop paths and specks: keep only solid blocks
+  const D=new Uint8Array(ww*wh),G2=R+3;for(let y=0;y<wh;y++)for(let x=0;x<ww;x++){if(!E[y*ww+x])continue;for(let j=-G2;j<=G2;j++)for(let k=-G2;k<=G2;k++){const X=x+k,Y=y+j;if(X>=0&&Y>=0&&X<ww&&Y<wh)D[Y*ww+X]=1}}return D})();
+ Object.assign(VM,{tree:tc,wat,brg,bld,ww,wh});return VM}
+function vzCell(cx,cy){const M=vzMask(),G=S.vzG;if(!M)return null;const A=G.A,ax=cx/G.k+G.ul,ay=cy/G.k+G.vt,ix=Math.floor((ax-A.cl)/A.w*M.ww),iy=Math.floor((ay-A.ct)/A.h*M.wh);return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh?[M,iy*M.ww+ix]:null}
+function vzBld(cx,cy){const q=vzCell(cx,cy);return !!(q&&q[0].bld&&q[0].bld[q[1]])}
+/* the game square under a point on the visitor layer */
+function vzGrid(cx,cy){const G=S.vzG,A=G.A,ax=cx/G.k+G.ul,ay=cy/G.k+G.vt;return [Math.round((ax-A.c0)/4),Math.round((A.r0-ay)/4)]}
 function vzBridge(cx,cy){const M=vzMask(),G=S.vzG;if(!M||!M.brg)return false;const A=G.A,ax=cx/G.k+G.ul,ay=cy/G.k+G.vt,ix=Math.floor((ax-A.cl)/A.w*M.ww),iy=Math.floor((ay-A.ct)/A.h*M.wh);return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh&&!!M.brg[iy*M.ww+ix]}
 function vzWet(cx,cy){if(vzBridge(cx,cy))return false;const M=vzMask(),G=S.vzG;if(!M||!M.wat)return vzSq(cx,cy)=='W';const A=G.A,ax=cx/G.k+G.ul,ay=cy/G.k+G.vt,ix=Math.floor((ax-A.cl)/A.w*M.ww),iy=Math.floor((ay-A.ct)/A.h*M.wh);
  return ix>=0&&iy>=0&&ix<M.ww&&iy<M.wh&&!!M.wat[iy*M.ww+ix]}
 let VSC=null;
+/* a ball that lands within one square of an animal visitor scares it off (23 Dec 2026): it bolts away from the ball, and the golfer earns Frightened a Friend */
+function vzScare(c){if(!S.P||!S.P.length)return;VZ.lens=VZ.lens||{};const key=(S.course||0)+'|'+S.h;if(VZ.lensKey!==key){VZ.lensKey=key;VZ.lens={};VZ.land=null}
+ S.P.forEach((p,i)=>{const n=(p.path||[]).length;if(VZ.lens[i]==null){VZ.lens[i]=n;return}if(n>VZ.lens[i]){VZ.lens[i]=n;VZ.land={i,x:p.x,y:p.y}}});
+ if(!VZ.land||S.an||(typeof dxBusy=='function'&&dxBusy()))return;const L=VZ.land;VZ.land=null;if(c.scared||c.fly||c.fish)return;
+ const g=vzGrid(c.x,c.y-2);if(Math.max(Math.abs(g[0]-L.x),Math.abs(g[1]-L.y))>1)return;
+ const G=S.vzG,A=G.A,bx=((L.x*4+A.c0)-G.ul)*G.k;c.scared=1;c.sct=0;c.state='walk';c.stopX=null;c.dir=bx<c.x?1:-1;c.v*=3.4;
+ const p=S.P[L.i];if(p&&typeof unlock=='function')unlock(p,'fright',300)}
 function vzStep(dt){const c=VZ.cr,G=S.vzG;
  if(!c){VZ.next-=dt;if(VZ.next<=0){vzPick(VZ.want);VZ.want=null;VZ.next=rnd(drv('vsg')*.7,drv('vsg')*1.3)}return}
+ if(c.fish){c.t+=dt;const P=fishPos(c);const per=c.jt+c.gap;
+  for(let i=0;i<c.jumps;i++){const s0=i*per,s1=s0+c.jt,sx=c.x0+c.dir*c.len*1.15*i;if(c.t>=s0&&!c.splash['a'+i]){c.splash['a'+i]=1;VZ.rings.push({x:sx,y:c.y0,t:0})}if(c.t>=s1&&!c.splash['b'+i]){c.splash['b'+i]=1;VZ.rings.push({x:sx+c.dir*c.len,y:c.y0,t:0},{x:sx+c.dir*c.len,y:c.y0,t:-.25})}}
+  if(c.t>c.jumps*per+.4)VZ.cr=null;return}
  if(c.fly){c.t+=dt;const wob=c.k=='hawk'?Math.sin(c.t*.6)*14*POS:0;c.x+=c.dir*c.v*dt;c.y+=(c.vy+wob)*dt;
   if(c.k=='jet'){c.tt=(c.tt||0)+dt;if(c.tt>.06){c.tt=0;c.trail.push([c.x,c.y,c.t]);if(c.trail.length>90)c.trail.shift()}}
   const m=c.k=='banner'?400:c.k=='jet'?325:175;if((c.dir>0&&c.x>G.RW+m)||(c.dir<0&&c.x<-m))VZ.cr=null;return}
+ vzScare(c);if(c.scared)c.sct=(c.sct||0)+dt;
  if(c.state=='idle'){c.it+=dt;if(c.it>=c.idur){c.state='walk';c.stopX=null}return}
  const sp=c.v*(c.k=='weed'?(.8+.4*Math.sin(c.dist*.04)):1)*(c.k=='weed'&&c.it>0?Math.min(1,.3+c.it*.2):1);
  const wade=c.k=='deer'||c.k=='bear';if(wade){const w=vzWet(c.x,c.y-1);c.wet=w;c.wd=(c.wd||0)+((w?1:0)-(c.wd||0))*Math.min(1,dt*4)}
@@ -3838,13 +3896,14 @@ function vzFrame(now){requestAnimationFrame(vzFrame);if(now-VZ.last<33)return;co
  const o=vzLayer();if(!o)return;const f=o.getContext('2d');
  f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,o.width,o.height);VZ.dirty=1;
  {const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;f.setTransform(a,0,0,a,-a*v.vx,-a*v.vy)};f.save();f.beginPath();f.rect(G.ox,G.oy,G.RW,G.RH);f.clip();f.translate(G.ox,G.oy);
- VZ.rings=VZ.rings.filter(r=>{r.t+=dt;if(r.t>1)return false;f.strokeStyle='rgba(255,255,255,'+(.6*(1-r.t))+')';f.lineWidth=1;f.beginPath();f.ellipse(r.x,r.y,2+r.t*9,(2+r.t*9)*.55,0,0,7);f.stroke();return true});
- const c=VZ.cr;if(c){if(c.fly)flyDraw(f,c,SZ*drv('vsf')/100);else{const M=vzMask();
+ VZ.rings=VZ.rings.filter(r=>{r.t+=dt;if(r.t>1)return false;if(r.t<0)return true;f.strokeStyle='rgba(255,255,255,'+(.6*(1-r.t))+')';f.lineWidth=1;f.beginPath();f.ellipse(r.x,r.y,2+r.t*9,(2+r.t*9)*.55,0,0,7);f.stroke();return true});
+ const c=VZ.cr;if(c){if(c.fish)fishDraw(f,c);else if(c.fly)flyDraw(f,c,SZ*drv('vsf')/100);else{const M=vzMask();
   if(M&&M.tree){if(!VSC)VSC=document.createElement('canvas');if(VSC.width!=o.width)VSC.width=o.width;if(VSC.height!=o.height)VSC.height=o.height;const s2=VSC.getContext('2d'),A=G.A;
    s2.setTransform(1,0,0,1,0,0);s2.clearRect(0,0,VSC.width,VSC.height);{const v=ZV.cur||{z:1,vx:0,vy:0},a=G.sc2*v.z;s2.setTransform(a,0,0,a,a*(G.ox-v.vx),a*(G.oy-v.vy))};visDraw(s2,c,c.z*SZ*drv('vsa')/100);
    s2.globalCompositeOperation='destination-out';s2.imageSmoothingEnabled=true;s2.drawImage(M.tree,(A.cl-G.ul)*G.k,(A.ct-G.vt)*G.k,A.w*G.k,A.h*G.k);s2.globalCompositeOperation='source-over';   // trees cover the visitor
    f.save();f.setTransform(1,0,0,1,0,0);f.drawImage(VSC,0,0);f.restore()}
-  else visDraw(f,c,c.z*SZ*drv('vsa')/100)}}f.restore();try{vzPix(o)}catch(e){}}
+  else visDraw(f,c,c.z*SZ*drv('vsa')/100);
+  if(c.scared&&(c.sct||0)<1.2){const zz=c.z*SZ*drv('vsa')/100,hy=c.y-110*zz-Math.sin(Math.min(1,c.sct*3)*Math.PI)*6;f.save();f.font='900 '+Math.round(26*zz/.43*.6+8)+'px system-ui,sans-serif';f.textAlign='center';f.lineWidth=3;f.strokeStyle='#fff';f.strokeText('!',c.x,hy);f.fillStyle='#e8231a';f.fillText('!',c.x,hy);f.restore()}}}f.restore();try{vzPix(o)}catch(e){}}
 requestAnimationFrame(vzFrame);
 window.vzSend=k=>{VZ.cr=null;VZ.want=k||null;VZ.next=0};     // for testing from the console: vzSend('banner')
 }
