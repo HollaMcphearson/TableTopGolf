@@ -746,7 +746,10 @@
      "bgN": "skin",
      "bg": "#fef8e5",
      "ba": 90,
-     "pad": 25
+     "pad": 25,
+     "tx": {
+      "f": "Righteous"
+     }
     },
     "swing": {
      "ba": 90,
@@ -768,7 +771,7 @@
     },
     "map_ball": {
      "tx": {
-      "f": "Lilita One",
+      "f": "Righteous",
       "s": 24,
       "w": 700,
       "cN": "skin",
@@ -776,16 +779,16 @@
       "shx": 1,
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e",
+      "shc": "#008dfe",
       "sw": 0,
       "scN": "skin",
       "sc": "#58b4fe"
      },
-     "mt": 0
+     "mt": -20
     },
     "map_roll": {
      "tx": {
-      "f": "Lilita One",
+      "f": "Righteous",
       "s": 24,
       "cN": "skin",
       "c": "#e52621",
@@ -793,55 +796,136 @@
       "shx": 1,
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e"
+      "shc": "#008dfe"
      },
      "mt": 26,
-     "mb": -10
+     "mb": -26
     },
     "info_vhole": {
      "tx": {
-      "shx": 0,
+      "shx": 1,
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e",
-      "s": 24
+      "shc": "#008dfe",
+      "s": 24,
+      "f": "Righteous"
      }
     },
     "info_vpar": {
      "tx": {
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e",
-      "s": 24
+      "shc": "#008dfe",
+      "s": 24,
+      "shx": 1,
+      "f": "Righteous",
+      "sw": 0,
+      "o": 100
      }
     },
     "info_vyds": {
      "tx": {
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1e3e9d",
-      "s": 24
+      "shc": "#008dfe",
+      "s": 24,
+      "f": "Righteous",
+      "shx": 1
      }
     },
     "info_wind": {
      "tx": {
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e",
-      "s": 24
+      "shc": "#008dfe",
+      "s": 24,
+      "f": "Righteous",
+      "shx": 1
      },
      "mt": 5
     },
     "info_tee": {
      "tx": {
-      "f": "Lilita One",
-      "s": 24,
+      "f": "Righteous",
+      "s": 22,
       "cN": "skin",
       "c": "#e52621",
       "shx": 1,
       "shy": 1,
       "shcN": "skin",
-      "shc": "#1d3f9e"
+      "shc": "#008dfe"
+     }
+    },
+    "info_ltee": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#008dfe"
+     }
+    },
+    "info_lhole": {
+     "tx": {
+      "cN": "skin",
+      "c": "#008dfe"
+     }
+    },
+    "info_lpar": {
+     "tx": {
+      "cN": "skin",
+      "c": "#018cfe"
+     }
+    },
+    "info_lyds": {
+     "tx": {
+      "cN": "skin",
+      "c": "#008dfe"
+     }
+    },
+    "info_lwind": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#008dfe"
+     }
+    },
+    "sw_who": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#e52621",
+      "s": 24,
+      "shx": 1,
+      "shy": 1,
+      "shcN": "skin",
+      "shc": "#008dfe"
+     }
+    },
+    "sw_aimlbl": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#008dfe"
+     }
+    },
+    "sw_auto": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#e52621"
+     }
+    },
+    "sw_aimbtn": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#e52621"
+     }
+    },
+    "sw_aimval": {
+     "tx": {
+      "f": "Righteous",
+      "cN": "skin",
+      "c": "#008dfe"
      }
     }
    },
@@ -849,8 +933,8 @@
     "cN": "skin",
     "c": "#008dfe",
     "o": 100,
-    "f": "Baloo 2",
-    "s": 9,
+    "f": "Righteous",
+    "s": 8,
     "w": 700,
     "i": 1
    }
@@ -1234,5 +1318,5 @@
   ],
   "col": {}
  },
- "v": 1798763925128
+ "v": 1798765393546
 }
